@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layout for item menu row. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.SupaFile.SheetRow">
+
+    <ImageView
+        android:id="@+id/icon_menu_row"
+        style="@style/Widget.SupaFile.SheetRowIcon"
+        android:contentDescription="@null" />
+
+    <TextView
+        android:id="@+id/text_menu_row"
+        style="@style/Widget.SupaFile.SheetRowLabel" />
+
+    <ImageView
+        android:id="@+id/icon_menu_check"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_check"
+        android:visibility="gone"
+        app:tint="?attr/colorPrimary" />
+</LinearLayout>
+

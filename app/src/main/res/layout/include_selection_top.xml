@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layout for include selection top. -->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/selection_actions_card"
+    android:layout_width="wrap_content"
+    android:layout_height="44dp"
+    android:visibility="gone"
+    app:cardBackgroundColor="?attr/colorPrimaryContainer"
+    app:cardCornerRadius="100dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@android:color/transparent"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:id="@+id/selection_actions"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_top_share"
+            style="@style/Widget.Supafile.TopBarIconButton"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:contentDescription="@string/action_share"
+            app:icon="@drawable/ic_share"
+            app:iconSize="20dp"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_top_beam"
+            style="@style/Widget.Supafile.TopBarIconButton"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:contentDescription="@string/action_supabeam"
+            android:visibility="gone"
+            app:icon="@drawable/ic_supabeam"
+            app:iconSize="20dp"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_top_pin"
+            style="@style/Widget.Supafile.TopBarIconButton"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:contentDescription="@string/action_pin_home"
+            android:visibility="gone"
+            app:icon="@drawable/ic_pin"
+            app:iconSize="20dp"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_top_extract"
+            style="@style/Widget.Supafile.TopBarIconButton"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:contentDescription="@string/action_extract"
+            android:visibility="gone"
+            app:icon="@drawable/ic_extract"
+            app:iconSize="20dp"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_top_lock"
+            style="@style/Widget.Supafile.TopBarIconButton"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:contentDescription="@string/action_unlock_indexing"
+            android:visibility="gone"
+            app:icon="@drawable/ic_visibility"
+            app:iconSize="20dp"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_top_info"
+            style="@style/Widget.Supafile.TopBarIconButton"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:contentDescription="@string/action_properties"
+            android:visibility="gone"
+            app:icon="@drawable/ic_info"
+            app:iconSize="20dp"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_top_more"
+            style="@style/Widget.Supafile.TopBarIconButton"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:contentDescription="@string/action_more"
+            android:visibility="gone"
+            app:icon="@drawable/ic_more"
+            app:iconSize="20dp"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
+

@@ -1,0 +1,622 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layout for activity main. -->
+<androidx.drawerlayout.widget.DrawerLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/drawer_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:id="@+id/main_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?attr/colorSurface"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <!-- Vertical main stack: Top bar + lazy task progress + fragment host -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <!-- Top bar: hamburger/cancel left, title in the middle, actions pinned to the right -->
+            <LinearLayout
+                android:id="@+id/top_bar"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_drawer"
+                    style="@style/Widget.Supafile.ChromeChip"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:contentDescription="@string/action_menu"
+                    android:padding="0dp"
+                    app:icon="@drawable/ic_menu"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconTint="?attr/colorOnPrimaryContainer" />
+
+                <!-- Selection chip: replaces hamburger + screen title in-place while selecting -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/selection_chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="?attr/colorPrimaryContainer"
+                    app:cardCornerRadius="100dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@android:color/transparent"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="14dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@android:string/cancel"
+                            android:src="@drawable/ic_close"
+                            app:tint="?attr/colorOnPrimaryContainer" />
+
+                        <TextView
+                            android:id="@+id/text_selection_count"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="?attr/colorOnPrimaryContainer"
+                            android:textSize="@dimen/text_body_sm"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- In-place flipped search bar (SupaVault & Installed Apps — matches document viewers) -->
+                <LinearLayout
+                    android:id="@+id/top_search_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_top_search_back"
+                        style="@style/Widget.Supafile.ChromeChip"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:contentDescription="@string/action_close"
+                        android:padding="0dp"
+                        app:icon="@drawable/ic_back"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconTint="?attr/colorOnPrimaryContainer" />
+
+                    <EditText
+                        android:id="@+id/edit_top_search"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:gravity="center_vertical"
+                        android:imeOptions="actionSearch|flagNoExtractUi"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="8dp"
+                        android:singleLine="true"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textColorHint="?attr/colorOnSurfaceVariant"
+                        android:textSize="15sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_top_search_clear"
+                        style="@style/Widget.Supafile.ChromeChip"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:contentDescription="@string/action_close"
+                        android:padding="0dp"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_close"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconTint="?attr/colorOnPrimaryContainer" />
+                </LinearLayout>
+
+                <!-- Flexible middle slot -->
+                <FrameLayout
+                    android:id="@+id/top_title_slot"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <LinearLayout
+                        android:id="@+id/title_group"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="start|center_vertical"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="start|center_vertical"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/text_screen_title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:gravity="start"
+                            android:maxLines="1"
+                            android:text="@string/app_name"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="@dimen/text_headline"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/text_screen_subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:gravity="start"
+                            android:maxLines="1"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="11.5sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <!-- Lazy selection action strip (inflated on first selection) -->
+                <ViewStub
+                    android:id="@+id/stub_selection_top"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:inflatedId="@+id/selection_actions_card"
+                    android:layout="@layout/include_selection_top" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_top_search"
+                    style="@style/Widget.Supafile.ChromeChip"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:contentDescription="@string/action_search"
+                    android:padding="0dp"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_search"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconTint="?attr/colorOnPrimaryContainer" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_top_sort"
+                    style="@style/Widget.Supafile.ChromeChip"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="@string/action_sort"
+                    android:padding="0dp"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_sort"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconTint="?attr/colorOnPrimaryContainer" />
+
+                <!-- Storage Analyzer top-right controls (shown only on Screen.ANALYZER) -->
+                <LinearLayout
+                    android:id="@+id/analyzer_top_actions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end|center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_analyzer_select"
+                        style="@style/Widget.Supafile.ChromeChip"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="@string/analyzer_select_all"
+                        android:padding="0dp"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_select_all"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconTint="?attr/colorOnPrimaryContainer" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_analyzer_refresh"
+                        style="@style/Widget.Supafile.ChromeChip"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="@string/action_refresh"
+                        android:padding="0dp"
+                        app:icon="@drawable/ic_refresh"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconTint="?attr/colorOnPrimaryContainer" />
+                </LinearLayout>
+
+                <!-- Trash top-right icon-only controls (shown only on Screen.TRASH when not selecting) -->
+                <LinearLayout
+                    android:id="@+id/trash_top_actions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end|center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_trash_top_restore_all"
+                        style="@style/Widget.Supafile.ChromeChip"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="@string/trash_restore_all"
+                        android:padding="0dp"
+                        app:icon="@drawable/ic_replay"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconTint="?attr/colorOnPrimaryContainer" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_trash_top_empty"
+                        style="@style/Widget.Supafile.ChromeChipDanger"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="8dp"
+                        android:contentDescription="@string/trash_empty_action"
+                        android:padding="0dp"
+                        app:icon="@drawable/ic_erase"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Lazy live task progress card (inflated only when a background task starts) -->
+            <ViewStub
+                android:id="@+id/stub_task_progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="2dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginBottom="4dp"
+                android:inflatedId="@+id/task_progress_card"
+                android:layout="@layout/include_task_progress" />
+
+            <FrameLayout
+                android:id="@+id/fragment_container"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <!-- Top-centered floating notice chip (e.g. locked-folder alerts) -->
+        <FrameLayout
+            android:id="@+id/top_notice_slot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="60dp"
+            android:layout_marginEnd="20dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:elevation="16dp" />
+
+        <!-- Bottom floating overlay: FAB column stacked cleanly above Bottom / Selection bar -->
+        <LinearLayout
+            android:id="@+id/bottom_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:elevation="8dp"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/fab_column"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginEnd="20dp"
+                android:layout_marginBottom="14dp"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:elevation="8dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:id="@+id/fab_basket_wrap"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:visibility="gone"
+                    android:importantForAccessibility="no">
+
+                    <com.google.android.material.floatingactionbutton.FloatingActionButton
+                        android:id="@+id/fab_basket"
+                        style="@style/Widget.Material3.FloatingActionButton.Primary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/basket_title"
+                        android:elevation="0dp"
+                        android:scaleType="center"
+                        android:src="@drawable/ic_basket"
+                        android:stateListAnimator="@null"
+                        app:backgroundTint="?attr/colorSecondaryContainer"
+                        app:borderWidth="0dp"
+                        app:elevation="0dp"
+                        app:fabSize="mini"
+                        app:hoveredFocusedTranslationZ="0dp"
+                        app:maxImageSize="22dp"
+                        app:pressedTranslationZ="0dp"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.SupaFile.Circle"
+                        app:tint="?attr/colorOnSecondaryContainer" />
+
+                    <TextView
+                        android:id="@+id/text_basket_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="20dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_clipboard_badge"
+                        android:clickable="false"
+                        android:elevation="8dp"
+                        android:focusable="false"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="20dp"
+                        android:paddingStart="5dp"
+                        android:paddingEnd="5dp"
+                        android:singleLine="true"
+                        android:textColor="?attr/colorOnPrimary"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:translationX="2dp"
+                        android:translationY="-2dp" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/fab_clipboard_wrap"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:visibility="gone">
+
+                    <com.google.android.material.floatingactionbutton.FloatingActionButton
+                        android:id="@+id/fab_clipboard"
+                        style="@style/Widget.Material3.FloatingActionButton.Primary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/clipboard_title"
+                        android:elevation="0dp"
+                        android:scaleType="center"
+                        android:src="@drawable/ic_paste"
+                        android:stateListAnimator="@null"
+                        app:backgroundTint="?attr/colorTertiaryContainer"
+                        app:borderWidth="0dp"
+                        app:elevation="0dp"
+                        app:fabSize="mini"
+                        app:hoveredFocusedTranslationZ="0dp"
+                        app:maxImageSize="24dp"
+                        app:pressedTranslationZ="0dp"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.SupaFile.Circle"
+                        app:tint="?attr/colorOnTertiaryContainer" />
+
+                    <TextView
+                        android:id="@+id/text_clipboard_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="20dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_clipboard_badge"
+                        android:clickable="false"
+                        android:elevation="8dp"
+                        android:focusable="false"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="20dp"
+                        android:paddingStart="5dp"
+                        android:paddingEnd="5dp"
+                        android:singleLine="true"
+                        android:textColor="?attr/colorOnPrimary"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:translationX="2dp"
+                        android:translationY="-2dp" />
+                </FrameLayout>
+
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/fab_main"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/action_new_folder"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_add"
+                    android:visibility="gone"
+                    app:backgroundTint="?attr/colorPrimaryContainer"
+                    app:borderWidth="0dp"
+                    app:elevation="0dp"
+                    app:fabCustomSize="56dp"
+                    app:hoveredFocusedTranslationZ="0dp"
+                    app:maxImageSize="24dp"
+                    app:pressedTranslationZ="0dp"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.SupaFile.Circle"
+                    app:tint="?attr/colorOnPrimaryContainer" />
+            </LinearLayout>
+
+            <!-- Bottom chrome host -->
+            <FrameLayout
+                android:id="@+id/bottom_chrome_host"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <LinearLayout
+                    android:id="@+id/bottom_bar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginBottom="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/nav_pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="60dp"
+                        app:cardBackgroundColor="?attr/colorPrimaryContainer"
+                        app:cardCornerRadius="100dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@android:color/transparent"
+                        app:strokeWidth="0dp">
+
+                        <LinearLayout
+                            android:id="@+id/nav_pill_row"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="6dp"
+                            android:paddingEnd="6dp">
+
+                            <LinearLayout
+                                android:id="@+id/tab_home"
+                                android:layout_width="114dp"
+                                android:layout_height="48dp"
+                                android:background="@drawable/bg_tab_pill"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="horizontal"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="12dp">
+
+                                <ImageView
+                                    android:id="@+id/icon_home"
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:layout_marginEnd="6dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_home"
+                                    android:visibility="gone"
+                                    app:tint="@color/tab_icon" />
+
+                                <TextView
+                                    android:id="@+id/label_home"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:maxLines="1"
+                                    android:text="@string/nav_home"
+                                    android:textColor="@color/tab_label"
+                                    android:textSize="@dimen/text_body"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/tab_browse"
+                                android:layout_width="114dp"
+                                android:layout_height="48dp"
+                                android:layout_marginStart="4dp"
+                                android:background="@drawable/bg_tab_pill"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="horizontal"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="12dp">
+
+                                <ImageView
+                                    android:id="@+id/icon_browse"
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:layout_marginEnd="6dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_folder"
+                                    android:visibility="gone"
+                                    app:tint="@color/tab_icon" />
+
+                                <TextView
+                                    android:id="@+id/label_browse"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:maxLines="1"
+                                    android:text="@string/nav_browse"
+                                    android:textColor="@color/tab_label"
+                                    android:textSize="@dimen/text_body"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/btn_omni"
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        android:layout_marginStart="12dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardBackgroundColor="?attr/colorTertiaryContainer"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@android:color/transparent"
+                        app:strokeWidth="0dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@string/action_search"
+                            android:src="@drawable/ic_search"
+                            app:tint="?attr/colorOnTertiaryContainer" />
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+
+                <!-- Lazy selection bar (inflated on first selection) -->
+                <ViewStub
+                    android:id="@+id/stub_selection_bottom"
+                    android:layout_width="wrap_content"
+                    android:layout_height="60dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginBottom="12dp"
+                    android:inflatedId="@+id/selection_bar"
+                    android:layout="@layout/include_selection_bottom" />
+            </FrameLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Lightweight drawer host so left-edge swipe works on Frame 0 while NavigationView inflates lazily -->
+    <FrameLayout
+        android:id="@+id/drawer_host"
+        android:layout_width="288dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:background="?attr/colorSurfaceContainer" />
+</androidx.drawerlayout.widget.DrawerLayout>
+

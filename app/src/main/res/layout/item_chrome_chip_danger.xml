@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layout for item chrome chip danger. -->
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Supafile.ChromeChipDanger"
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:layout_marginStart="6dp"
+    app:iconGravity="textStart"
+    app:iconSize="24dp" />
+

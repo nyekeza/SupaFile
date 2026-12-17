@@ -1,0 +1,595 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the default theme. -->
+<resources>
+    <string name="app_name">SupaFile</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_browse">Browse</string>
+    <string name="nav_categories">Categories</string>
+    <string name="nav_analyzer">Analyzer</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_trash">Trash</string>
+    <string name="action_copy_to">Copy to…</string>
+    <string name="action_move_to">Move to…</string>
+    <string name="search_all_types">All</string>
+    <string name="view_albums">Group photos into albums</string>
+    <string name="trash_empty_confirm_title">Empty trash?</string>
+    <string name="trash_empty_confirm_msg">%1$d items · %2$s will be erased permanently. This cannot be undone.</string>
+
+    <!-- Storage -->
+    <string name="storage_internal">Internal storage</string>
+    <string name="storage_free">free</string>
+
+    <!-- Categories -->
+    <string name="cat_images">Images</string>
+    <string name="cat_videos">Videos</string>
+    <string name="cat_audio">Audio</string>
+    <string name="cat_documents">Documents</string>
+    <string name="cat_apks">APKs</string>
+    <string name="cat_archives">Archives</string>
+
+    <!-- Actions -->
+    <string name="action_search">Search files</string>
+    <string name="action_new_folder">New folder</string>
+    <string name="action_new_file">New file</string>
+    <string name="msg_dotfile_created_hidden">Created %1$s (hidden files are off)</string>
+    <string name="action_reveal_hidden">Show</string>
+    <string name="action_sort">Sort</string>
+    <string name="action_view">View</string>
+    <string name="selection_count">%1$d selected</string>
+    <string name="action_similar">Similar</string>
+    <string name="action_select_all">Select all</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_move">Move</string>
+    <string name="action_paste">Paste</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_share">Share</string>
+    <string name="viewer_share_failed">Could not share this file.</string>
+    <string name="action_open">Open</string>
+    <string name="action_properties">Properties</string>
+    <string name="action_compress">Compress to ZIP</string>
+    <string name="action_create_archive">Create archive</string>
+    <string name="archive_format_label">Archive format</string>
+    <string name="archive_more_formats">More formats</string>
+    <string name="archive_tar_uncompressed">TAR (uncompressed)</string>
+    <string name="archive_password_required">Enter a password or turn off password protection.</string>
+    <string name="archive_format_zip_only_password">Password protection is available for ZIP only.</string>
+    <string name="archive_format_hint">Saved in this folder as %1$s</string>
+    <string name="action_extract">Extract</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="sheet_sort_title">Sort</string>
+    <string name="sort_ascending">Ascending</string>
+    <string name="sort_descending">Descending</string>
+    <string name="msg_not_enough_space">Not enough space — this needs %1$s</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="action_close">Close</string>
+    <string name="action_back">Back</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="media_cannot_play">This file could not be played</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_restore">Restore</string>
+    <string name="action_delete_forever">Erase</string>
+    <string name="action_empty_trash">Empty trash</string>
+
+    <!-- Sort -->
+    <string name="sort_name">Name</string>
+    <string name="sort_size">Size</string>
+    <string name="sort_date">Date modified</string>
+
+    <!-- Analyzer -->
+    <string name="analyzer_title">Storage Analyzer</string>
+    <string name="analyzer_clean">Clean selected</string>
+    <string name="analyzer_select_all">Select all</string>
+    <string name="analyzer_clean_contextual">Clean %1$d · %2$s</string>
+    <string name="analyzer_clean_count">Clean %1$d</string>
+    <string name="analyzer_show_copies">Show %1$d copies</string>
+    <string name="analyzer_hide_copies">Hide copies</string>
+    <string name="analyzer_all_clear_title">All clear</string>
+    <string name="analyzer_empty_duplicates">No duplicate files taking up extra space</string>
+    <string name="meta_folder_empty">Empty</string>
+    <string name="browse_empty_folder_hint">Tap + to create a folder or import files</string>
+    <string name="browse_empty_hidden_hint">%1$d hidden items here · Enable Show hidden files in Settings</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_show_hidden">Show hidden files</string>
+    <string name="settings_show_extensions">Show file extensions</string>
+    <string name="settings_confirm_delete">Confirm before delete</string>
+    <string name="settings_about">About SupaFile</string>
+    <string name="settings_version">Version 1.0</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_browsing">Browsing &amp; safety</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_grant_access">Grant full storage access</string>
+
+    <!-- Index -->
+
+    <!-- Shortcuts -->
+    <string name="shortcut_clean">Storage Analyzer</string>
+    <string name="shortcut_clean_long">Analyze &amp; clean storage</string>
+    <string name="shortcut_browse_long">Browse local storage</string>
+
+    <!-- Misc -->
+    <string name="msg_renamed">Renamed</string>
+    <string name="msg_no_permission">Storage permission needed to browse files</string>
+    <string name="msg_empty_folder">Folder is empty</string>
+    <string name="msg_trash_empty">Trash is empty</string>
+    <string name="msg_renamed_clash_suffix"> · %1$d renamed to avoid a clash</string>
+    <string name="msg_file_facts">%1$s · %2$s\n%3$s</string>
+    <string name="dialog_properties_title">Properties</string>
+    <string name="settings_dynamic_color">Adaptive colours (Material You)</string>
+    <string name="action_menu">Open menu</string>
+    <string name="omni_hint">Search files &amp; document text…</string>
+    <string name="view_options">View options</string>
+    <string name="view_mode">View mode</string>
+    <string name="view_list">List</string>
+    <string name="view_grid">Grid</string>
+    <string name="view_columns">Columns (grid)</string>
+    <string name="view_item_size">Folder &amp; file size</string>
+    <string name="view_item_size_reset">%1$d%% · Reset</string>
+    <string name="err_invalid_filename_chars">Cannot contain / \ : * ? &quot; &lt; &gt; |</string>
+    <string name="view_text_size">Text size</string>
+    <string name="view_small">Small</string>
+    <string name="view_medium">Medium</string>
+    <string name="view_large">Large</string>
+    <string name="view_show_sizes">Show file &amp; folder size</string>
+    <string name="action_more">More options</string>
+    <string name="action_more_actions">Actions</string>
+    <string name="media_previous">Previous file</string>
+    <string name="media_next">Next file</string>
+    <string name="media_rotate">Rotate</string>
+    <string name="media_unknown_artist">Unknown artist</string>
+    <string name="media_nothing_next">No other audio or video in this folder</string>
+    <string name="action_open_with">Open with another app</string>
+    <string name="action_show_in_folder">Show in folder</string>
+    <!-- The one dialog card (DialogCard / dialog_card.xml). -->
+    <string name="action_move_to_trash">Delete</string>
+    <string name="msg_delete_moves_to_trash">This file will be deleted.</string>
+    <string name="trash_keep_30d">30 days</string>
+
+    <!-- Tools: headings, rows, prompts. -->
+    <string name="tools_searching">Searching…</string>
+
+    <!-- Archive / text preview notices (Viewers, QuickView). -->
+    <string name="viewer_archive_broken_title">Can’t open</string>
+    <string name="viewer_extract_failed_title">Extract failed</string>
+    <string name="viewer_extract_failed_body">Couldn’t extract %1$s.</string>
+
+    <string name="confirm_delete_title">Delete %1$s?</string>
+    <string name="confirm_delete_body">%1$s will be deleted.</string>
+    <string name="confirm_erase_title">Erase %1$s?</string>
+    <string name="confirm_erase_body">%1$s · this cannot be undone.</string>
+    <string name="items_count">%1$d items</string>
+    <string name="action_erase">Erase</string>
+    <string name="fact_modified">Modified %1$s</string>
+
+    <string name="compress_name_hint">Archive name</string>
+    <string name="compress_helper">Saved in this folder as a .zip</string>
+    <string name="compress_password_toggle">Add a password</string>
+    <string name="compress_password_hint">Password (optional · AES-256)</string>
+    <string name="compress_go">Compress</string>
+    <string name="compress_meta">%1$d items · %2$s</string>
+    <string name="compress_one_meta">1 item · %1$s</string>
+    <string name="compress_done">%1$s · %2$s → %3$s</string>
+    <string name="compress_failed">Compress failed</string>
+    <string name="viewer_delete_sure">Delete %1$s?</string>
+    <string name="text_viewer_unavailable">This document could not be displayed. It may be protected, unsupported, damaged, or too large to process safely.</string>
+    <string name="text_viewer_too_big">This file is too big to show here (%1$s)</string>
+    <string name="text_viewer_empty">Nothing to show — the file is empty</string>
+    <string name="image_of_count">%1$d / %2$d</string>
+    <string name="action_rotate">Rotate</string>
+
+    <string name="msg_trash_failed">Could not delete item</string>
+    <string name="msg_moved_to_trash">Deleted</string>
+    <string name="msg_select_all_works_in_a_file_list">Select all works in a file list</string>
+    <string name="msg_nothing_similar_here">Nothing similar here</string>
+    <string name="msg_could_not_import_that_file">Could not import that file</string>
+
+    <!-- Welcome page (the one screen shown before storage access exists) -->
+    <string name="welcome_title">Welcome to SupaFile</string>
+    <string name="welcome_body">Open documents, photos, and downloads right away — organized cleanly on your phone.</string>
+    <string name="welcome_perm_title">Storage access</string>
+    <string name="welcome_perm_body">Needed once to show and manage the files on your device. Everything stays private on this phone.</string>
+    <string name="welcome_allow">Allow storage access</string>
+    <string name="welcome_later">Not now</string>
+    <string name="msg_no_app_can_open_this_file">No app can open this file</string>
+    <string name="msg_rename_failed_name_taken">Rename failed (name taken?)</string>
+    <string name="msg_select_a_zip_file_to_extract">Select a .zip file to extract</string>
+    <string name="msg_not_a_folder_you_can_browse">Not a folder you can browse</string>
+    <string name="title_new_folder">New folder</string>
+    <string name="title_new_file">New file</string>
+    <string name="title_rename">Rename</string>
+    <string name="title_storage">Storage</string>
+    <string name="label_images">Images</string>
+    <string name="label_internal_storage">Internal storage</string>
+    <string name="label_type_file">FILE</string>
+
+    <!-- Interpolated messages. Anything driven by a count is a plural, so
+         "1 items" can never appear again. -->
+    <plurals name="msg_restored_items">
+        <item quantity="one">Restored %1$d item</item>
+        <item quantity="other">Restored %1$d items</item>
+    </plurals>
+    <plurals name="msg_moved_items">
+        <item quantity="one">Moved %1$d item</item>
+        <item quantity="other">Moved %1$d items</item>
+    </plurals>
+
+    <plurals name="msg_copied_items">
+        <item quantity="one">Copied %1$d item</item>
+        <item quantity="other">Copied %1$d items</item>
+    </plurals>
+    <plurals name="msg_extracted_files">
+        <item quantity="one">Extracted %1$d file</item>
+        <item quantity="other">Extracted %1$d files</item>
+    </plurals>
+    <plurals name="msg_deleted_items">
+        <item quantity="one">%1$d item erased</item>
+        <item quantity="other">%1$d items erased</item>
+    </plurals>
+    <plurals name="msg_index_ready">
+        <item quantity="one">Index ready · %1$d file searchable</item>
+        <item quantity="other">Index ready · %1$d files searchable</item>
+    </plurals>
+    <plurals name="msg_selected_items">
+        <item quantity="one">1 item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+
+    <string name="action_save_to_downloads">Save to Downloads</string>
+    <string name="msg_saved_to_downloads">Saved %1$s to Downloads</string>
+    <string name="msg_switched_storage">Switched to %1$s</string>
+    <string name="msg_created_named">Created %1$s</string>
+    <string name="msg_create_failed_named">Could not create %1$s</string>
+    <string name="msg_erased_summary">%1$s · %2$s freed</string>
+
+    <!-- ===== Trash: age, retention, page verbs ============================= -->
+    <string name="trash_summary_retention">%1$s · %2$s · erased after %3$s</string>
+    <string name="trash_empty_retention">Deleted files are erased automatically after %1$s.</string>
+    <string name="trash_restore_all">Restore all</string>
+    <string name="trash_empty_action">Empty</string>
+    <string name="trash_expiring_now">erased on the next clean-up</string>
+    <string name="meta_from">from %1$s</string>
+    <plurals name="trash_items_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="trash_days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+
+    <!-- ===== FileAdapter: the meta line, in resources ===================== -->
+    <string name="meta_folder">Folder</string>
+    <string name="meta_folder_size">Folder · %1$s</string>
+    <plurals name="meta_folder_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+
+    <!-- ===== Search results page ========================================== -->
+    <string name="search_group_names">Name matches</string>
+    <string name="search_group_inside">Found inside files</string>
+    <string name="file_operation_partial_failure">Some items could not be processed: %1$s</string>
+    <string name="search_no_results_title">No matches</string>
+    <string name="search_no_results_body">No matches for “%1$s”. Some document contents may not be indexed.</string>
+    <string name="search_no_filter_results">No %1$s in these results. Tap All to widen it.</string>
+    <string name="search_content_scanning">Scanning inside documents…</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_chip_count">%1$s %2$d</string>
+    <plurals name="search_results">
+        <item quantity="one">%1$d result</item>
+        <item quantity="other">%1$d results</item>
+    </plurals>
+
+    <!-- ===== Archive Browser & Task Progress ============================== -->
+    <string name="action_view_archive">View</string>
+    <string name="archive_encrypted_title">Password-protected archive</string>
+    <string name="archive_encrypted_body">This archive uses password encryption. SupaFile cannot decrypt password-protected archives without the key.</string>
+    <string name="archive_previewing">Opening preview…</string>
+    <string name="archive_preview_failed">Could not preview this entry</string>
+    <string name="extract_trash_after">Delete archive after extracting</string>
+    <string name="extract_trash_archives_after">Delete archives after extracting</string>
+    <string name="action_extract_here">Extract here</string>
+    <plurals name="clipboard_extract_count">
+        <item quantity="one">%1$d item to be extracted</item>
+        <item quantity="other">%1$d items to be extracted</item>
+    </plurals>
+    <string name="action_lock_indexing">Hide from Categories &amp; Search</string>
+    <string name="action_unlock_indexing">Show in Categories &amp; Search</string>
+    <string name="meta_folder_locked">Hidden from Categories</string>
+    <string name="msg_folder_locked_index">“%1$s” hidden from Categories &amp; protected</string>
+    <string name="msg_folder_unlocked_index">“%1$s” shown in Categories &amp; Search</string>
+    <string name="msg_select_all_skipped_locked">Skipped protected folders</string>
+    <string name="extract_conflict_keep_both">Keep both</string>
+    <string name="extract_conflict_skip">Skip</string>
+    <string name="conflict_dialog_title">File already exists</string>
+    <string name="conflict_folder_title">Folder already exists</string>
+    <string name="conflict_existing_label">Existing file</string>
+    <string name="conflict_existing_folder_label">Existing folder</string>
+    <string name="conflict_archive_label">File in archive</string>
+    <string name="conflict_incoming_folder_label">Incoming folder</string>
+    <string name="conflict_apply_all">Apply to all remaining conflicts</string>
+    <string name="conflict_replace">Replace</string>
+    <string name="conflict_merge">Merge</string>
+    <string name="conflict_folder_items_count">%1$d items</string>
+    <string name="archive_password_title">Enter archive password</string>
+    <string name="archive_password_wrong">Incorrect password — try again</string>
+    <string name="archive_password_hint">Password</string>
+    <string name="archive_unlock">Unlock</string>
+    <string name="task_cancel">Cancel</string>
+    <string name="task_cancelled">Cancelled</string>
+    <string name="task_cancelling">Cancelling…</string>
+    <string name="task_completed">Completed</string>
+    <string name="action_open_folder">Open</string>
+    <string name="analyzer_overview_reclaim_sub">%1$s free · %2$s reclaimable</string>
+    <string name="analyzer_safe_clean_title">Safe Clean</string>
+    <string name="analyzer_safe_clean_ready">%1$s ready to reclaim</string>
+    <string name="analyzer_safe_clean_sub">Temp files, caches, installed APKs &amp; empty folder trees</string>
+    <string name="analyzer_safe_clean_clear">No disposable clutter found</string>
+    <string name="analyzer_card_folders">Folder Map</string>
+    <string name="analyzer_card_folders_sub">Drill down by recursive size</string>
+    <string name="analyzer_card_duplicates">Duplicates</string>
+    <string name="analyzer_card_duplicates_sub">3-stage clone scan &amp; smart rules</string>
+    <string name="analyzer_card_large">Large files</string>
+    <string name="analyzer_card_large_sub">Files over 50 MB</string>
+    <string name="analyzer_card_old">Old files</string>
+    <string name="analyzer_card_old_sub">Not touched in over a year</string>
+    <string name="msg_moved_items_to_trash">Deleted %1$d items (%2$s)</string>
+
+    <!-- v12 Daily-Driver Enhancements -->
+    <string name="section_pinned">Pinned</string>
+    <string name="action_pin_home">Pin to Home</string>
+    <string name="action_unpin_home">Unpin from Home</string>
+    <string name="msg_pinned_to_home">Pinned %1$s to Home</string>
+    <string name="msg_unpinned_from_home">Removed %1$s from Home</string>
+
+    <string name="batch_rename_title">Rename %1$d items</string>
+    <string name="batch_rename_mode_numbered">Numbered</string>
+    <string name="batch_rename_mode_replace">Find &amp; replace</string>
+    <string name="batch_rename_base_hint">Base name (e.g. Trip_Photo)</string>
+    <string name="batch_rename_start_hint">Start #</string>
+    <string name="batch_rename_find_hint">Find text</string>
+    <string name="batch_rename_replace_hint">Replace with</string>
+    <string name="batch_rename_ignore_case">Ignore case</string>
+    <string name="batch_rename_preview_label">Preview</string>
+    <string name="batch_rename_apply">Rename all</string>
+    <string name="msg_batch_renamed">Renamed %1$d items</string>
+    <string name="msg_batch_rename_collision">Name conflict — choose a different pattern</string>
+
+    <string name="conflict_incoming_label">Incoming file</string>
+
+    <string name="action_edit_text">Edit</string>
+    <string name="action_save_text">Save</string>
+    <string name="msg_text_saved">Saved %1$s</string>
+    <string name="msg_text_save_failed">Could not save changes</string>
+    <string name="discard_changes_title">Discard unsaved changes?</string>
+    <string name="discard_changes_body">Your edits to %1$s have not been saved yet.</string>
+    <string name="action_discard">Discard</string>
+
+    <string name="media_playback_speed">Playback speed (%1$s)</string>
+    <string name="msg_playback_speed_set">Speed: %1$s</string>
+
+    <!-- v13 Power-User Workflows -->
+
+    <string name="clipboard_title">Clipboard</string>
+    <string name="clipboard_paste_into_label">Paste destination</string>
+    <string name="clipboard_extract_into_label">Extract destination</string>
+    <string name="clipboard_open_folder_label">Target folder in Browse</string>
+    <string name="clipboard_copied_count">%1$d copied</string>
+    <string name="clipboard_cut_count">%1$d cut</string>
+    <string name="action_paste_here">Paste here</string>
+    <string name="action_open_destination">Open folder</string>
+    <string name="action_clear_clipboard">Clear clipboard</string>
+    <string name="msg_clipboard_cleared">Clipboard cleared</string>
+
+    <!-- Search Folders -->
+    <string name="cat_folders">Folders</string>
+
+    <!-- v43 UI & Workflow Refinements -->
+    <string name="msg_locked_folder_restricted">“%1$s” is protected from accidental edits — show it in Categories first</string>
+    <string name="hint_folder_name">Folder name</string>
+    <string name="hint_file_name">File name</string>
+    <string name="hint_rename_name">Name</string>
+    <string name="hint_extension">ext</string>
+    <string name="text_previous_page">Previous text page</string>
+    <string name="text_next_page">Next text page</string>
+    <string name="text_select_cell">Select cell text</string>
+    <string name="text_process_unavailable">Could not open the selected text action.</string>
+    <string name="beam_waiting_for_link">Waiting for a local connection</string>
+    <string name="beam_waiting_for_link_hint">Connect to Wi-Fi or start a hotspot to access files.</string>
+    <string name="reader_find_hint">Find in file…</string>
+    <string name="reader_prev_match">Previous match</string>
+    <string name="reader_next_match">Next match</string>
+
+    <!-- APK Inspector & Installer + System File Picker -->
+    <string name="msg_file_not_found">File not found</string>
+    <string name="apk_invalid_package">Corrupted or invalid APK package</string>
+    <string name="apk_grant_install_prompt">Allow installing apps from SupaFile to continue</string>
+    <string name="apk_installer_unavailable">System package installer unavailable</string>
+    <string name="picker_title_single">Select file</string>
+    <string name="picker_title_multiple">Select files</string>
+    <string name="picker_action_done">Select (%1$d)</string>
+    <string name="picker_wrong_type">This app requested %1$s</string>
+    <string name="picker_single_only">Only one file can be selected</string>
+    <string name="picker_empty_filtered">No %1$s files here</string>
+
+    <!-- SupaBeam, SupaVault, Installed Apps, Folder Tabs & Hex Inspector -->
+    <string name="nav_wifi_transfer">SupaBeam</string>
+    <string name="action_supabeam">SupaBeam</string>
+    <string name="nav_vault">SupaVault</string>
+    <string name="nav_apps">Installed Apps</string>
+    <string name="section_drives">Connected drives</string>
+    <string name="action_up">Up</string>
+    <string name="action_move_to_vault">Move to SupaVault</string>
+
+    <string name="wifi_transfer_title">SupaBeam</string>
+    <string name="beam_http_security_hint">Scan QR or enter the address. Transfers are not encrypted; use a trusted network.</string>
+    <string name="wifi_action_stop">Stop SupaBeam</string>
+
+    <string name="vault_auth_title">Unlock SupaVault</string>
+    <string name="vault_auth_subtitle">Use device biometrics or screen lock to open SupaVault</string>
+    <string name="vault_no_device_lock_msg">Set up a device screen lock or fingerprint in Android Settings first</string>
+    <string name="vault_empty_title">SupaVault is empty</string>
+    <string name="vault_empty_body">Tap + to add files from SupaFile, or select items in Browse and tap the Shield icon.</string>
+    <string name="vault_moved_count">Moved %1$d item(s) to SupaVault</string>
+    <string name="vault_delete_permanent_body">This permanently deletes the selected item(s) from SupaVault and cannot be undone.</string>
+
+    <string name="apps_search_hint">Search installed apps…</string>
+    <string name="apps_action_backup_apk">Backup APK to Downloads</string>
+    <string name="apps_action_share_apk">Share APK</string>
+    <string name="apps_action_system_info">App info</string>
+    <string name="apps_action_uninstall">Uninstall</string>
+    <string name="apps_backup_saved">Saved %1$s to Downloads/SupaFile_APKs</string>
+    <string name="apps_action_backup_bundle">Backup App Bundle (.apks) to Downloads</string>
+
+    <!-- Remote & NAS (WebDAV / FTP), App Bundles (.xapk / .apks / .apkm) & Exit Notice -->
+    <string name="msg_press_back_to_exit">Swipe back again to exit</string>
+    <string name="nav_remote">Remote &amp; NAS</string>
+    <string name="remote_empty_title">No remote mounts yet</string>
+    <string name="remote_empty_body">Connect to Nextcloud, Synology, ownCloud, WebDAV, or any FTP/FTPS server to browse, download, and upload files directly.</string>
+    <string name="remote_saved_servers">Saved servers (%1$d)</string>
+    <string name="remote_add_server">Add Server</string>
+    <string name="remote_connect_failed">Could not connect to server</string>
+    <string name="remote_upload_clipboard">Upload clipboard (%1$d)</string>
+    <string name="remote_disconnect">Disconnect</string>
+    <string name="remote_uploading">Uploading…</string>
+    <string name="remote_uploaded_count">Uploaded %1$d file(s)</string>
+    <string name="remote_save_connect">Save &amp; Connect</string>
+
+    <string name="apk_preparing_bundle">Installing %1$s…</string>
+    <string name="apk_bundle_installed">App bundle installed</string>
+    <string name="apk_bundle_installed_pkg">Installed %1$s</string>
+
+    <!-- SupaVault strings -->
+    <string name="vault_search_hint">Search SupaVault…</string>
+    <string name="vault_restored_batch_msg">Restored %1$d item(s)</string>
+    <string name="action_lock_in_vault">Lock in SupaVault</string>
+
+    <!-- Everyday productivity: Home hub, Reading progress, Starred & Drop Basket -->
+    <string name="section_starred">Quick access</string>
+    <string name="date_section_today">Today</string>
+    <string name="date_section_yesterday">Yesterday</string>
+    <string name="date_section_this_week">Earlier this week</string>
+    <string name="date_section_this_month">Earlier this month</string>
+    <string name="date_section_older">Older</string>
+    <string name="action_star">Save to Quick access</string>
+    <string name="action_unstar">Remove from Quick access</string>
+    <string name="msg_starred">Saved to Quick access</string>
+    <string name="msg_unstarred">Removed from Quick access</string>
+    <string name="msg_resumed_page">Resumed at page %1$d</string>
+
+    <string name="basket_title">Drop Basket</string>
+    <string name="basket_subtitle_count">%1$d file(s) ready to Beam, Vault, or share</string>
+    <string name="action_add_to_basket">Add to Drop Basket</string>
+    <string name="action_remove_from_basket">Remove from Drop Basket</string>
+    <string name="action_clear_basket">Clear</string>
+    <string name="action_beam_all">SupaBeam</string>
+    <string name="action_vault_all">Vault</string>
+    <string name="action_make_smaller_all">Make smaller</string>
+    <string name="msg_added_to_basket">Added %1$d file(s) to Drop Basket</string>
+    <string name="msg_already_in_basket">Already in Drop Basket</string>
+    <string name="msg_basket_cleared">Drop Basket cleared</string>
+
+    <!-- Everyday file tools: Photos/PDFs combine, Clean scan, Sign/Extract, Shrink, JPG & Vault Backup -->
+    <string name="action_save_as_pdf">Save as PDF</string>
+    <string name="action_combine_pdfs">Combine into one PDF</string>
+    <string name="action_basket_save_pdf">Save %1$d photo(s) as one PDF</string>
+    <string name="action_basket_combine_pdf">Combine %1$d files into one PDF</string>
+    <string name="pdf_name_hint">PDF name</string>
+    <string name="pdf_one_meta">1 photo · %1$s</string>
+    <string name="pdf_multi_meta">%1$d photos · %2$s</string>
+    <string name="pdf_combine_meta">%1$d files · %2$s</string>
+    <string name="pdf_crop_edges_title">Crop &amp; adjust</string>
+    <string name="pdf_crop_adjust_pill">Crop &amp; adjust</string>
+    <string name="pdf_crop_adjusted_pill">Adjusted · Edit</string>
+    <string name="pdf_strip_hint_photos">Tap photo to crop · Hold &amp; drag to reorder</string>
+    <string name="pdf_strip_hint_pdfs">Hold &amp; drag to reorder</string>
+    <string name="pdf_crop_drag_hint">Drag any corner or edge freely</string>
+    <string name="pdf_crop_auto_btn">Auto edges</string>
+    <string name="pdf_crop_reset_btn">Reset</string>
+    <string name="pdf_crop_clean_btn">Clean scan</string>
+    <string name="pdf_crop_rotate_btn">Rotate</string>
+    <string name="pdf_crop_done_btn">Done</string>
+    <string name="pdf_save_go">Save PDF</string>
+    <string name="pdf_saved_done">Saved %1$s (%2$s)</string>
+    <string name="pdf_save_failed">Could not create PDF</string>
+
+    <string name="action_pdf_sign_fill">Sign or add text</string>
+    <string name="action_pdf_extract_pages">Extract pages…</string>
+    <string name="pdf_extract_title">Extract pages (1–%1$d)</string>
+    <string name="pdf_extract_hint">Pages (e.g. %1$d or 1-3, 5)</string>
+    <string name="pdf_extract_invalid_range">Enter valid page numbers between 1 and %1$d</string>
+    <string name="pdf_sign_drag_hint">Drag to move · Drag corner to resize · Saves a signed copy</string>
+    <string name="pdf_sign_add_sig_btn">Signature</string>
+    <string name="pdf_sign_add_text_btn">Text / Date</string>
+    <string name="pdf_sign_tab_draw">Draw signature</string>
+    <string name="pdf_sign_tab_text">Text / Date</string>
+    <string name="pdf_sign_ink_blue">Blue ink</string>
+    <string name="pdf_sign_ink_black">Black ink</string>
+    <string name="pdf_sign_clear">Clear</string>
+    <string name="pdf_sign_reuse_saved">Use saved signature</string>
+    <string name="pdf_sign_text_hint">Name, date, or note</string>
+    <string name="pdf_sign_today_chip">Today (%1$s)</string>
+    <string name="pdf_sign_place_btn">Place on page</string>
+    <string name="pdf_sign_empty_pad">Draw your signature first</string>
+    <string name="pdf_sign_saving">Saving signed PDF…</string>
+
+    <string name="vault_add_files">Add files</string>
+    <string name="action_create">Create</string>
+    <string name="err_already_exists">A folder with that name already exists</string>
+    <string name="vault_action_backup">Back up Vault (.supavault)</string>
+    <string name="vault_action_restore_backup">Restore backup…</string>
+    <string name="vault_backup_empty_msg">Add files to SupaVault before creating a backup</string>
+    <string name="vault_backup_title">Back up SupaVault</string>
+    <string name="vault_backup_meta">%1$d file(s) · %2$s</string>
+    <string name="vault_backup_desc">Saves an encrypted .supavault file in Downloads. Keep a copy on another device and remember the password; it cannot be recovered if forgotten.</string>
+    <string name="vault_backup_password_hint">Backup password</string>
+    <string name="vault_backup_confirm_hint">Confirm password</string>
+    <string name="vault_backup_err_short">Use at least 4 characters</string>
+    <string name="vault_backup_err_mismatch">Passwords do not match</string>
+    <string name="vault_backup_save_btn">Save backup</string>
+    <string name="vault_backup_done">Saved %1$s (%2$s)</string>
+    <string name="vault_backup_failed">Could not save Vault backup</string>
+    <string name="vault_restore_title">Restore Vault backup</string>
+    <string name="vault_restore_go_btn">Restore</string>
+    <string name="vault_restore_wrong_password">Incorrect backup password</string>
+    <string name="vault_restore_storage_error">Could not save the restored vault. Check available storage and try again.</string>
+    <string name="vault_restore_invalid_file">Not a valid .supavault backup file</string>
+    <string name="vault_restore_done">Restored %1$d item(s) to SupaVault</string>
+    <string name="vault_restore_done_with_skips">Restored %1$d item(s) · %2$d duplicate(s) skipped</string>
+
+    <string name="action_shrink_size">Shrink file size</string>
+    <string name="action_make_smaller">Make it smaller</string>
+    <string name="shrink_one_meta">Current size: %1$s</string>
+    <string name="shrink_multi_meta">%1$d files · %2$s total</string>
+    <string name="shrink_target_label">Target size for upload or email</string>
+    <string name="shrink_preset_smart">Let SupaFile decide</string>
+    <string name="shrink_preset_500kb">Small (under 500 KB)</string>
+    <string name="shrink_preset_2mb">Medium (under 2 MB)</string>
+    <string name="shrink_preset_half">Halve the size (~50%)</string>
+    <string name="shrink_keeps_original">Saves a smaller copy and keeps your original file untouched.</string>
+    <string name="shrink_go">Save smaller copy</string>
+    <string name="shrink_done_single">Saved %1$s (%2$s → %3$s)</string>
+    <string name="shrink_done_multi">Saved %1$d smaller copies (%2$s → %3$s)</string>
+    <string name="shrink_already_under">Already %1$s — ready to upload as-is</string>
+    <string name="shrink_already_compact">Already compact (%1$s) — could not shrink further</string>
+    <string name="shrink_pdf_locked">Unlock password-protected PDF before shrinking</string>
+    <string name="shrink_failed">Could not shrink file</string>
+
+    <string name="action_save_as_jpg">Save as JPG</string>
+    <string name="jpg_saved_single">Saved %1$s (%2$s)</string>
+    <string name="jpg_saved_multi">Saved %1$d photo(s) as JPG</string>
+    <string name="jpg_save_failed">Could not convert to JPG</string>
+
+    <string name="rename_suggested_label">Suggested names</string>
+</resources>
+

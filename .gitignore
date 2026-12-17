@@ -1,0 +1,24 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild
+.cxx
+release.properties
+*.jks
+*.keystore
+
+
+# Local signing material and release outputs
+*.p12
+*.pfx
+release/
+
+# Backups of confirmed duplicate root files
+.supafile-root-backup/
+
+# Code on the Go IDE state (breakpoints, open tabs, gradle sync cache)
+.cg/

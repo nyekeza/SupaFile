@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colors for the night theme. -->
+<resources>
+    <!-- Night palette for programmatic views (pitch black) -->
+    <color name="icon_default">#E4E1EE</color>
+
+    <!-- Material 3 Expressive semantic category badge containers (Pitch-Black Night) -->
+    <color name="cat_images_bg">#0D2C29</color>
+    <color name="cat_videos_bg">#332007</color>
+    <color name="cat_audio_bg">#351418</color>
+    <color name="cat_docs_bg">#381614</color>
+    <color name="cat_apks_bg">#1E2E11</color>
+    <color name="cat_archives_bg">#241B4B</color>
+    <color name="cat_downloads_bg">#0E2D1C</color>
+    <color name="cat_just_arrived_bg">#311F60</color>
+    <color name="cat_just_arrived_icon">#CBBEFF</color>
+    <color name="cat_just_arrived_accent">#FFC45B</color>
+    <color name="cat_others_bg">#10263B</color>
+    <color name="cat_folders_bg">#332808</color>
+</resources>
+

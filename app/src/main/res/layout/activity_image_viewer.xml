@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reusable full-screen viewer chrome: a floating top bar with back, title,
+     and three round actions. The body underneath is whatever the viewer draws. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/viewer_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/player_surface">
+
+    <FrameLayout
+        android:id="@+id/viewer_body"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <include layout="@layout/include_viewer_bar" />
+</FrameLayout>
+

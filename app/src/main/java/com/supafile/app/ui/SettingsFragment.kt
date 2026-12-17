@@ -1,0 +1,89 @@
+package com.supafile.app.ui
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.supafile.app.MainActivity
+import com.supafile.app.R
+import com.supafile.app.util.ThemeHelper
+
+/** Displays and updates the app’s user preferences. */
+class SettingsFragment : Fragment() {
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        inflater.inflate(R.layout.fragment_settings, container, false)
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val act = activity as? MainActivity ?: return
+        val prefs = act.prefs
+
+        val content = (view as? ViewGroup)?.getChildAt(0)
+        if (content != null) {
+            val baseBottom = content.paddingBottom
+            ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
+                val sys = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, baseBottom + sys)
+                insets
+            }
+            content.requestApplyInsets()
+        }
+
+        val groupTheme: MaterialButtonToggleGroup = view.findViewById(R.id.group_theme)
+        groupTheme.check(
+            when (prefs.themeMode) {
+                1 -> R.id.btn_theme_light
+                2 -> R.id.btn_theme_dark
+                else -> R.id.btn_theme_system
+            }
+        )
+        groupTheme.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val mode = when (checkedId) {
+                R.id.btn_theme_light -> 1
+                R.id.btn_theme_dark -> 2
+                else -> 0
+            }
+            if (mode == prefs.themeMode) return@addOnButtonCheckedListener
+            prefs.themeMode = mode
+            ThemeHelper.applyTheme(act, prefs)
+            ThemeHelper.syncSplashTheme(act, prefs)
+            act.recreate()
+        }
+
+        val switchDynamic: MaterialSwitch = view.findViewById(R.id.switch_dynamic)
+        switchDynamic.isChecked = prefs.dynamicColor
+        switchDynamic.setOnCheckedChangeListener { _, checked ->
+            prefs.dynamicColor = checked
+            ThemeHelper.applyTheme(act, prefs)
+            act.recreate()
+        }
+
+        val switchExt: MaterialSwitch = view.findViewById(R.id.switch_extensions)
+        switchExt.isChecked = prefs.showExtensions
+        switchExt.setOnCheckedChangeListener { _, checked ->
+            prefs.showExtensions = checked
+            act.refreshCurrent()
+        }
+
+        val switchConfirm: MaterialSwitch = view.findViewById(R.id.switch_confirm_delete)
+        switchConfirm.isChecked = prefs.confirmDelete
+        switchConfirm.setOnCheckedChangeListener { _, checked ->
+            prefs.confirmDelete = checked
+        }
+
+        view.findViewById<TextView>(R.id.text_about_version)?.let { tv ->
+            val ver = runCatching {
+                act.packageManager.getPackageInfo(act.packageName, 0).versionName
+            }.getOrNull()?.takeIf { it.isNotBlank() }
+            if (ver != null) tv.text = "Version $ver"
+        }
+    }
+}
+

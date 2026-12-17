@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon for supabeam. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Outer wireless radar arcs -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M4.93,4.93a1,1 0,0 1,1.41 0a1,1 0,0 1,0 1.41a8,8 0,0 0,0 11.32a1,1 0,0 1,-1.41 1.41a10,10 0,0 1,0 -14.14zM19.07,4.93a10,10 0,0 1,0 14.14a1,1 0,0 1,-1.41 -1.41a8,8 0,0 0,0 -11.32a1,1 0,0 1,1.41 -1.41z" />
+    <!-- Inner radar arcs -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M7.76,7.76a1,1 0,0 1,1.41 0a1,1 0,0 1,0 1.41a4,4 0,0 0,0 5.66a1,1 0,1 1,-1.41 1.41a6,6 0,0 1,0 -8.48zM16.24,7.76a6,6 0,0 1,0 8.48a1,1 0,0 1,-1.41 -1.41a4,4 0,0 0,0 -5.66a1,1 0,0 1,1.41 -1.41z" />
+    <!-- Central SupaBeam lightning core -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M12.8,6.2L9.4,12.2h2.4l-0.6,5.6l3.4,-6h-2.4z" />
+</vector>
+

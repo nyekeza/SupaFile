@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Background for folder corner pill. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="8dp" />
+    <solid android:color="?attr/colorSurface" />
+    <stroke
+        android:width="0.75dp"
+        android:color="?attr/colorOutlineVariant" />
+</shape>
+

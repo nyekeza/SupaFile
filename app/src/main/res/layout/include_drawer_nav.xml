@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layout for include drawer nav. -->
+<com.google.android.material.navigation.NavigationView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/navigation_view"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurfaceContainer"
+    android:paddingBottom="8dp"
+    app:dividerInsetEnd="24dp"
+    app:dividerInsetStart="24dp"
+    app:drawerLayoutCornerSize="24dp"
+    app:headerLayout="@layout/drawer_header"
+    app:itemHorizontalPadding="24dp"
+    app:itemIconPadding="16dp"
+    app:itemIconSize="24dp"
+    app:itemIconTint="@color/drawer_item_icon"
+    app:itemRippleColor="?attr/colorOnSurfaceVariant"
+    app:itemShapeAppearance="@style/ShapeAppearance.SupaFile.DrawerItem"
+    app:itemShapeFillColor="@color/drawer_item_fill"
+    app:itemShapeInsetBottom="2dp"
+    app:itemShapeInsetEnd="12dp"
+    app:itemShapeInsetStart="12dp"
+    app:itemShapeInsetTop="2dp"
+    app:itemTextAppearance="@style/TextAppearance.SupaFile.DrawerItem"
+    app:itemTextColor="@color/drawer_item_text"
+    app:itemVerticalPadding="10dp"
+    app:menu="@menu/drawer_menu" />
+

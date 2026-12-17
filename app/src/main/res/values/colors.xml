@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colors for the default theme. -->
+<resources>
+    <!-- Seed palette (Royal Indigo matching launcher icon) -->
+    <color name="seed_default">#4F34C6</color>
+    <color name="splash_surface_light">#FCFCFF</color>
+    <color name="splash_surface_dark">#000000</color>
+
+    <!-- Default stroke colour for Material Symbols chrome icons -->
+    <color name="icon_default">#474554</color>
+
+    <!-- Viewer / player chrome (dark by design across both themes) -->
+    <color name="player_surface">#000000</color>
+    <color name="player_on">#FFFFFF</color>
+    <color name="player_on_muted">#B3FFFFFF</color>
+
+    <!-- Material 3 Expressive semantic category badge containers (Light) -->
+    <color name="cat_images_bg">#DAF5F2</color>
+    <color name="cat_videos_bg">#FFEACC</color>
+    <color name="cat_audio_bg">#FCE2E4</color>
+    <color name="cat_docs_bg">#FFE0DE</color>
+    <color name="cat_apks_bg">#E5F5D3</color>
+    <color name="cat_archives_bg">#ECE8FF</color>
+    <color name="cat_downloads_bg">#D6F5E3</color>
+    <color name="cat_just_arrived_bg">#E8E0FF</color>
+    <color name="cat_just_arrived_icon">#4D26C7</color>
+    <color name="cat_just_arrived_accent">#D43C0B</color>
+    <color name="cat_others_bg">#DCEEFF</color>
+    <color name="cat_folders_bg">#FFF3CD</color>
+</resources>
+

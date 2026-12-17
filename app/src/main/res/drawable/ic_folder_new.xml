@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon for folder new. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M12,17h2v-3h3v-2h-3v-3h-2v3H9v2h3v3ZM4,20c-0.55,0 -1.02,-0.2 -1.41,-0.59C2.2,19.02 2,18.55 2,18V6c0,-0.55 0.2,-1.02 0.59,-1.41C2.98,4.2 3.45,4 4,4h6l2,2h8c0.55,0 1.02,0.2 1.41,0.59C21.8,6.98 22,7.45 22,8v10c0,0.55 -0.2,1.02 -0.59,1.41C21.02,19.8 20.55,20 20,20Z" />
+</vector>
+

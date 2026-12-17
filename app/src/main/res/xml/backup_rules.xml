@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SupaFile backup rules: back up settings only, never file indexes
+     (all user files stay on device; nothing is uploaded anywhere). -->
+<full-backup-content>
+    <include domain="sharedpref" path="supafile_prefs.xml" />
+    <exclude domain="sharedpref" path="supafile_prefs.xml" />
+    <exclude domain="file" path="." />
+    <exclude domain="external" path="." />
+    <exclude domain="database" path="." />
+</full-backup-content>
+

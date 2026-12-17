@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon for pin off. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/icon_default"
+        android:pathData="M16,9V4h1c0.55,0 1,-0.45 1,-1s-0.45,-1 -1,-1H7C6.45,2 6,2.45 6,3c0,0.49 0.36,0.9 0.83,0.98L16.85,14H19v-2C17.34,12 16,10.66 16,9zM2.81,2.81L1.39,4.22L8,10.83c-0.78,0.72 -1.83,1.17 -3,1.17v2h5.97v7l1,1l1,-1v-7h0.17l6.64,6.64l1.41,-1.41L2.81,2.81z" />
+</vector>
+

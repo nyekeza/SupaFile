@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layout for activity text viewer. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/text_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF">
+
+    <!-- Clean document viewport + 2D pinch-zoom host + fast-scroll drag handle -->
+    <FrameLayout
+        android:id="@+id/zoom_viewport_host"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FFFFFF"
+        android:clipChildren="true">
+
+        <ScrollView
+            android:id="@+id/text_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#FFFFFF"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:paddingHorizontal="0dp"
+            android:paddingTop="84dp"
+            android:paddingBottom="56dp"
+            android:scrollbars="none">
+
+            <FrameLayout
+                android:id="@+id/card_reader_page"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFFFFF"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:minHeight="240dp">
+
+                <!-- Structured Office pages & tables (prose + real bordered Office tables) -->
+                <LinearLayout
+                    android:id="@+id/blocks_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="2dp"
+                    android:paddingVertical="4dp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/text_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif"
+                    android:lineSpacingExtra="5dp"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="6dp"
+                    android:textColor="#111827"
+                    android:textIsSelectable="true"
+                    android:textSize="15sp" />
+
+                <EditText
+                    android:id="@+id/edit_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:fontFamily="sans-serif"
+                    android:gravity="top|start"
+                    android:importantForAutofill="no"
+                    android:inputType="textMultiLine|textNoSuggestions"
+                    android:lineSpacingExtra="5dp"
+                    android:minHeight="280dp"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="6dp"
+                    android:textColor="#111827"
+                    android:textCursorDrawable="@null"
+                    android:textSize="15sp"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </ScrollView>
+    </FrameLayout>
+
+    <include
+        android:id="@+id/viewer_bar"
+        layout="@layout/include_viewer_bar" />
+</FrameLayout>
+

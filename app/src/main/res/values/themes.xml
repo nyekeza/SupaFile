@@ -1,0 +1,177 @@
+<!-- Themes for the default theme. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- SupaFile — Material 3 theme harmonized with Royal Indigo & Mint launcher icon. -->
+    <style name="Base.AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/splash_surface_light</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenAnimationDuration" tools:targetApi="31">0</item>
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="colorPrimary">@color/seed_default</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">#E6DEFF</item>
+        <item name="colorOnPrimaryContainer">#190265</item>
+        <item name="colorSecondary">#5D5873</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#E3DFF9</item>
+        <item name="colorOnSecondaryContainer">#19162D</item>
+        <item name="colorTertiary">#136C55</item>
+        <item name="colorOnTertiary">#FFFFFF</item>
+        <item name="colorTertiaryContainer">#C2F6E4</item>
+        <item name="colorOnTertiaryContainer">#002117</item>
+        <item name="colorSurface">@color/splash_surface_light</item>
+        <item name="colorOnSurface">#1B1B21</item>
+        <item name="colorSurfaceContainerLowest">#FFFFFF</item>
+        <item name="colorSurfaceContainerLow">#F6F5FB</item>
+        <item name="colorSurfaceContainer">#F0EEF7</item>
+        <item name="colorSurfaceContainerHigh">#E9E7F2</item>
+        <item name="colorSurfaceContainerHighest">#E2DFEC</item>
+        <item name="colorSurfaceVariant">#E5E1F0</item>
+        <item name="colorOnSurfaceVariant">#474554</item>
+        <item name="colorOutline">#787586</item>
+        <item name="colorOutlineVariant">#C9C5D6</item>
+        <item name="colorError">#B3261E</item>
+        <item name="colorOnError">#FFFFFF</item>
+        <item name="colorErrorContainer">#F9DEDC</item>
+        <item name="colorOnErrorContainer">#410E0B</item>
+
+        <!-- Expressive shapes: every component without an explicit radius
+             (text fields, menus, chips, sheets, snackbars, FABs) inherits these. -->
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.SupaFile.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.SupaFile.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.SupaFile.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.SupaFile.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.SupaFile.ExtraLarge</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.SupaFile.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.SupaFile.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.SupaFile.Large</item>
+    </style>
+
+    <style name="AppTheme" parent="Base.AppTheme" />
+
+    <!-- Persisted per-app splash themes (API 31+) so cold starts match the app's
+         Light or Dark setting even when the OS theme is set to the opposite mode. -->
+    <style name="Theme.Supafile.Splash.Light" parent="AppTheme">
+        <item name="android:windowBackground">@color/splash_surface_light</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/splash_surface_light</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenAnimationDuration" tools:targetApi="31">0</item>
+        <item name="android:statusBarColor">@color/splash_surface_light</item>
+        <item name="android:navigationBarColor">@color/splash_surface_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="Theme.Supafile.Splash.Dark" parent="AppTheme">
+        <item name="android:windowBackground">@color/splash_surface_dark</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/splash_surface_dark</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenAnimationDuration" tools:targetApi="31">0</item>
+        <item name="android:statusBarColor">@color/splash_surface_dark</item>
+        <item name="android:navigationBarColor">@color/splash_surface_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Widget.Supafile.DialogButton" parent="Widget.Material3.Button">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <style name="Widget.Supafile.DialogButtonTonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <style name="Widget.Supafile.DialogButtonDanger" parent="Widget.Supafile.DialogButton">
+        <item name="backgroundTint">?attr/colorError</item>
+        <item name="android:textColor">?attr/colorOnError</item>
+    </style>
+
+    <!-- Welcome page buttons: full pills, no insets, sentence case. -->
+    <style name="Widget.Supafile.WelcomeButton" parent="Widget.Material3.Button">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="cornerRadius">100dp</item>
+    </style>
+
+    <style name="Widget.Supafile.WelcomeButtonText" parent="Widget.Material3.Button.TextButton">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="cornerRadius">100dp</item>
+    </style>
+
+    <style name="Widget.Supafile.ChromeChip" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+        <item name="iconPadding">0dp</item>
+        <item name="backgroundTint">?attr/colorPrimaryContainer</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="iconTint">?attr/colorOnPrimaryContainer</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <style name="Widget.Supafile.ChromeChipDanger" parent="Widget.Supafile.ChromeChip">
+        <item name="backgroundTint">?attr/colorErrorContainer</item>
+        <item name="iconTint">?attr/colorOnErrorContainer</item>
+    </style>
+
+    <style name="Widget.Supafile.SearchChip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textSize">14sp</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+    </style>
+
+    <style name="Widget.Supafile.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <!-- Restores the pitch-black canvas after a Material You palette is applied -->
+    <style name="ThemeOverlay.Supafile.PitchBlack" parent="">
+        <item name="android:windowBackground">@color/splash_surface_dark</item>
+        <item name="colorSurface">@color/splash_surface_dark</item>
+        <item name="colorSurfaceDim">@color/splash_surface_dark</item>
+        <item name="colorSurfaceBright">#282733</item>
+        <item name="colorSurfaceContainerLowest">@color/splash_surface_dark</item>
+        <item name="colorSurfaceContainerLow">#0D0D12</item>
+        <item name="colorSurfaceContainer">#14131B</item>
+        <item name="colorSurfaceContainerHigh">#1C1B25</item>
+        <item name="colorSurfaceContainerHighest">#252430</item>
+        <item name="colorSurfaceVariant">#181721</item>
+        <item name="colorOnSurface">#EAE7F2</item>
+        <item name="colorOnSurfaceVariant">#C1BDD0</item>
+        <item name="colorOutline">#494658</item>
+        <item name="colorOutlineVariant">#2B2937</item>
+    </style>
+
+    <!-- The image viewer draws its own black canvas. -->
+    <style name="Theme.Supafile.Fullscreen" parent="AppTheme">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
+

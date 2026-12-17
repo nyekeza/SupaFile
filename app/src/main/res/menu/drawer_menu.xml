@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Menu items for drawer menu. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:id="@+id/drawer_group_main">
+        <item android:id="@+id/nav_home" android:checkable="true" android:icon="@drawable/ic_home" android:title="@string/nav_home" />
+        <item android:id="@+id/nav_browse" android:checkable="true" android:icon="@drawable/ic_folder" android:title="@string/nav_browse" />
+        <item android:id="@+id/nav_analyzer" android:checkable="true" android:icon="@drawable/ic_analyzer" android:title="@string/nav_analyzer" />
+    </group>
+    <group android:id="@+id/drawer_group_library">
+        <item android:id="@+id/nav_wifi_transfer" android:checkable="false" android:icon="@drawable/ic_supabeam" android:title="@string/nav_wifi_transfer" />
+        <item android:id="@+id/nav_remote" android:checkable="true" android:icon="@drawable/ic_cloud" android:title="@string/nav_remote" />
+        <item android:id="@+id/nav_vault" android:checkable="true" android:icon="@drawable/ic_shield" android:title="@string/nav_vault" />
+        <item android:id="@+id/nav_apps" android:checkable="true" android:icon="@drawable/ic_apps" android:title="@string/nav_apps" />
+        <item android:id="@+id/nav_trash" android:checkable="true" android:icon="@drawable/ic_trash" android:title="@string/nav_trash" />
+    </group>
+    <group android:id="@+id/drawer_group_system">
+        <item android:id="@+id/nav_settings" android:checkable="true" android:icon="@drawable/ic_settings" android:title="@string/nav_settings" />
+    </group>
+</menu>
+

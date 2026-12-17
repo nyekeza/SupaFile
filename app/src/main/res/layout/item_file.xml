@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layout for item file. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/item_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
+    android:orientation="horizontal"
+    android:padding="8dp">
+
+    <!-- No fill behind the icon: the glyphs are already coloured, a tonal
+         square behind every row just made the list look striped. -->
+    <FrameLayout
+        android:id="@+id/badge_container"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/text_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="@string/label_type_file"
+            android:textColor="?attr/colorOnPrimaryContainer"
+            android:textSize="@dimen/text_label"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/image_icon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:padding="0dp"
+            android:scaleType="fitCenter" />
+
+        <!-- Mini badge perched on the corner of a folder hidden from Categories -->
+        <ImageView
+            android:id="@+id/folder_lock_badge"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="0dp"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/bg_folder_corner_pill_sm"
+            android:contentDescription="@null"
+            android:elevation="2dp"
+            android:padding="3dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_visibility_off"
+            android:visibility="gone"
+            app:tint="?attr/colorPrimary" />
+
+        <!-- Rounded thumbnail for image/video/PDF/audio files -->
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/image_thumb"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.SupaFile.Small" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/text_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="file.txt"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="@dimen/text_body_md" />
+
+        <TextView
+            android:id="@+id/text_meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="1 KB · today"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="@dimen/text_meta" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/icon_share"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="6dp"
+        android:contentDescription="@string/action_share"
+        android:padding="2dp"
+        android:src="@drawable/ic_share"
+        app:tint="?attr/colorOnSurfaceVariant" />
+
+    <ImageView
+        android:id="@+id/icon_chevron"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="6dp"
+        android:alpha="0.48"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_chevron_right"
+        android:visibility="gone"
+        app:tint="?attr/colorOnSurfaceVariant" />
+
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/check_select"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="6dp"
+        android:clickable="false"
+        android:focusable="false"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:visibility="gone" />
+</LinearLayout>
+

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layout for include selection bottom. -->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/selection_bar"
+    android:layout_width="wrap_content"
+    android:layout_height="58dp"
+    android:layout_gravity="center_horizontal"
+    android:layout_marginBottom="12dp"
+    android:visibility="gone"
+    app:cardBackgroundColor="?attr/colorPrimaryContainer"
+    app:cardCornerRadius="100dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@android:color/transparent"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_sel_all"
+            style="@style/Widget.Supafile.BottomBarIconButton"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:contentDescription="@string/action_select_all"
+            app:icon="@drawable/ic_select_all"
+            app:iconSize="21dp"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_sel_similar"
+            style="@style/Widget.Supafile.BottomBarIconButton"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:contentDescription="@string/action_similar"
+            app:icon="@drawable/ic_select_similar"
+            app:iconSize="21dp"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_sel_rename"
+            style="@style/Widget.Supafile.BottomBarIconButton"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:contentDescription="@string/action_rename"
+            app:icon="@drawable/ic_edit"
+            app:iconSize="21dp"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_sel_copy"
+            style="@style/Widget.Supafile.BottomBarIconButton"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:contentDescription="@string/action_copy"
+            app:icon="@drawable/ic_copy"
+            app:iconSize="21dp"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_sel_move"
+            style="@style/Widget.Supafile.BottomBarIconButton"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:contentDescription="@string/action_move"
+            app:icon="@drawable/ic_cut"
+            app:iconSize="21dp"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_sel_restore"
+            style="@style/Widget.Supafile.BottomBarIconButton"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:contentDescription="@string/action_restore"
+            android:visibility="gone"
+            app:icon="@drawable/ic_replay"
+            app:iconSize="21dp"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_sel_delete"
+            style="@style/Widget.Supafile.BottomBarIconButton"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:contentDescription="@string/action_delete"
+            app:icon="@drawable/ic_trash"
+            app:iconSize="21dp"
+            app:iconTint="?attr/colorError" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_sel_pick"
+            style="@style/Widget.Supafile.DialogButton"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="18dp"
+            android:visibility="gone"
+            app:elevation="0dp"
+            app:icon="@drawable/ic_check"
+            app:iconGravity="textStart"
+            app:iconPadding="6dp"
+            app:iconSize="18dp" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
+

@@ -1,0 +1,80 @@
+<!-- Themes for the night theme. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Base.AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Pitch-black AMOLED surfaces paired with Royal Indigo & Mint dark accents. -->
+        <item name="android:windowBackground">@color/splash_surface_dark</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/splash_surface_dark</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenAnimationDuration" tools:targetApi="31">0</item>
+        <item name="android:statusBarColor">@color/splash_surface_dark</item>
+        <item name="android:navigationBarColor">@color/splash_surface_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="colorSurface">@color/splash_surface_dark</item>
+        <item name="colorSurfaceDim">@color/splash_surface_dark</item>
+        <item name="colorSurfaceBright">#282733</item>
+        <item name="colorSurfaceContainerLowest">@color/splash_surface_dark</item>
+        <item name="colorSurfaceContainerLow">#0D0D12</item>
+        <item name="colorSurfaceContainer">#14131B</item>
+        <item name="colorSurfaceContainerHigh">#1C1B25</item>
+        <item name="colorSurfaceContainerHighest">#252430</item>
+        <item name="colorOnSurface">#EAE7F2</item>
+        <item name="colorPrimary">#C2B6FF</item>
+        <item name="colorOnPrimary">#23067B</item>
+        <item name="colorPrimaryContainer">#3A209C</item>
+        <item name="colorOnPrimaryContainer">#E6DEFF</item>
+        <item name="colorSecondary">#C6C1DE</item>
+        <item name="colorOnSecondary">#2F2C43</item>
+        <item name="colorSecondaryContainer">#45415A</item>
+        <item name="colorOnSecondaryContainer">#E3DFF9</item>
+        <item name="colorTertiary">#76E4C5</item>
+        <item name="colorOnTertiary">#00382B</item>
+        <item name="colorTertiaryContainer">#00513F</item>
+        <item name="colorOnTertiaryContainer">#C2F6E4</item>
+        <item name="colorSurfaceVariant">#181721</item>
+        <item name="colorOnSurfaceVariant">#C1BDD0</item>
+        <item name="colorOutline">#494658</item>
+        <item name="colorOutlineVariant">#2B2937</item>
+        <item name="colorError">#FF897D</item>
+        <item name="colorOnError">#5C0004</item>
+        <item name="colorErrorContainer">#8C1D18</item>
+        <item name="colorOnErrorContainer">#FFDAD6</item>
+
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.SupaFile.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.SupaFile.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.SupaFile.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.SupaFile.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.SupaFile.ExtraLarge</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.SupaFile.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.SupaFile.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.SupaFile.Large</item>
+    </style>
+
+    <style name="AppTheme" parent="Base.AppTheme" />
+
+    <style name="Widget.Supafile.DialogButton" parent="Widget.Material3.Button">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <style name="Widget.Supafile.DialogButtonTonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <style name="Widget.Supafile.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+</resources>
+

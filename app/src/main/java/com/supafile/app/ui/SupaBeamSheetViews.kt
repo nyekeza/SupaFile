@@ -1,0 +1,409 @@
+package com.supafile.app.ui
+
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.core.graphics.ColorUtils
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.ChipGroup
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.supafile.app.MainActivity
+import com.supafile.app.R
+import com.supafile.app.engine.WifiTransferServer
+import com.supafile.app.model.FileUtils
+import com.supafile.app.util.ThemeHelper
+import kotlin.math.roundToInt
+
+/**
+ * Lean, zero-animator view hierarchy for [WifiTransferSheet].
+ */
+internal class SupaBeamSheetViews(
+    private val activity: MainActivity
+) {
+    companion object {
+        fun roundedBg(color: Int, radiusPx: Int) = GradientDrawable().apply {
+            cornerRadius = radiusPx.toFloat()
+            setColor(color)
+        }
+
+        fun outlinedBg(fillColor: Int, strokeColor: Int, strokePx: Int, radiusPx: Int) =
+            GradientDrawable().apply {
+                cornerRadius = radiusPx.toFloat()
+                setColor(fillColor)
+                setStroke(strokePx, strokeColor)
+            }
+    }
+
+    private val density = activity.resources.displayMetrics.density
+    fun dp(v: Float): Int = (v * density).roundToInt()
+
+    private fun fullWidthLp(topDp: Float = 0f, bottomDp: Float = 0f) =
+        LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+            if (topDp != 0f) topMargin = dp(topDp)
+            if (bottomDp != 0f) bottomMargin = dp(bottomDp)
+        }
+
+    private fun label(
+        sp: Float,
+        color: Int,
+        bold: Boolean = false,
+        lines: Int = 1,
+        ellipsizeAt: TextUtils.TruncateAt = TextUtils.TruncateAt.END
+    ) = TextView(activity).apply {
+        setTextColor(color)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
+        if (bold) setTypeface(typeface, Typeface.BOLD)
+        if (lines > 0) {
+            maxLines = lines
+            ellipsize = ellipsizeAt
+        }
+    }
+
+    val colorSurface = ThemeHelper.resolveColor(activity, "colorSurfaceContainerLow")
+    val colorCard = ThemeHelper.resolveColor(activity, "colorSurfaceContainerHigh")
+    val colorPrimary = ThemeHelper.resolveColor(activity, "colorPrimary")
+    val colorOnPrimary = ThemeHelper.resolveColor(activity, "colorOnPrimary")
+    val colorOnSurface = ThemeHelper.resolveColor(activity, "colorOnSurface")
+    val colorMuted = ThemeHelper.resolveColor(activity, "colorOnSurfaceVariant")
+    val colorError = ThemeHelper.resolveColor(activity, "colorError")
+
+    val scroller = ScrollView(activity).apply {
+        isFillViewport = false
+        isVerticalScrollBarEnabled = false
+        setBackgroundColor(colorSurface)
+    }
+
+    private val root = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(18f), dp(10f), dp(18f), dp(20f))
+    }
+
+    val powerSwitch = MaterialSwitch(activity).apply {
+        contentDescription = activity.getString(R.string.wifi_transfer_title)
+        isChecked = WifiTransferServer.isRunning() || WifiTransferServer.hotspotStarting
+        layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT)
+    }
+
+    val statusText = label(12.2f, colorMuted).apply {
+        text = "Toggle to start SupaBeam"
+        setPadding(0, dp(3f), 0, 0)
+    }
+
+    val authBanner = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        visibility = View.GONE
+        setPadding(dp(13f), dp(10f), dp(13f), dp(10f))
+        background = outlinedBg(
+            ColorUtils.setAlphaComponent(colorPrimary, 22),
+            ColorUtils.setAlphaComponent(colorPrimary, 100),
+            dp(1f).coerceAtLeast(1),
+            dp(16f)
+        )
+        layoutParams = fullWidthLp(topDp = 10f)
+    }
+    val authBannerTitle = label(13f, colorOnSurface, bold = true, lines = 0)
+    val authBannerSub = label(11.5f, colorMuted, lines = 0)
+    val btnAuthBlock = label(12f, colorError, bold = true, lines = 0).apply {
+        text = "Block"
+        setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
+        layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginEnd = dp(4f) }
+    }
+    val btnAuthApprove = label(12f, colorOnPrimary, bold = true, lines = 0).apply {
+        text = "Approve"
+        setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
+        background = roundedBg(colorPrimary, dp(99f))
+    }
+
+    val connectionCard = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        visibility = View.GONE
+        setPadding(dp(15f), dp(14f), dp(15f), dp(13f))
+        background = roundedBg(colorCard, dp(20f))
+        layoutParams = fullWidthLp(topDp = 10f)
+    }
+
+    val startingGroup = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        visibility = View.GONE
+    }
+    val startingTitleText = label(13f, colorOnSurface, bold = true, lines = 0).apply {
+        text = "Starting offline hotspot…"
+    }
+    val activeConnWrap = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        visibility = View.GONE
+    }
+
+    val stepHeaderRow = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        layoutParams = fullWidthLp(bottomDp = 11f)
+    }
+    val stepTitleText = label(13.5f, colorOnSurface, bold = true).apply {
+        layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+    }
+    val stepActionBtn = label(12f, colorMuted, bold = true, lines = 0).apply {
+        visibility = View.GONE
+        setPadding(dp(10f), dp(4f), dp(2f), dp(4f))
+    }
+
+    val singleQrImage = ImageView(activity).apply {
+        layoutParams = LinearLayout.LayoutParams(dp(106f), dp(106f)).apply { marginEnd = dp(14f) }
+        background = roundedBg(Color.WHITE, dp(14f))
+        setPadding(dp(7f), dp(7f), dp(7f), dp(7f))
+    }
+
+    val apSection = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        visibility = View.GONE
+    }
+    val apSsidText = label(15f, colorOnSurface, bold = true).apply {
+        setPadding(0, 0, 0, dp(3f))
+    }
+    val apPassText = label(12.8f, colorMuted).apply {
+        typeface = Typeface.MONOSPACE
+    }
+
+    val urlText = label(14f, colorPrimary, ellipsizeAt = TextUtils.TruncateAt.MIDDLE).apply {
+        setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
+        setPadding(0, dp(2f), 0, 0)
+    }
+    val stepHintText = label(11.5f, colorMuted, lines = 2).apply {
+        setPadding(0, dp(5f), 0, 0)
+    }
+    val connFooterText = label(11.5f, colorMuted, lines = 2).apply {
+        visibility = View.GONE
+        setPadding(0, dp(10f), 0, 0)
+    }
+
+    val progressBox = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        visibility = View.GONE
+        setPadding(dp(12f), dp(9f), dp(12f), dp(9f))
+        background = roundedBg(colorSurface, dp(14f))
+        layoutParams = fullWidthLp(topDp = 10f)
+    }
+    private val progressTitleText = label(12f, colorOnSurface, bold = true, ellipsizeAt = TextUtils.TruncateAt.MIDDLE).apply {
+        layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(8f) }
+    }
+    private val btnCancelStream = label(11.5f, colorError, bold = true, lines = 0).apply {
+        text = activity.getString(android.R.string.cancel)
+        setPadding(dp(8f), 0, dp(2f), 0)
+        setOnClickListener { WifiTransferServer.activeProgress?.cancelFlag?.set(true) }
+    }
+    private val progressBar = LinearProgressIndicator(activity).apply {
+        max = 100
+        trackCornerRadius = dp(99f)
+        trackThickness = dp(5f)
+        setIndicatorColor(colorPrimary)
+        trackColor = ColorUtils.setAlphaComponent(colorPrimary, 36)
+        layoutParams = fullWidthLp(topDp = 6f)
+    }
+
+    val receivedBar = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        visibility = View.GONE
+        setPadding(dp(14f), dp(9f), dp(14f), dp(9f))
+        background = roundedBg(colorCard, dp(14f))
+        layoutParams = fullWidthLp(topDp = 8f)
+    }
+    val receivedBarText = label(12f, colorOnSurface, bold = true).apply {
+        layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(8f) }
+    }
+    val btnOpenReceived = label(12f, colorPrimary, bold = true, lines = 0).apply {
+        text = "Open"
+        setPadding(dp(8f), dp(2f), dp(2f), dp(2f))
+    }
+
+    val otgAccessCard = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        visibility = View.GONE
+        setPadding(dp(15f), dp(11f), dp(15f), dp(11f))
+        background = roundedBg(colorCard, dp(20f))
+        layoutParams = fullWidthLp(topDp = 10f)
+    }
+    val otgAccessTitle = label(10.5f, colorMuted, bold = true).apply {
+        text = "BEAMING"
+        letterSpacing = 0.05f
+        layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+    }
+    val btnClearStaged = label(11.8f, colorPrimary, bold = true, lines = 0).apply {
+        text = "Clear selection"
+        visibility = View.GONE
+        setPadding(dp(8f), 0, dp(2f), 0)
+    }
+    val otgScopeChips = ChipGroup(activity).apply {
+        isSingleSelection = true
+        isSelectionRequired = true
+    }
+
+    val peerReceiveCard = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        visibility = View.GONE
+        setPadding(dp(15f), dp(12f), dp(13f), dp(12f))
+        background = roundedBg(colorCard, dp(20f))
+        layoutParams = fullWidthLp(topDp = 10f)
+    }
+    val peerTitleText = label(13.5f, colorOnSurface, bold = true)
+    val peerSubText = label(11.8f, colorMuted, lines = 2).apply {
+        setPadding(0, dp(2f), 0, 0)
+    }
+    val peerActionBtn = MaterialButton(activity).apply {
+        insetTop = 0
+        insetBottom = 0
+        minimumHeight = 0
+        minHeight = dp(34f)
+        cornerRadius = dp(11f)
+        isAllCaps = false
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+        setTypeface(typeface, Typeface.BOLD)
+        setBackgroundColor(colorPrimary)
+        setTextColor(colorOnPrimary)
+        setPadding(dp(14f), 0, dp(14f), 0)
+    }
+
+    init {
+        scroller.addView(root)
+        root.addView(View(activity).apply {
+            background = roundedBg(ColorUtils.setAlphaComponent(colorMuted, 75), dp(4f))
+            layoutParams = LinearLayout.LayoutParams(dp(34f), dp(4f)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                bottomMargin = dp(10f)
+            }
+        })
+        root.addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(label(20f, colorOnSurface, bold = true, lines = 0).apply {
+                text = activity.getString(R.string.wifi_transfer_title)
+                layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+            })
+            addView(powerSwitch)
+        })
+        root.addView(statusText)
+
+        authBanner.addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(8f) }
+            addView(authBannerTitle)
+            addView(authBannerSub)
+        })
+        authBanner.addView(btnAuthBlock)
+        authBanner.addView(btnAuthApprove)
+        root.addView(authBanner)
+
+        startingGroup.addView(startingTitleText)
+        startingGroup.addView(LinearProgressIndicator(activity).apply {
+            isIndeterminate = true
+            trackCornerRadius = dp(99f)
+            trackThickness = dp(4f)
+            setIndicatorColor(colorPrimary)
+            trackColor = ColorUtils.setAlphaComponent(colorPrimary, 36)
+            layoutParams = fullWidthLp(topDp = 9f)
+        })
+        connectionCard.addView(startingGroup)
+
+        stepHeaderRow.addView(stepTitleText)
+        stepHeaderRow.addView(stepActionBtn)
+        activeConnWrap.addView(stepHeaderRow)
+
+        apSection.addView(apSsidText)
+        apSection.addView(apPassText)
+
+        activeConnWrap.addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(singleQrImage)
+            addView(LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+                addView(apSection)
+                addView(urlText)
+                addView(stepHintText)
+            })
+        })
+        activeConnWrap.addView(connFooterText)
+
+        progressBox.addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(progressTitleText)
+            addView(btnCancelStream)
+        })
+        progressBox.addView(progressBar)
+        activeConnWrap.addView(progressBox)
+        connectionCard.addView(activeConnWrap)
+        root.addView(connectionCard)
+
+        receivedBar.addView(receivedBarText)
+        receivedBar.addView(btnOpenReceived)
+        root.addView(receivedBar)
+
+        otgAccessCard.addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(5f))
+            addView(otgAccessTitle)
+            addView(btnClearStaged)
+        })
+        otgAccessCard.addView(HorizontalScrollView(activity).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(otgScopeChips)
+        })
+        root.addView(otgAccessCard)
+
+        peerReceiveCard.addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(10f) }
+            addView(peerTitleText)
+            addView(peerSubText)
+        })
+        peerReceiveCard.addView(peerActionBtn)
+        root.addView(peerReceiveCard)
+    }
+
+    private fun setBarIndeterminateSafe(indet: Boolean) {
+        if (progressBar.isIndeterminate == indet) return
+        val prevVis = progressBar.visibility
+        progressBar.visibility = View.INVISIBLE
+        progressBar.isIndeterminate = indet
+        progressBar.visibility = prevVis
+    }
+
+    fun updateProgressOnly() {
+        if (activity.isFinishing || activity.isDestroyed) return
+        val prog = if (WifiTransferServer.isRunning()) WifiTransferServer.activeProgress else null
+        if (prog == null) {
+            progressBox.visibility = View.GONE
+            return
+        }
+        progressBox.visibility = View.VISIBLE
+        val verb = if (prog.incoming) "Receiving " else "Sending "
+        val spd = if (prog.speedBytesPerSec > 0L) " · ${FileUtils.formatSize(prog.speedBytesPerSec)}/s" else ""
+        if (prog.totalBytes > 0L) {
+            setBarIndeterminateSafe(false)
+            val pct = ((prog.doneBytes * 100L) / prog.totalBytes).toInt().coerceIn(0, 100)
+            progressBar.progress = pct
+            progressTitleText.text = "$verb${prog.fileName}$spd ($pct%)"
+        } else {
+            setBarIndeterminateSafe(true)
+            progressTitleText.text = "$verb${prog.fileName}$spd"
+        }
+    }
+}
+

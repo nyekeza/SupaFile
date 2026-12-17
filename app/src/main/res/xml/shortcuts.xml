@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static launcher shortcuts. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:shortcutId="clean"
+        android:enabled="true"
+        android:icon="@drawable/ic_analyzer"
+        android:shortcutShortLabel="@string/shortcut_clean"
+        android:shortcutLongLabel="@string/shortcut_clean_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.supafile.app"
+            android:targetClass="com.supafile.app.MainActivity">
+            <extra android:name="shortcut" android:value="clean" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="browse"
+        android:enabled="true"
+        android:icon="@drawable/ic_folder"
+        android:shortcutShortLabel="@string/nav_browse"
+        android:shortcutLongLabel="@string/shortcut_browse_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.supafile.app"
+            android:targetClass="com.supafile.app.MainActivity">
+            <extra android:name="shortcut" android:value="browse" />
+        </intent>
+    </shortcut>
+</shortcuts>
+
