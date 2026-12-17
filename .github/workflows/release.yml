@@ -40,8 +40,26 @@ jobs:
             if [[ -z "${!name}" ]]; then echo "Missing repository secret: ${name}" >&2; exit 1; fi
           done
           ks_b64=$(printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]')
+          ks_b64=${ks_b64#base64:}
+          ks_b64=${ks_b64//\`/}
+          ks_b64=${ks_b64//\"/}
+          ks_b64=${ks_b64//\'/}
+          ks_clean=
+          dropped=
+          for ((i = 0; i < ${#ks_b64}; i++)); do
+            c=${ks_b64:i:1}
+            if [[ "$c" == [A-Za-z0-9+/=] ]]; then
+              ks_clean+=$c
+            else
+              dropped+=$(printf ' offset %s=0x%x' "$i" "$(printf '%d' "'$c")")
+            fi
+          done
+          if [[ -n "$dropped" ]]; then
+            echo "KEYSTORE_BASE64 held characters that are not base64 and were removed:$dropped" >&2
+          fi
+          ks_b64=$ks_clean
           if [[ ! "$ks_b64" =~ ^[A-Za-z0-9+/]+={0,2}$ ]]; then
-            echo "KEYSTORE_BASE64 has characters outside the base64 alphabet (${#ks_b64} chars). Store the bare base64 value, with no code fences or surrounding text." >&2
+            echo "KEYSTORE_BASE64 has '=' padding somewhere other than the end (${#ks_b64} chars)." >&2
             exit 1
           fi
           if (( ${#ks_b64} % 4 != 0 )); then
