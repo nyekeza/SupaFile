@@ -466,10 +466,10 @@ The local release APK is unsigned unless `release.properties` supplies `storeFil
 ## GitHub Actions release
 
 1. Add repository secrets under **Settings → Secrets and variables → Actions**:
-   - `ANDROID_KEYSTORE_BASE64` — base64-encoded signing keystore (`base64 -w 0 release.keystore` on Linux).
-   - `ANDROID_KEYSTORE_PASSWORD` — keystore password.
-   - `ANDROID_KEY_ALIAS` — signing key alias.
-   - `ANDROID_KEY_PASSWORD` — key password.
+   - `KEYSTORE_BASE64` — base64-encoded signing keystore (`base64 -w 0 release.keystore` on Linux).
+   - `KEYSTORE_PASSWORD` — keystore password.
+   - `KEYSTORE_ALIAS` — signing key alias.
+   - `KEY_PASSWORD` — key password.
 2. Update `versionCode` and `versionName` in `app/build.gradle.kts`; increment `versionCode` for each update.
 3. Run **Signed Android release** manually for an APK artifact, or push a matching tag such as `v1.0.0` to create a draft GitHub release. Review and publish the draft manually.
 

@@ -29,15 +29,15 @@ jobs:
         run: chmod +x gradlew && ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
       - name: Sign and verify APK
         env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            if [[ -z "${!name}" ]]; then echo "Missing repository secret: ANDROID_${name}" >&2; exit 1; fi
+            if [[ -z "${!name}" ]]; then echo "Missing repository secret: ${name}" >&2; exit 1; fi
           done
           trap 'rm -f "$RUNNER_TEMP/supafile-release.keystore"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/supafile-release.keystore"
