@@ -39,7 +39,7 @@ SupaFile/
 └── README.md
 ```
 
-The app module's `app/src/main` directory is the source of truth. Root-level duplicate `.kt` and resource `.xml` files are not used by the Android build.
+The app module's `app/src/main` directory is the source of truth. The repository contains no duplicate root-level sources; every tracked Kotlin file lives under `app/src/main` or `app/src/test`.
 
 ## File-by-File Reference
 
