@@ -12,6 +12,13 @@ SupaFile replaces the pile of apps you installed to deal with files: **SupaBeam*
 
 **[Download the latest release](https://github.com/nyekeza/SupaFile/releases/latest)** · [All releases](https://github.com/nyekeza/SupaFile/releases) · [What's new](CHANGELOG.md)
 
+## 📱 Screenshots
+
+| | | |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-browse.jpg" width="240" alt="File browser"><br>**Browse** | <img src="docs/screenshots/02-beam.jpg" width="240" alt="SupaBeam portal"><br>**SupaBeam** | <img src="docs/screenshots/03-vault.jpg" width="240" alt="SupaVault"><br>**SupaVault** |
+| <img src="docs/screenshots/04-documents.jpg" width="240" alt="Document studio"><br>**Document studio** | <img src="docs/screenshots/05-analyzer.jpg" width="240" alt="Storage analyzer"><br>**Storage analyzer** | <img src="docs/screenshots/06-installer.jpg" width="240" alt="Split-bundle installer"><br>**Installer** |
+
 ## ⬇️ Download
 
 1. Open the [latest release](https://github.com/nyekeza/SupaFile/releases/latest).
