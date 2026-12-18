@@ -17,7 +17,7 @@ SupaBeam's browser portal uses unencrypted HTTP on the local network. Use a trus
 SupaFile/
 ├── .github/workflows/
 │   ├── ci.yml                     # Debug build and unit tests
-│   └── release.yml                # Signed APK and draft release
+│   └── release.yml                # Signed APK and published GitHub release
 ├── app/
 │   ├── build.gradle.kts           # Android build, dependencies and release settings
 │   ├── proguard-rules.pro         # Release shrinking rules
