@@ -10,6 +10,8 @@ change before you write code.
 - Read [SECURITY.md](SECURITY.md) before reporting a vulnerability. Do not open
   a public issue for a security problem.
 - Check the existing issues so you are not duplicating work.
+- Participation is covered by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). For
+  install help and questions rather than bugs, see [SUPPORT.md](SUPPORT.md).
 
 ## Development setup
 

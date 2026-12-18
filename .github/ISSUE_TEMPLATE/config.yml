@@ -3,6 +3,9 @@ contact_links:
   - name: Report a security vulnerability
     url: https://github.com/nyekeza/SupaFile/blob/master/SECURITY.md
     about: Report privately. Do not open a public issue for a security problem.
+  - name: Questions and install help
+    url: https://github.com/nyekeza/SupaFile/blob/master/SUPPORT.md
+    about: Not a bug? Start here before opening an issue.
   - name: Download the latest release
     url: https://github.com/nyekeza/SupaFile/releases/latest
     about: Install instructions and release assets.
