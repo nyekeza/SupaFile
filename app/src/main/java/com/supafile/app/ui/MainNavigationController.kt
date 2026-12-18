@@ -599,7 +599,7 @@ internal class MainNavigationController(
             (currentFragment() as? AnalyzerFragment)?.onExternalFilesChanged()
         }
         val fb = browseFragment ?: fm.findFragmentByTag(TAG_BROWSE) as? BrowseFragment
-        if (fb?.currentArchiveFile()?.absolutePath == archiveFile.absolutePath) {
+        if (fb != null && fb.currentArchiveFile()?.absolutePath == archiveFile.absolutePath) {
             fb.closeArchiveView()
             activity.chrome.syncChrome()
         }
