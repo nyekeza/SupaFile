@@ -12,6 +12,13 @@ SupaFile replaces the pile of apps you installed to deal with files: **SupaBeam*
 
 **[Download the latest release](https://github.com/nyekeza/SupaFile/releases/latest)** · [All releases](https://github.com/nyekeza/SupaFile/releases) · [What's new](CHANGELOG.md)
 
+## 📱 Screenshots
+
+| | | |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/Supafile_01.jpg" width="240" alt="SupaFile screenshot 1"> | <img src="docs/screenshots/Supafile_02.jpg" width="240" alt="SupaFile screenshot 2"> | <img src="docs/screenshots/Supafile_03.jpg" width="240" alt="SupaFile screenshot 3"> |
+| <img src="docs/screenshots/Supafile_04.jpg" width="240" alt="SupaFile screenshot 4"> | <img src="docs/screenshots/Supafile_05.jpg" width="240" alt="SupaFile screenshot 5"> | <img src="docs/screenshots/Supafile_06.jpg" width="240" alt="SupaFile screenshot 6"> |
+
 ## ⬇️ Download
 
 1. Open the [latest release](https://github.com/nyekeza/SupaFile/releases/latest).

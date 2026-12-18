@@ -2,26 +2,23 @@
 
 App captures used by the repository README and the GitHub social preview.
 
-## Uploading
+## Files
 
-Use **Add file → Upload files** on GitHub and type the `docs/screenshots/`
-prefix into the filename field, for example
-`docs/screenshots/01-browse.png`. GitHub creates the folder as part of the
-upload. Do not upload into the repository root — the README links here by path.
+Named as captured — `Supafile_01.jpg` through `Supafile_06.jpg`, in the order
+they were taken. The filenames carry no claim about which screen each one
+shows.
 
-## Naming
+| File | Size |
+|------|------|
+| `Supafile_01.jpg` | 166,566 B |
+| `Supafile_02.jpg` | 402,660 B |
+| `Supafile_03.jpg` | 234,554 B |
+| `Supafile_04.jpg` | 439,497 B |
+| `Supafile_05.jpg` | 675,979 B |
+| `Supafile_06.jpg` | 403,813 B |
 
-Numbered by reading order, lowercase, hyphenated, `.png`:
-
-| File | Screen |
-|------|--------|
-| `01-browse.png` | File browser, the default view |
-| `02-beam.png` | SupaBeam portal or QR pairing |
-| `03-vault.png` | SupaVault locked or unlocked |
-| `04-documents.png` | Document studio |
-| `05-analyzer.png` | Storage analyzer |
-| `06-installer.png` | Split-bundle installer |
-| `beam-demo.gif` | Short loop of phone-to-phone transfer |
+The README embeds these paths directly. To replace a capture, overwrite the
+file under the same name — no README edit is needed.
 
 ## Capture settings
 
@@ -30,3 +27,9 @@ Numbered by reading order, lowercase, hyphenated, `.png`:
 - No personal filenames, notification content, contact names or real documents.
   A demo folder of generated files reads better and leaks nothing.
 - Crop the status bar if it carries a carrier name or a notification.
+
+## Adding a screen
+
+Add the capture as the next number and add a row to the table above, then embed
+it in the README table. The table is the source of order, so no renumbering of
+existing files is needed.
