@@ -474,6 +474,8 @@ The local release APK is unsigned unless `release.properties` supplies `storeFil
 
 A tag push publishes the release directly: the workflow attaches the APK and checksum and publishes it, so there is no draft to review and nothing to publish by hand. If a release for that tag already exists, the workflow replaces its assets in place instead of creating a second release.
 
+The APK asset is named after the release version, so a tag `v1.2.0` uploads `SupaFile-v1.2.0.apk`. A manual **Signed Android release** run that is not on a tag takes the version from `versionName`, so `versionName = "1.2"` uploads `SupaFile-v1.2.apk`. `SHA256SUMS.txt` names the same file, so `sha256sum -c SHA256SUMS.txt` keeps working. Refer to the versioned name in release notes rather than the older `SupaFile-release.apk`.
+
 The workflow runs unit tests, builds, signs and verifies the release APK, and uploads the APK, checksum and R8 mapping. Retain each mapping separately for crash analysis; workflow artifacts expire. The published release contains the APK and checksum.
 
 Back up the signing key and passwords securely. Updates must use the same signing key; never commit signing material. Builds and release behavior should be verified on a device.
