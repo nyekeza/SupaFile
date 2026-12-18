@@ -8,13 +8,27 @@ just want to install the app, see the [README](../README.md).
 Requirements: JDK 17, Android SDK platform 37.2 and build tools 36.0.0. Gradle 9.6.1 is downloaded by the wrapper.
 
 ```sh
-./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
-./gradlew :app:assembleRelease
+./gradlew :app:assembleDebug :app:testDebugUnitTest
 ```
 
 Install the debug build on a device or emulator running Android 10 (API 29) or newer.
 
-The local release APK is unsigned unless `release.properties` supplies `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Release builds enable R8 and resource shrinking. Test the installed release before distribution.
+That is the whole local build. Android Lint and the release build run in CI, not on
+a development machine:
+
+- `:app:lintDebug` does not finish in a reasonable time on a phone or tablet. It
+  stalls in the `lintAnalyze*` tasks and writes no report, so a local run tells you
+  nothing. The `Android CI` workflow runs it and uploads the HTML report as the
+  `lint-reports` artifact with `if: always()`, so findings are read from the
+  workflow run.
+- `:app:assembleRelease` belongs to CI because R8 and resource shrinking can break
+  code that builds and tests fine in debug, and because the release build runs lint
+  as part of itself. It produces an unsigned APK unless `release.properties`
+  supplies `storeFile`, `storePassword`, `keyAlias` and `keyPassword`; never commit
+  that file.
+
+Push a branch and let `Android CI` verify both. Do not reintroduce a
+`lint.checkReleaseBuilds = false` override to make a local build pass.
 
 ## Project layout
 

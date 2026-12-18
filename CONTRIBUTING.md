@@ -27,19 +27,36 @@ Install the debug build on a device or emulator with `minSdk` 29 or newer.
 
 ## Checks to run before opening a pull request
 
-Run all four locally; CI runs the same tasks and a pull request that fails any
+Run these two locally; CI runs the same tasks and a pull request that fails any
 of them is not merged.
 
 ```sh
 ./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest
-./gradlew :app:lintDebug
-./gradlew :app:assembleRelease
 ```
 
-`assembleRelease` is included because R8 minification and resource shrinking can
-break code that builds and tests fine in debug. It produces an unsigned APK
-unless `release.properties` supplies signing details; never commit that file.
+Android Lint is deliberately **not** in that list. `:app:lintDebug` does not
+finish in a reasonable time on a phone or tablet — it stalls in the analysis
+tasks and produces no report — so lint runs in CI only. The `Android CI`
+workflow runs `:app:lintDebug` and uploads the HTML report as the
+`lint-reports` artifact, with `if: always()`, so the report is there even when
+the run fails. Read findings from the workflow run rather than waiting on a
+local lint task.
+
+`assembleRelease` is not run locally either. It belongs to CI for two reasons:
+R8 minification and resource shrinking can break code that builds and tests fine
+in debug, and the release build runs lint as part of itself (see below). It
+produces an unsigned APK unless `release.properties` supplies signing details;
+never commit that file.
+
+## Lint on release builds
+
+`app/build.gradle.kts` does not override `lint.checkReleaseBuilds`, so AGP keeps
+its default of `true`: fatal-severity lint issues abort `:app:assembleRelease`.
+That is intentional, and it is the reason the release build runs in CI — where
+lint is allowed to run — instead of on a development machine. Do not reintroduce
+a `checkReleaseBuilds = false` override to make a local build pass; if a fatal
+issue blocks CI, fix it or record it in a `lint-baseline.xml`.
 
 ## Code style
 
