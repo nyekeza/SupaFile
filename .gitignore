@@ -22,3 +22,6 @@ release/
 
 # Code on the Go IDE state (breakpoints, open tabs, gradle sync cache)
 .cg/
+
+# Scratch files from local tooling and one-off audits
+.ci-tmp/
