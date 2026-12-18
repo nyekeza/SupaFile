@@ -16,8 +16,8 @@ SupaFile replaces the pile of apps you installed to deal with files: **SupaBeam*
 
 | | | |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/01-browse.jpg" width="240" alt="File browser"><br>**Browse** | <img src="docs/screenshots/02-beam.jpg" width="240" alt="SupaBeam portal"><br>**SupaBeam** | <img src="docs/screenshots/03-vault.jpg" width="240" alt="SupaVault"><br>**SupaVault** |
-| <img src="docs/screenshots/04-documents.jpg" width="240" alt="Document studio"><br>**Document studio** | <img src="docs/screenshots/05-analyzer.jpg" width="240" alt="Storage analyzer"><br>**Storage analyzer** | <img src="docs/screenshots/06-installer.jpg" width="240" alt="Split-bundle installer"><br>**Installer** |
+| <img src="docs/screenshots/Supafile_01.jpg" width="240" alt="SupaFile screenshot 1"> | <img src="docs/screenshots/Supafile_02.jpg" width="240" alt="SupaFile screenshot 2"> | <img src="docs/screenshots/Supafile_03.jpg" width="240" alt="SupaFile screenshot 3"> |
+| <img src="docs/screenshots/Supafile_04.jpg" width="240" alt="SupaFile screenshot 4"> | <img src="docs/screenshots/Supafile_05.jpg" width="240" alt="SupaFile screenshot 5"> | <img src="docs/screenshots/Supafile_06.jpg" width="240" alt="SupaFile screenshot 6"> |
 
 ## ⬇️ Download
 

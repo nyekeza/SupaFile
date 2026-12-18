@@ -4,20 +4,21 @@ App captures used by the repository README and the GitHub social preview.
 
 ## Files
 
-Numbered by reading order, lowercase, hyphenated, `.jpg`:
+Named as captured — `Supafile_01.jpg` through `Supafile_06.jpg`, in the order
+they were taken. The filenames carry no claim about which screen each one
+shows.
 
-| File | Screen |
-|------|--------|
-| `01-browse.jpg` | File browser, the default view |
-| `02-beam.jpg` | SupaBeam portal or QR pairing |
-| `03-vault.jpg` | SupaVault locked or unlocked |
-| `04-documents.jpg` | Document studio |
-| `05-analyzer.jpg` | Storage analyzer |
-| `06-installer.jpg` | Split-bundle installer |
+| File | Size |
+|------|------|
+| `Supafile_01.jpg` | 166,566 B |
+| `Supafile_02.jpg` | 402,660 B |
+| `Supafile_03.jpg` | 234,554 B |
+| `Supafile_04.jpg` | 439,497 B |
+| `Supafile_05.jpg` | 675,979 B |
+| `Supafile_06.jpg` | 403,813 B |
 
 The README embeds these paths directly. To replace a capture, overwrite the
-file under the same name — no README edit is needed. Keep the capture on the
-screen its name says: `03-vault.jpg` shows the vault, not the analyzer.
+file under the same name — no README edit is needed.
 
 ## Capture settings
 
