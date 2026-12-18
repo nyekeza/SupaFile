@@ -63,8 +63,8 @@ unless `release.properties` supplies signing details; never commit that file.
 
 ## Releases
 
-Releases are cut by the maintainer. The steps are in the "GitHub Actions
-release" section of [README.md](README.md). In short:
+Releases are cut by the maintainer. The steps are in the
+[Releasing](docs/DEVELOPING.md#releasing) section of `docs/DEVELOPING.md`. In short:
 
 1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`.
 2. Add `docs/release-notes/<version>.md` and a `CHANGELOG.md` entry.

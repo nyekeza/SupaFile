@@ -1,6 +1,6 @@
 # SupaFile architecture reference
 
-A file-by-file reference for the SupaFile source tree. For an overview, installation and build instructions, see the [README](../README.md).
+A file-by-file reference for the SupaFile source tree. For an overview and installation instructions, see the [README](../README.md); for build, test and release steps, see [DEVELOPING.md](DEVELOPING.md).
 
 ## File-by-File Reference
 
