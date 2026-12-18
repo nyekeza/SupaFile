@@ -1,6 +1,8 @@
 # SupaFile
 
-An Android file manager with document viewers, encrypted storage, archive handling and local file transfer.
+**Every file on your phone. On every screen in the room.**
+
+SupaFile replaces the pile of apps you installed to deal with files: a document studio, an encrypted vault, an archive tool, a storage cleaner, a split-bundle installer and a local file server — in one app, with no account and no cloud in the middle.
 
 **[Download the latest release](https://github.com/nyekeza/SupaFile/releases/latest)** · [All releases](https://github.com/nyekeza/SupaFile/releases) · [What's new](CHANGELOG.md)
 
@@ -27,10 +29,68 @@ gh attestation verify SupaFile-v1.1.0.apk --repo nyekeza/SupaFile
 
 ## Features
 
-- **Browse and manage files** — search, sorting, multi-selection, Trash, archive creation and extraction.
-- **View almost anything** — document, PDF, image and media viewers, with PDF tools and OCR.
-- **SupaVault** — encrypted storage, storage analysis and installed-app management.
-- **SupaBeam** — local file transfer between devices, plus remote storage connections.
+### SupaBeam — your storage, on any device in the room
+
+Your phone already holds the files. SupaBeam turns it into its own Wi-Fi hotspot and file server, so a PC, Mac, iPad, iPhone or another Android can browse and download your storage in a plain browser — no router, no internet connection, no cable, and nothing to install on the other side.
+
+- **Scan the QR code and you are in.** SupaBeam serves its own web portal, with upload and download built in.
+- **Share exactly as much as you want** — a one-off file beam, one scoped folder, or the entire drive.
+- **Built on 5 GHz Wi-Fi Direct**, with a LocalOnlyHotspot fallback and support for USB tethering.
+- **Phone to phone at full speed.** Two SupaFile devices find each other on their own and transfer in three parallel lanes.
+- **Nothing leaves the room.** No cloud account, no server in the middle, no data plan.
+
+### Install anything, including the bundles other managers refuse
+
+- One-tap install for `.apk`, plus split bundles `.xapk`, `.apks` and `.apkm`.
+- OBB expansion files are copied automatically and the right CPU ABI split is chosen for your device.
+- Share the apps installed on your phone as ready-to-install bundles.
+
+### SupaVault — a locked room inside your phone
+
+- Files are encrypted with AES-256-GCM in chunks, keyed by the hardware-backed Android Keystore.
+- Unlock with fingerprint, face or your device PIN; thumbnails stay encrypted too.
+- Encrypted media streams straight from the vault without ever landing on disk in the clear.
+- Move the whole vault to a new phone with a password-protected `.supavault` backup.
+
+### A document studio, not just a viewer
+
+- Read PDFs with in-document search, including an OCR fallback for scanned pages.
+- Crop a photographed page with a magnifier loupe, whiten it into a clean scan, then save as PDF or JPG.
+- Sign a PDF, combine several into one, or pull single pages out.
+- Open `.docx`, `.xlsx`, `.pptx`, `.odt`, `.ods`, `.odp`, `.epub`, `.rtf`, legacy Office files, Markdown, CSV and source code.
+- Rename cryptic files from their own headings with one-tap name suggestions.
+
+### Find anything — by name or by what is inside it
+
+- One search box covers file names and the full text of your documents.
+- Indexing runs on the device, so search works offline and nothing is uploaded.
+
+### Reclaim your storage
+
+- See where the space went, broken down by category, folder and largest file.
+- Find true duplicates with SHA-256 hashing, not just matching sizes.
+- Clear leftover folders from uninstalled apps and other safe junk.
+
+### Archives without a second app
+
+- Open and extract `.zip`, `.tar.*`, `.7z`, `.rar`, `.xz`, `.zst` and `.iso`.
+- Password-protected archives are handled, including WinZip AES.
+- Create `.zip` archives with AES-256 password protection.
+
+### Your servers, in your pocket
+
+- Connect WebDAV, WebDAVS, FTP and FTPS shares and browse them next to local storage.
+- Credentials stay in the Android Keystore.
+
+### Built for everyday use
+
+- **Rename a hundred files at once** — sequential numbering or find-and-replace, with collision-safe two-phase renames.
+- **Other apps can see your files** — SupaFile exposes them through the system file picker, so you can attach a file from any app without hunting for it.
+- **Know what a file really is** — EXIF camera data, audio and video codecs and bitrates, APK package and SDK details, archive contents and checksums, all in one Properties sheet.
+- **Trash instead of regret** — deleted files are kept for 30 days and restore in one tap.
+- **Continue where you left off** — reading positions, playback and scroll are remembered per file.
+- **Drop Basket** — collect files from different folders or apps, then beam, vault, zip or merge them in one go.
+- **Media player** with speed control, folder playlists and background playback.
 - **Fits into Android** — file-picker and Share Sheet integration, so files can be sent to SupaFile or locked into SupaVault from other apps.
 
 ## Known limitations
