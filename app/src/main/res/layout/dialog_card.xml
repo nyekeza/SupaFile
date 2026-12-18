@@ -2,7 +2,7 @@
 <!--
   Unified compact floating card:
   36dp tonal icon badge + 20sp headline, optional body & nested detail box,
-  scrollable content slot, and pinned 44dp footer buttons.
+  scrollable content slot, and pinned 48dp footer buttons.
 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -15,6 +15,11 @@
     app:strokeColor="@android:color/transparent"
     app:strokeWidth="0dp">
 
+    <ScrollView
+        android:id="@+id/card_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fillViewport="false">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -85,7 +90,7 @@
             android:layout_marginTop="14dp"
             android:visibility="gone" />
 
-        <LinearLayout
+        <androidx.appcompat.widget.ButtonBarLayout
             android:id="@+id/block_card_buttons"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -97,7 +102,7 @@
                 android:id="@+id/btn_card_cancel"
                 style="@style/Widget.Supafile.DialogButtonTonal"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_marginEnd="8dp"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
@@ -110,7 +115,7 @@
                 android:id="@+id/btn_card_action"
                 style="@style/Widget.Supafile.DialogButton"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:paddingStart="20dp"
                 android:paddingEnd="20dp"
                 android:visibility="gone"
@@ -120,12 +125,13 @@
                 android:id="@+id/btn_card_danger"
                 style="@style/Widget.Supafile.DialogButtonDanger"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:paddingStart="20dp"
                 android:paddingEnd="20dp"
                 android:visibility="gone"
                 app:elevation="0dp" />
-        </LinearLayout>
+        </androidx.appcompat.widget.ButtonBarLayout>
     </LinearLayout>
+    </ScrollView>
 </com.google.android.material.card.MaterialCardView>
 

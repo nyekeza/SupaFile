@@ -176,6 +176,17 @@ object BatchRenameDialog {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) = rebuildPlan()
         }
+        val imeSubmit = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+        val imeListener = android.widget.TextView.OnEditorActionListener { _, actionId, _ ->
+            if (actionId == imeSubmit && valid) {
+                btnApply.performClick()
+                true
+            } else false
+        }
+        editBase.setOnEditorActionListener(imeListener)
+        editStart.setOnEditorActionListener(imeListener)
+        editFind.setOnEditorActionListener(imeListener)
+        editReplace.setOnEditorActionListener(imeListener)
         editBase.addTextChangedListener(watcher)
         editStart.addTextChangedListener(watcher)
         editFind.addTextChangedListener(watcher)

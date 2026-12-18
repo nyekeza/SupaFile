@@ -430,7 +430,7 @@ class PdfSignController(
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             setTextColor(onSurface)
         }
-        val tilStamp = TextInputLayout(activity).apply {
+        val tilStamp = SafeTextInputLayout(activity).apply {
             boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
             boxBackgroundColor = surfaceLow
             boxStrokeWidth = 0

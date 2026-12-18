@@ -9,14 +9,17 @@ import com.supafile.app.MainActivity
 import kotlin.math.roundToInt
 
 /**
- * Hides the floating bottom navigation pill, OmniSearch button, and FAB stack on downward
- * scroll and restores them on upward scroll while keeping selection bars pinned.
+ * Hides the floating bottom navigation pill (Home · Browse · Search) and the FAB stack
+ * on downward scroll and restores them on upward scroll while keeping selection bars pinned.
+ * The top app bar is intentionally NOT auto-hidden: it is part of the shared vertical layout
+ * stack, and collapsing it per-frame fights the ongoing scroll gesture (content coupling
+ * jitter); a coordinated offset behavior would be required for that — not worth the risk here.
  */
 internal class BottomChromeAutoHide(
     private val bottomBar: View,
     private val tabHome: View,
     private val tabBrowse: View,
-    private val btnOmni: View,
+    private val tabSearch: View,
     private val fabColumn: View,
     private val fabMain: View,
     private val fabClipboardWrap: View,
@@ -71,7 +74,7 @@ internal class BottomChromeAutoHide(
         applyState(hidden = false, animate = animate)
     }
 
-    fun onScrolled(dy: Int, atTop: Boolean) {
+    fun onScrolled(dy: Int, atTop: Boolean, atBottom: Boolean = false) {
         if (pinnedBySelection || (!bottomBarActive && !fabColumnActive)) {
             if (isHidden) applyState(hidden = false, animate = false)
             return
@@ -79,6 +82,12 @@ internal class BottomChromeAutoHide(
         if (atTop) {
             scrollAccumPx = 0
             if (isHidden) applyState(hidden = false, animate = true)
+            return
+        }
+        // End-of-list bounce springs the list in the opposite direction for several
+        // frames; those dy values must not trigger a spurious restore/hide cycle.
+        if (atBottom) {
+            scrollAccumPx = 0
             return
         }
         if (dy == 0) return
@@ -206,7 +215,7 @@ internal class BottomChromeAutoHide(
     private fun setClickability(enabled: Boolean) {
         tabHome.isClickable = enabled
         tabBrowse.isClickable = enabled
-        btnOmni.isClickable = enabled
+        tabSearch.isClickable = enabled
         fabMain.isClickable = enabled
         fabClipboard.isClickable = enabled
         fabClipboardWrap.isClickable = enabled
@@ -221,45 +230,58 @@ internal class BottomChromeAutoHide(
         }
 
         /**
-         * Wires a [RecyclerView] inside [fragment] so scrolling down hides the bottom bar,
-         * search button, and FABs together, scrolling up restores them, and background hidden
-         * fragments can never perturb the active screen's chrome state.
+         * Wires a [RecyclerView] inside [fragment] so scrolling down hides the top bar,
+         * pill and FABs together, scrolling up restores them, end-of-list bounce is ignored,
+         * and background hidden fragments can never perturb the active screen's chrome state.
          */
         fun attach(fragment: Fragment, recyclerView: RecyclerView) {
             recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
                     val host = activeHost(fragment) ?: return
                     val atTop = !rv.canScrollVertically(-1)
-                    if (dy != 0 || atTop) {
-                        host.onContentScrolled(dy = dy, atTop = atTop)
+                    val atBottom = !rv.canScrollVertically(1)
+                    if (dy != 0 || atTop || atBottom) {
+                        host.onContentScrolled(dy = dy, atTop = atTop, atBottom = atBottom)
                     }
                 }
             })
             recyclerView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
                 val host = activeHost(fragment) ?: return@addOnLayoutChangeListener
-                if (!recyclerView.canScrollVertically(-1)) {
-                    host.onContentScrolled(dy = 0, atTop = true)
+                if (!recyclerView.canScrollVertically(-1) || !recyclerView.canScrollVertically(1)) {
+                    host.onContentScrolled(
+                        dy = 0,
+                        atTop = !recyclerView.canScrollVertically(-1),
+                        atBottom = !recyclerView.canScrollVertically(1)
+                    )
                 }
             }
         }
 
         /**
-         * Wires a [ScrollView] (`HomeFragment`, `SettingsFragment`) to the unified bottom auto-hide.
+         * Wires a [ScrollView] (`HomeFragment`, `SettingsFragment`) to the unified top/bottom auto-hide.
          */
         fun attach(fragment: Fragment, scrollView: ScrollView) {
             scrollView.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
                 val host = activeHost(fragment) ?: return@setOnScrollChangeListener
                 val childH = scrollView.getChildAt(0)?.height ?: 0
                 val availH = scrollView.height - scrollView.paddingTop - scrollView.paddingBottom
-                val atTop = scrollY <= 4 || childH <= availH
-                host.onContentScrolled(dy = scrollY - oldScrollY, atTop = atTop)
+                val fills = childH <= availH
+                val atTop = scrollY <= 4 || fills
+                val atBottom = scrollY + availH >= childH - 4 || fills
+                host.onContentScrolled(dy = scrollY - oldScrollY, atTop = atTop, atBottom = atBottom)
             }
             scrollView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
                 val host = activeHost(fragment) ?: return@addOnLayoutChangeListener
                 val childH = scrollView.getChildAt(0)?.height ?: 0
                 val availH = scrollView.height - scrollView.paddingTop - scrollView.paddingBottom
-                if (scrollView.scrollY <= 4 || childH <= availH) {
-                    host.onContentScrolled(dy = 0, atTop = true)
+                if (scrollView.scrollY <= 4 || childH <= availH ||
+                    scrollView.scrollY + availH >= childH - 4
+                ) {
+                    host.onContentScrolled(
+                        dy = 0,
+                        atTop = scrollView.scrollY <= 4 || childH <= availH,
+                        atBottom = scrollView.scrollY + availH >= childH - 4 || childH <= availH
+                    )
                 }
             }
         }

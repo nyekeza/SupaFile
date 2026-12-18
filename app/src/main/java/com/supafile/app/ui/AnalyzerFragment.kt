@@ -584,7 +584,7 @@ class AnalyzerFragment : Fragment() {
         b: StorageAnalyzerEngine.StorageBreakdown,
         reclaimableHintBytes: Long
     ) {
-        if (!viewReady) return
+        if (!isAdded || !viewReady) return
         val total = b.totalBytes.coerceAtLeast(1L)
 
         textStorageUsed.text = "${FileUtils.formatSize(b.usedBytes)} / ${FileUtils.formatSize(total)}"
@@ -769,6 +769,7 @@ class AnalyzerFragment : Fragment() {
             val finalCleaned = cleaned
             val finalFreed = freed
             act.runOnUiThread {
+                if (!isAdded) return@runOnUiThread
                 onFinishedUi(cleanedOriginals)
                 if (finalCleaned > 0) {
                     val msg = if (finalFreed > 0L) {

@@ -48,6 +48,8 @@
             android:layout_marginStart="12dp"
             android:clickable="true"
             android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
             android:text="@string/action_undo"
             android:textColor="?attr/colorPrimary"
             android:textSize="@dimen/text_body_sm"

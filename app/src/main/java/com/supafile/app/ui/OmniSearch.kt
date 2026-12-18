@@ -62,6 +62,9 @@ object OmniSearch {
         runCatching { sheet.dismiss() }
     }
 
+    /** True while the OmniSearch sheet is visible (BottomSheetDialog). */
+    fun isShowing(): Boolean = current?.isShowing == true
+
     fun clearSelectionIfOpen() {
         activeClearSelection?.invoke()
     }
@@ -808,6 +811,7 @@ object OmniSearch {
         }
 
         sheet.setOnDismissListener {
+            activity.syncBrowseChrome()
             Repo.removeIndexListener(repoListener)
             handler.removeCallbacksAndMessages(null)
             generation.incrementAndGet()
@@ -833,6 +837,7 @@ object OmniSearch {
         }
 
         sheet.setOnShowListener {
+            activity.syncBrowseChrome()
             edit.requestFocus()
             sheet.window?.setSoftInputMode(
                 android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING or

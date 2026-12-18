@@ -37,11 +37,11 @@
 
         <ImageButton
             android:id="@+id/btn_properties_close"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_close"
-            android:padding="6dp"
+            android:padding="14dp"
             android:src="@drawable/ic_close"
             app:tint="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
@@ -106,7 +106,7 @@
             android:id="@+id/btn_properties_done"
             style="@style/Widget.Supafile.DialogButton"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:paddingStart="22dp"
             android:paddingEnd="22dp"
             android:text="@string/action_ok"

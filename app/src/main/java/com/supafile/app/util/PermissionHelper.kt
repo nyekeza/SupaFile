@@ -29,14 +29,16 @@ object PermissionHelper {
 
     fun requestStorageAccess(activity: Activity) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            // All-files access via Settings (Play-policy compliant pattern)
+            // Prefer the app-specific page; some devices only provide the complete app list.
+            val appPage = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
+                data = Uri.parse("package:" + activity.packageName)
+            }
             try {
-                val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
-                intent.data = Uri.parse("package:" + activity.packageName)
-                activity.startActivity(intent)
-            } catch (e: Exception) {
-                val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
-                activity.startActivity(intent)
+                activity.startActivity(appPage)
+            } catch (_: android.content.ActivityNotFoundException) {
+                activity.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            } catch (_: SecurityException) {
+                activity.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
             }
         } else {
             ActivityCompat.requestPermissions(

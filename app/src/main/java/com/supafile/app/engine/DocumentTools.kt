@@ -60,29 +60,6 @@ object DocumentTools {
         HIGH(maxSidePx = 2560, jpegQuality = 88)
     }
 
-    enum class ShrinkPreset {
-        /** Targets `<= 490,000` bytes so both decimal `500 KB` and binary `500 KiB` portals accept it. */
-        UNDER_500_KB,
-        /** Targets `<= 1,960,000` bytes so both decimal `2 MB` and binary `2 MiB` portals accept it. */
-        UNDER_2_MB,
-        /** Targets `<= 50%` of the source file's byte size while keeping clean readability. */
-        HALF_SIZE;
-
-        fun targetMaxBytes(sourceBytes: Long): Long = when (this) {
-            UNDER_500_KB -> 490_000L
-            UNDER_2_MB -> 1_960_000L
-            HALF_SIZE -> (sourceBytes / 2L).coerceAtLeast(32_000L)
-        }
-    }
-
-    sealed class ShrinkResult {
-        data class Saved(val file: File, val beforeBytes: Long, val afterBytes: Long) : ShrinkResult()
-        data class AlreadyUnderLimit(val currentBytes: Long) : ShrinkResult()
-        data class AlreadyCompact(val currentBytes: Long) : ShrinkResult()
-        object PasswordProtected : ShrinkResult()
-        object Failed : ShrinkResult()
-    }
-
     /**
      * Clockwise normalized `[0..1]` quadrilateral `(TL, TR, BR, BL)` in upright image space
      * supporting both free 4-corner perspective cropping and straight edge trimming.
@@ -219,18 +196,6 @@ object DocumentTools {
         if (item.isDirectory || item.path.startsWith("archive://")) return false
         val ext = item.extension.lowercase(Locale.ROOT).ifEmpty { FileItem.extensionOf(item.name) }
         return ext in NON_JPEG_CONVERTIBLE_EXTS
-    }
-
-    fun isShrinkable(item: FileItem): Boolean {
-        if (item.isDirectory || item.path.startsWith("archive://")) return false
-        val ext = item.extension.lowercase(Locale.ROOT).ifEmpty { FileItem.extensionOf(item.name) }
-        return ext in RASTER_IMAGE_EXTS || ext == "pdf"
-    }
-
-    fun defaultShrinkPresetFor(maxSourceBytes: Long): ShrinkPreset = when {
-        maxSourceBytes > 2_000_000L -> ShrinkPreset.UNDER_2_MB
-        maxSourceBytes > 500_000L -> ShrinkPreset.UNDER_500_KB
-        else -> ShrinkPreset.HALF_SIZE
     }
 
     fun resolveWritableOutputDir(context: Context, sourceFile: File): File {
@@ -1507,159 +1472,6 @@ object DocumentTools {
     }
 
     /** Shrinks an image or PDF into a new `*_small` copy strictly within [preset]'s byte target. */
-    fun shrinkFile(
-        context: Context,
-        sourceFile: File,
-        preset: ShrinkPreset,
-        destDir: File? = null,
-        cancelled: AtomicBoolean = AtomicBoolean(false),
-        onProgress: (Int) -> Unit = {}
-    ): ShrinkResult {
-        if (!sourceFile.isFile) return ShrinkResult.Failed
-        val beforeBytes = sourceFile.length()
-        if (beforeBytes <= 0L) return ShrinkResult.Failed
-        val targetBytes = preset.targetMaxBytes(beforeBytes)
-        if (preset != ShrinkPreset.HALF_SIZE && beforeBytes <= targetBytes) {
-            return ShrinkResult.AlreadyUnderLimit(beforeBytes)
-        }
-        val outDir = destDir ?: resolveWritableOutputDir(context, sourceFile)
-        FileUtils.ensureDir(outDir)
-        val ext = sourceFile.extension.lowercase(Locale.ROOT)
-        return if (ext == "pdf") {
-            shrinkPdfFile(context, sourceFile, outDir, beforeBytes, targetBytes, cancelled, onProgress)
-        } else {
-            shrinkImageFile(context, sourceFile, outDir, beforeBytes, targetBytes)
-        }
-    }
-
-    private fun shrinkImageFile(
-        context: Context,
-        sourceFile: File,
-        outDir: File,
-        beforeBytes: Long,
-        targetBytes: Long
-    ): ShrinkResult {
-        val stem = FileOps.sanitizeName(sourceFile.nameWithoutExtension).ifEmpty { "Photo" }
-        val targetFile = FileUtils.uniqueFile(File(outDir, "${stem}_small.jpg"))
-        val startMaxSide = when {
-            targetBytes <= 500_000L -> 1600
-            targetBytes <= 2_000_000L -> 2240
-            else -> 2560
-        }
-        val encoded = encodeImageUnderBudget(
-            context = null,
-            sourceFile = sourceFile,
-            startMaxSide = startMaxSide,
-            targetBytes = targetBytes,
-            cleanScan = false,
-            cropSpec = null,
-            extractOcr = false,
-            cancelled = AtomicBoolean(false)
-        ) ?: return ShrinkResult.Failed
-        if (encoded.jpegBytes.size.toLong() >= beforeBytes) {
-            return ShrinkResult.AlreadyCompact(beforeBytes)
-        }
-        return try {
-            FileOutputStream(targetFile).use { it.write(encoded.jpegBytes) }
-            indexAndScanCreated(context, outDir, targetFile)
-            ShrinkResult.Saved(targetFile, beforeBytes, targetFile.length())
-        } catch (_: Throwable) {
-            targetFile.delete()
-            ShrinkResult.Failed
-        }
-    }
-
-    private fun shrinkPdfFile(
-        context: Context,
-        sourceFile: File,
-        outDir: File,
-        beforeBytes: Long,
-        targetBytes: Long,
-        cancelled: AtomicBoolean,
-        onProgress: (Int) -> Unit
-    ): ShrinkResult {
-        val pfd = runCatching {
-            ParcelFileDescriptor.open(sourceFile, ParcelFileDescriptor.MODE_READ_ONLY)
-        }.getOrNull() ?: return ShrinkResult.Failed
-
-        val renderer = try {
-            PdfRenderer(pfd)
-        } catch (_: SecurityException) {
-            runCatching { pfd.close() }
-            return ShrinkResult.PasswordProtected
-        } catch (_: Throwable) {
-            runCatching { pfd.close() }
-            return ShrinkResult.Failed
-        }
-
-        val tempFile = File(outDir, ".supa_shrink_${System.nanoTime()}.tmp")
-        try {
-            val count = renderer.pageCount
-            if (count <= 0) return ShrinkResult.Failed
-            val digitalTexts = DocSearch.extractPdfPagesForViewer(sourceFile, count)
-            val overheadReserve = (2400L + count * 900L).coerceAtMost(targetBytes / 4L)
-            val perPageBudget = ((targetBytes - overheadReserve) / count.coerceAtLeast(1))
-                .coerceAtLeast(28_000L)
-
-            val initialMaxSide = when {
-                perPageBudget < 75_000L -> 1050
-                perPageBudget < 160_000L -> 1360
-                perPageBudget < 350_000L -> 1750
-                else -> 2100
-            }
-
-            val pages = ArrayList<JpegPage>(count)
-            for (i in 0 until count) {
-                if (cancelled.get()) return ShrinkResult.Failed
-                onProgress(((i * 100) / count).coerceIn(0, 95))
-                val page = renderer.openPage(i)
-                try {
-                    val pw = page.width.coerceAtLeast(1)
-                    val ph = page.height.coerceAtLeast(1)
-                    val encoded = renderPdfPageUnderBudget(
-                        context = context,
-                        page = page,
-                        ptW = pw,
-                        ptH = ph,
-                        startMaxSide = initialMaxSide,
-                        budgetBytes = perPageBudget,
-                        digitalText = digitalTexts.getOrNull(i).orEmpty(),
-                        runOcr = count <= 12,
-                        cancelled = cancelled
-                    )
-                    pages.add(encoded)
-                } finally {
-                    page.close()
-                }
-            }
-            if (cancelled.get()) return ShrinkResult.Failed
-
-            FileOutputStream(tempFile).use { fos ->
-                writeJpegPagesAsPdf(pages, PdfPageLayout.ORIGINAL_FIT, fos)
-            }
-            val afterBytes = tempFile.length()
-            if (afterBytes <= 0L || afterBytes >= beforeBytes) {
-                tempFile.delete()
-                return ShrinkResult.AlreadyCompact(beforeBytes)
-            }
-            val stem = FileOps.sanitizeName(sourceFile.nameWithoutExtension).ifEmpty { "Document" }
-            val targetFile = FileUtils.uniqueFile(File(outDir, "${stem}_small.pdf"))
-            if (!tempFile.renameTo(targetFile)) {
-                tempFile.copyTo(targetFile, overwrite = true)
-                tempFile.delete()
-            }
-            onProgress(100)
-            indexAndScanCreated(context, outDir, targetFile)
-            return ShrinkResult.Saved(targetFile, beforeBytes, targetFile.length())
-        } catch (_: Throwable) {
-            return ShrinkResult.Failed
-        } finally {
-            runCatching { renderer.close() }
-            runCatching { pfd.close() }
-            if (tempFile.exists()) tempFile.delete()
-        }
-    }
-
     private fun countPdfPagesSafe(file: File): Int {
         val pfd = runCatching {
             ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)

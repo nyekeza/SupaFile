@@ -23,6 +23,9 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
@@ -111,6 +114,16 @@ object DialogCard {
             row.findViewById<View>(R.id.icon_menu_row).visibility = View.GONE
             row.findViewById<View>(R.id.icon_menu_check).visibility =
                 if (index == checked) View.VISIBLE else View.GONE
+            row.minimumHeight = (48 * activity.resources.displayMetrics.density).toInt()
+            ViewCompat.setAccessibilityDelegate(row, object : AccessibilityDelegateCompat() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = android.widget.RadioButton::class.java.name
+                    info.isCheckable = true
+                    info.isChecked = index == checked
+                    info.text = label
+                }
+            })
             row.setOnClickListener {
                 card.dismiss()
                 onPick(index)
@@ -155,7 +168,7 @@ object DialogCard {
         }
         val density = activity.resources.displayMetrics.density
         val radius = 14f * density
-        val holder = com.google.android.material.textfield.TextInputLayout(activity).apply {
+        val holder = SafeTextInputLayout(activity).apply {
             boxBackgroundMode =
                 com.google.android.material.textfield.TextInputLayout.BOX_BACKGROUND_FILLED
             boxBackgroundColor = ThemeHelper.resolveColor(activity, "colorSurfaceContainerLow")
@@ -284,8 +297,7 @@ object DialogCard {
             setTextIsSelectable(true)
             setPadding(0, 0, 0, 0)
         }
-        val scroll = android.widget.ScrollView(activity).apply { addView(text) }
-        card.setContent(scroll, R.dimen.dialog_panel_max_height)
+        card.setContent(text, R.dimen.dialog_panel_max_height)
         if (action != null && onAction != null) {
             card.setCancel(activity.getString(R.string.action_close))
             card.setAction(action, danger = false) {
@@ -355,7 +367,8 @@ object DialogCard {
                 }
             }
         } else {
-            val scroll = android.widget.ScrollView(activity).apply {
+            // Do not wrap a panel that already owns its scroll container.
+            val scroll = if (content is android.widget.ScrollView) content else android.widget.ScrollView(activity).apply {
                 addView(
                     content,
                     FrameLayout.LayoutParams(
@@ -415,6 +428,8 @@ object DialogCard {
 
         fun setTitle(text: String) {
             titleView.text = text
+            ViewCompat.setAccessibilityHeading(titleView, true)
+            ViewCompat.setAccessibilityPaneTitle(root, text)
         }
 
         fun setBody(text: String?) {
@@ -480,6 +495,18 @@ object DialogCard {
         fun show() {
             val act = activityOf(dialog.context) ?: return
             if (act.isFinishing || act.isDestroyed) return
+            // Keep the whole card inside the app window (split-screen/landscape included).
+            val cfg = act.resources.configuration
+            val density = act.resources.displayMetrics.density
+            val windowHeight = if (cfg.screenHeightDp > 0) (cfg.screenHeightDp * density).toInt() else act.resources.displayMetrics.heightPixels
+            root.findViewById<android.widget.ScrollView>(R.id.card_scroll)?.let { scroll ->
+                scroll.post {
+                    val cap = (windowHeight * 0.9f).toInt()
+                    if (scroll.height > cap) {
+                        scroll.layoutParams = scroll.layoutParams.apply { height = cap }
+                    }
+                }
+            }
             dialog.show()
             animateCardEnter(root)
         }
@@ -536,7 +563,7 @@ object DialogCard {
         return dialog
     }
 
-    /** Compact floating card width (~84% of screen, capped at 328dp), centered naturally above IME. */
+    /** Fit the current app window, including narrow split-screen windows. */
     private fun sizeWindow(activity: Activity, dialog: Dialog, keyboardCard: Boolean) {
         val window = dialog.window ?: return
         window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -554,11 +581,12 @@ object DialogCard {
                     WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
             )
         }
-        val minMargin = (26 * metrics.density).toInt()
-        val ratioWidth = (metrics.widthPixels * 0.84f).toInt()
+        // Configuration width reflects the app window in split-screen and freeform modes.
+        val configuredWidth = (activity.resources.configuration.screenWidthDp * metrics.density).toInt()
+        val availableWidth = if (configuredWidth > 0) minOf(metrics.widthPixels, configuredWidth) else metrics.widthPixels
+        val margin = (16 * metrics.density).toInt()
         val widest = (MAX_WIDTH_DP * metrics.density).toInt()
-        val cardWidth = minOf(ratioWidth, metrics.widthPixels - minMargin * 2, widest)
-            .coerceAtLeast((260 * metrics.density).toInt())
+        val cardWidth = minOf(widest, (availableWidth - margin * 2).coerceAtLeast(1))
         window.setLayout(cardWidth, WindowManager.LayoutParams.WRAP_CONTENT)
     }
 

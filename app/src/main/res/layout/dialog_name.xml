@@ -181,7 +181,7 @@
             app:singleLine="false" />
     </LinearLayout>
 
-    <LinearLayout
+    <androidx.appcompat.widget.ButtonBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -192,7 +192,7 @@
             android:id="@+id/btn_name_cancel"
             style="@style/Widget.Supafile.DialogButtonTonal"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:layout_marginEnd="8dp"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
@@ -204,11 +204,11 @@
             android:id="@+id/btn_name_ok"
             style="@style/Widget.Supafile.DialogButton"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:paddingStart="20dp"
             android:paddingEnd="20dp"
             android:text="@string/action_ok"
             app:elevation="0dp" />
-    </LinearLayout>
+    </androidx.appcompat.widget.ButtonBarLayout>
 </LinearLayout>
 

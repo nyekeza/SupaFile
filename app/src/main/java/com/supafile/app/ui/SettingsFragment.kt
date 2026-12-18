@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.view.ViewCompat
+import android.widget.ScrollView
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButtonToggleGroup
@@ -34,6 +35,8 @@ class SettingsFragment : Fragment() {
             }
             content.requestApplyInsets()
         }
+
+        (view as? ScrollView)?.let { BottomChromeAutoHide.attach(this, it) }
 
         val groupTheme: MaterialButtonToggleGroup = view.findViewById(R.id.group_theme)
         groupTheme.check(

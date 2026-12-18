@@ -115,18 +115,20 @@ class RemoteFragment : Fragment() {
         val act = activity as? MainActivity ?: return
         activeProfile = profile
         currentRemotePath = RemoteClient.normalizeRemotePath(remotePath)
+        val requestedPath = currentRemotePath
         act.setScreenTitle(profile.title)
         pathLabel.text = "${profile.protocol.name} · $currentRemotePath"
         btnAddOrAction.text = getString(R.string.action_more)
         btnAddOrAction.setOnClickListener { showRemoteDirActions(profile) }
         emptyBox.visibility = View.GONE
+        recycler.adapter = null
         spinner.visibility = View.VISIBLE
 
         taskScope.launchIo(
             cancelPrevious = true,
-            work = { RemoteClient.listDirectory(profile, currentRemotePath) },
+            work = { RemoteClient.listDirectory(profile, requestedPath) },
             onUiResult = { res ->
-                if (!isAdded || view == null) return@launchIo
+                if (!isAdded || view == null || activeProfile?.id != profile.id || currentRemotePath != requestedPath) return@launchIo
                 spinner.visibility = View.GONE
                 res.onSuccess { list ->
                     recycler.adapter = EntriesAdapter(
@@ -204,31 +206,56 @@ class RemoteFragment : Fragment() {
 
     private fun uploadClipboardToRemote(profile: RemoteClient.MountProfile) {
         val act = activity as? MainActivity ?: return
-        val files = FileOps.clipboard.map { File(it.path) }.filter { it.isFile }
-        if (files.isEmpty()) return
+        val selected = FileOps.clipboard.map { File(it.path) }
+        if (selected.isEmpty()) return
         val targetDir = currentRemotePath
-        val task = act.startTask(
-            title = getString(R.string.remote_uploading),
-            iconRes = R.drawable.ic_cloud,
-            indeterminate = false
-        )
+        val task = act.startTask(getString(R.string.remote_uploading), R.drawable.ic_cloud, indeterminate = false)
         AppExecutors.io {
             var uploaded = 0
-            files.forEachIndexed { i, f ->
-                if (task.cancelled.get()) return@forEachIndexed
-                runCatching {
-                    RemoteClient.uploadFile(profile, f, targetDir) { sent ->
-                        val pct = if (f.length() > 0L) ((sent * 100L) / f.length()).toInt() else 50
-                        task.update(pct, "${i + 1}/${files.size} · ${f.name}")
+            var failed = 0
+            fun checkCancelled() {
+                if (task.cancelled.get()) throw java.util.concurrent.CancellationException()
+            }
+            fun uploadNode(source: File, parent: String) {
+                checkCancelled()
+                if (java.nio.file.Files.isSymbolicLink(source.toPath())) throw java.io.IOException("Symbolic link skipped")
+                if (source.isDirectory) {
+                    val existing = RemoteClient.listDirectory(profile, parent).firstOrNull { it.name == source.name }
+                    if (existing != null && !existing.isDirectory) throw java.io.IOException("Remote file conflicts with folder")
+                    if (existing == null) RemoteClient.createFolder(profile, parent, source.name)
+                    val next = RemoteClient.joinRemotePath(parent, source.name)
+                    val children = source.listFiles() ?: throw java.io.IOException("Cannot read folder")
+                    for (child in children) uploadNode(child, next)
+                } else if (source.isFile) {
+                    if (RemoteClient.listDirectory(profile, parent).any { it.name == source.name }) {
+                        throw java.io.IOException("Remote item already exists")
                     }
+                    checkCancelled()
+                    RemoteClient.uploadFile(profile, source, parent) { sent ->
+                        checkCancelled()
+                        val pct = if (source.length() > 0L) ((sent * 100L) / source.length()).toInt().coerceIn(0, 100) else 0
+                        task.update(pct, source.name)
+                    }
+                    checkCancelled()
                     uploaded++
-                }
+                } else throw java.io.IOException("File unavailable")
+            }
+            for (file in selected) {
+                if (task.cancelled.get()) break
+                try { uploadNode(file, targetDir) }
+                catch (_: java.util.concurrent.CancellationException) { break }
+                catch (_: Exception) { failed++ }
             }
             task.finish()
             act.runOnUiThread {
-                if (!isAdded) return@runOnUiThread
-                Notify.show(act, getString(R.string.remote_uploaded_count, uploaded), iconRes = R.drawable.ic_check)
-                openRemoteDirectory(profile, targetDir)
+                if (!isAdded || act.isFinishing || act.isDestroyed) return@runOnUiThread
+                val message = when {
+                    task.cancelled.get() -> getString(R.string.remote_upload_cancelled_count, uploaded)
+                    failed > 0 -> getString(R.string.remote_upload_failed_count, uploaded, failed)
+                    else -> getString(R.string.remote_uploaded_count, uploaded)
+                }
+                Notify.show(act, message, error = failed > 0)
+                if (activeProfile?.id == profile.id && currentRemotePath == targetDir) openRemoteDirectory(profile, targetDir)
             }
         }
     }
@@ -238,7 +265,7 @@ class RemoteFragment : Fragment() {
         entry: RemoteClient.RemoteEntry
     ) {
         val act = activity as? MainActivity ?: return
-        val cacheFolder = File(act.cacheDir, "remote_preview").apply { mkdirs() }
+        val cacheFolder = File(File(act.cacheDir, "remote_preview"), UUID.randomUUID().toString()).apply { mkdirs() }
         val dest = File(cacheFolder, FileOps.sanitizeName(entry.name).ifEmpty { "remote_file" })
         val task = act.startTask(
             title = entry.name,
@@ -246,23 +273,32 @@ class RemoteFragment : Fragment() {
             indeterminate = entry.size <= 0L
         )
         AppExecutors.io {
+            val parent = cacheFolder.parentFile
+            val cutoff = System.currentTimeMillis() - 48L * 60L * 60L * 1000L
+            parent?.listFiles()?.filter { it != cacheFolder && it.lastModified() < cutoff }
+                ?.forEach { runCatching { it.deleteRecursively() } }
             val res = runCatching {
+                if (task.cancelled.get()) throw java.util.concurrent.CancellationException()
                 RemoteClient.downloadToFile(profile, entry.remotePath, dest) { got ->
+                    if (task.cancelled.get()) throw java.util.concurrent.CancellationException()
                     if (entry.size > 0L) {
                         task.update(((got * 100L) / entry.size).toInt().coerceIn(0, 100), FileUtils.formatSize(got))
                     }
                 }
+                if (task.cancelled.get()) throw java.util.concurrent.CancellationException()
             }
+            if (res.isFailure) { dest.delete(); cacheFolder.delete() }
             task.finish()
             act.runOnUiThread {
-                if (act.isFinishing || act.isDestroyed) return@runOnUiThread
+                if (!isAdded || act.isFinishing || act.isDestroyed) return@runOnUiThread
                 res.onSuccess {
                     val item = FileItem.fromFile(dest)
                     if (!QuickView.openOrExternal(act, item)) {
                         Notify.show(act, getString(R.string.msg_no_app_can_open_this_file), error = true)
                     }
                 }.onFailure { err ->
-                    Notify.show(act, err.message ?: getString(R.string.remote_connect_failed), error = true)
+                    if (err is java.util.concurrent.CancellationException) Notify.show(act, getString(R.string.task_cancelled))
+                    else Notify.show(act, err.message ?: getString(R.string.remote_connect_failed), error = true)
                 }
             }
         }
@@ -277,29 +313,39 @@ class RemoteFragment : Fragment() {
                 })
                 add(SheetMenu.Entry(getString(R.string.action_save_to_downloads), R.drawable.ic_download) {
                     val outDir = File(FileUtils.internalRoot(), "Download").apply { mkdirs() }
-                    val dest = FileUtils.uniqueFile(File(outDir, FileOps.sanitizeName(entry.name).ifEmpty { "download" }))
+                    val requested = File(outDir, FileOps.sanitizeName(entry.name).ifEmpty { "download" })
                     val task = act.startTask(entry.name, R.drawable.ic_download, indeterminate = entry.size <= 0L)
                     val appCtx = act.applicationContext
                     AppExecutors.io {
+                        var temp: File? = null
                         val r = runCatching {
-                            RemoteClient.downloadToFile(profile, entry.remotePath, dest) { got ->
-                                if (entry.size > 0L) task.update(((got * 100L) / entry.size).toInt(), null)
+                            val staged = File.createTempFile(".supafile-download-", ".tmp", outDir)
+                            temp = staged
+                            if (task.cancelled.get()) throw java.util.concurrent.CancellationException()
+                            RemoteClient.downloadToFile(profile, entry.remotePath, staged) { got ->
+                                if (task.cancelled.get()) throw java.util.concurrent.CancellationException()
+                                if (entry.size > 0L) task.update(((got * 100L) / entry.size).toInt().coerceIn(0, 100), null)
                             }
-                            Repo.indexDirectory(appCtx, outDir)
+                            if (task.cancelled.get()) throw java.util.concurrent.CancellationException()
+                            val dest = FileUtils.uniqueFile(requested)
+                            java.nio.file.Files.move(staged.toPath(), dest.toPath())
+                            runCatching { Repo.indexDirectory(appCtx, outDir) }
+                            dest
                         }
+                        if (r.isFailure) temp?.delete()
                         task.finish()
                         act.runOnUiThread {
-                            if (r.isSuccess) {
+                            if (!isAdded || act.isFinishing || act.isDestroyed) return@runOnUiThread
+                            r.onSuccess { dest ->
                                 Notify.show(
                                     context = act,
                                     message = getString(R.string.msg_saved_to_downloads, dest.name),
                                     actionLabel = getString(R.string.action_open),
                                     iconRes = R.drawable.ic_check
-                                ) {
-                                    act.openPathInBrowser(dest.absolutePath)
-                                }
-                            } else {
-                                Notify.show(act, r.exceptionOrNull()?.message ?: "Download failed", error = true)
+                                ) { act.openPathInBrowser(dest.absolutePath) }
+                            }.onFailure { error ->
+                                if (error is java.util.concurrent.CancellationException) Notify.show(act, getString(R.string.task_cancelled))
+                                else Notify.show(act, error.message ?: "Download failed", error = true)
                             }
                         }
                     }
@@ -388,7 +434,11 @@ class RemoteFragment : Fragment() {
         btnCancel.setOnClickListener { dialog.dismiss() }
         btnSave.setOnClickListener {
             val host = hostField.text?.toString()?.trim().orEmpty()
-            if (host.isEmpty()) return@setOnClickListener
+            if (host.isEmpty()) {
+                hostField.error = getString(R.string.remote_host_required)
+                hostField.requestFocus()
+                return@setOnClickListener
+            }
             val proto = if (chipGroup.checkedChipId == chipFtp.id) {
                 RemoteClient.Protocol.FTP
             } else {
@@ -409,6 +459,12 @@ class RemoteFragment : Fragment() {
             RemoteClient.saveProfile(act.applicationContext, prof)
             dialog.dismiss()
             openRemoteDirectory(prof, "/")
+        }
+        passField.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+                btnSave.performClick()
+                true
+            } else false
         }
     }
 

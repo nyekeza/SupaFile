@@ -1154,6 +1154,16 @@ object FileOps {
     /** Where a restore landed, and whether the name had to change to get there. */
     data class RestoreResult(val dest: File, val renamed: Boolean)
 
+    /** Resolves an item to its top-level Trash entry, including descendants. */
+    fun trashEntryContaining(context: Context, file: File): Trashed? {
+        val entries = peekCachedTrash() ?: trashEntriesFast(context)
+        val child = runCatching { file.canonicalFile }.getOrNull() ?: return null
+        return entries.filter { entry ->
+            val root = runCatching { File(entry.item.path).canonicalFile }.getOrNull() ?: return@filter false
+            child == root || (root.isDirectory && child.path.startsWith(root.path.trimEnd('/') + "/"))
+        }.maxByOrNull { it.item.path.length }
+    }
+
     /**
      * Restores [item] into [destDir], or right back in place inside its original folder
      * when [destDir] is null, stripping the `.trashed-<timestamp>-` prefix cleanly.
@@ -1161,6 +1171,22 @@ object FileOps {
     fun restoreTo(context: Context, item: FileItem, destDir: File?): RestoreResult? {
         val src = File(item.path)
         if (!src.exists()) return null
+
+        val owner = trashEntryContaining(context, src)
+        if (owner != null && src.absolutePath != owner.item.path) {
+            if (destDir != null || owner.originalPath.isBlank()) return null
+            val root = File(owner.item.path)
+            val originalRoot = File(owner.originalPath)
+            val original = TrashPathRules.originalPath(root, originalRoot, src) ?: return null
+            val parent = original.parentFile ?: return null
+            if ((!parent.isDirectory && !parent.mkdirs()) || !parent.canWrite()) return null
+            if (TrashPathRules.originalPath(root, originalRoot, src) != original) return null
+            val dest = FileUtils.uniqueFile(original)
+            // Refuse unsafe cross-volume fallback; the original stays in Trash on failure.
+            if (!src.renameTo(dest)) return null
+            notifyMediaScanner(context, src.absolutePath, dest.absolutePath)
+            return RestoreResult(dest, dest.name != original.name)
+        }
 
         val recordedOrigin = synchronized(trashLock) {
             readOrigins(context)[src.absolutePath]?.originalPath.orEmpty()
@@ -1182,7 +1208,19 @@ object FileOps {
             }
         }
         FileUtils.ensureDir(target)
-        val dest = FileUtils.uniqueFile(File(target, cleanName))
+        val original = File(target, cleanName)
+        if (destDir == null && src.isDirectory && !java.nio.file.Files.isSymbolicLink(src.toPath()) &&
+            original.isDirectory && !java.nio.file.Files.isSymbolicLink(original.toPath())) {
+            val merged = try {
+                TrashFolderMerge.merge(src, original, FileUtils::uniqueFile)
+            } catch (_: Exception) {
+                return null
+            }
+            forgetTrashEntry(context, src.absolutePath)
+            notifyMediaScanner(context, src.absolutePath, original.absolutePath)
+            return RestoreResult(original, merged.renamedConflicts)
+        }
+        val dest = FileUtils.uniqueFile(original)
         val ok = src.renameTo(dest) || run {
             try {
                 if (src.isDirectory) copyDir(src, dest, null) else copyFile(src, dest, null)
@@ -1212,12 +1250,22 @@ object FileOps {
         }
     }
 
+    private fun deleteTrashTree(target: File): Boolean {
+        if (java.nio.file.Files.isSymbolicLink(target.toPath())) return target.delete()
+        if (target.isDirectory) {
+            val children = target.listFiles() ?: return false
+            for (child in children) if (!deleteTrashTree(child)) return false
+        }
+        return target.delete()
+    }
+
     fun deleteForever(context: Context, item: FileItem): Boolean {
         val f = File(item.path)
         val path = f.absolutePath
-        val ok = if (f.isDirectory) deleteRecursively(f) else f.delete()
+        val owner = trashEntryContaining(context, f)
+        val ok = deleteTrashTree(f)
         if (ok) {
-            forgetTrashEntry(context, path)
+            if (owner == null || owner.item.path == path) forgetTrashEntry(context, path)
             notifyMediaScanner(context, path)
         }
         return ok
@@ -1232,16 +1280,13 @@ object FileOps {
         for (t in current) {
             val f = File(t.item.path)
             val p = f.absolutePath
-            val ok = if (f.isDirectory) deleteRecursively(f) else f.delete()
+            val ok = deleteTrashTree(f)
             if (ok) {
                 n++
                 freed += t.bytes
                 deletedPaths.add(p)
+                forgetTrashEntry(context, p)
             }
-        }
-        synchronized(trashLock) {
-            writeOrigins(context, emptyMap())
-            cachedTrashSnapshot = emptyList()
         }
         if (deletedPaths.isNotEmpty()) {
             notifyMediaScanner(context, *deletedPaths.toTypedArray())
@@ -1273,7 +1318,7 @@ object FileOps {
                 val expiredByFileStamp = parsedExp <= nowSec
                 if (!expiredByAge && !expiredByFileStamp) continue
                 val p = f.absolutePath
-                val ok = if (f.isDirectory) deleteRecursively(f) else f.delete()
+                val ok = deleteTrashTree(f)
                 if (ok) {
                     n++
                     freed += t.bytes

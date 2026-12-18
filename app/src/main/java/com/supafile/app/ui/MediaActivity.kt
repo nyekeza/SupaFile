@@ -544,8 +544,12 @@ class MediaActivity : AppCompatActivity(), com.supafile.app.util.NoticeHost {
         })
 
         val chrome = ViewerChrome.attach(this, findViewById(R.id.media_root), "").also { bar = it }
-        chrome.shareAction(vaultMode) { item }
-        chrome.action(R.drawable.ic_more, getString(R.string.action_more)) { showMore() }
+        if (!vaultMode && TrashViewerActions.contains(this, item)) {
+            TrashViewerActions.attach(chrome, this, item)
+        } else {
+            chrome.shareAction(vaultMode) { item }
+            chrome.action(R.drawable.ic_more, getString(R.string.action_more)) { showMore() }
+        }
 
         root.setOnClickListener { toggleChrome() }
     }

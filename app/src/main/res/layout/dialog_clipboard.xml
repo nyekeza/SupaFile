@@ -121,14 +121,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:minHeight="38dp"
+        android:minHeight="48dp"
         android:text="@string/extract_trash_after"
         android:textColor="?attr/colorOnSurface"
         android:textSize="@dimen/text_body_sm"
         android:visibility="gone" />
 
     <!-- Pinned 44dp actions -->
-    <LinearLayout
+    <androidx.appcompat.widget.ButtonBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
@@ -139,7 +139,7 @@
             android:id="@+id/btn_clipboard_dialog_clear"
             style="@style/Widget.Supafile.DialogButtonTonal"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:layout_marginEnd="8dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
@@ -151,11 +151,11 @@
             android:id="@+id/btn_clipboard_dialog_paste"
             style="@style/Widget.Supafile.DialogButton"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
             android:text="@string/action_paste_here"
             app:elevation="0dp" />
-    </LinearLayout>
+    </androidx.appcompat.widget.ButtonBarLayout>
 </LinearLayout>
 

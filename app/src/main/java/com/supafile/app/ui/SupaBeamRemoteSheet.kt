@@ -26,6 +26,9 @@ import com.supafile.app.MainActivity
 import com.supafile.app.R
 import com.supafile.app.engine.SupaBeamPull
 import com.supafile.app.engine.SupaBeamRadar
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.supafile.app.model.FileUtils
 import com.supafile.app.util.AppExecutors
 import com.supafile.app.util.Notify
@@ -112,18 +115,20 @@ object SupaBeamRemoteSheet {
             }
         })
 
-        fun roundIconBtn(iconRes: Int, endDp: Float) = ImageView(activity).apply {
+        fun roundIconBtn(iconRes: Int, endDp: Float, descRes: Int) = ImageView(activity).apply {
             setImageResource(iconRes)
             setColorFilter(colorOnSurface)
+            contentDescription = activity.getString(descRes)
+            isFocusable = true
             background = rounded(ColorUtils.setAlphaComponent(colorOnSurface, 18), 99f)
-            setPadding(dp(7f), dp(7f), dp(7f), dp(7f))
-            layoutParams = LinearLayout.LayoutParams(dp(32f), dp(32f)).apply { marginEnd = dp(endDp) }
+            setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
+            layoutParams = LinearLayout.LayoutParams(dp(48f), dp(48f)).apply { marginEnd = dp(endDp) }
         }
         fun headerPillBtn(label: String, filled: Boolean) = MaterialButton(activity).apply {
             text = label
             insetTop = 0
             insetBottom = 0
-            minHeight = dp(34f)
+            minHeight = dp(48f)
             minimumHeight = 0
             cornerRadius = dp(11f)
             isAllCaps = false
@@ -134,7 +139,7 @@ object SupaBeamRemoteSheet {
             setPadding(dp(12f), 0, dp(12f), 0)
         }
 
-        val btnBack = roundIconBtn(R.drawable.ic_back, 9f).apply { visibility = View.GONE }
+        val btnBack = roundIconBtn(R.drawable.ic_back, 9f, R.string.action_back).apply { visibility = View.GONE }
         val titleTv = TextView(activity).apply {
             text = peer.device
             setTextColor(colorOnSurface)
@@ -144,15 +149,15 @@ object SupaBeamRemoteSheet {
             ellipsize = TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
-        val btnSearchToggle = roundIconBtn(R.drawable.ic_search, 7f)
-        val btnSend = headerPillBtn("Send", filled = false).apply {
+        val btnSearchToggle = roundIconBtn(R.drawable.ic_search, 7f, R.string.action_search)
+        val btnSend = headerPillBtn(activity.getString(R.string.beam_send), filled = false).apply {
             visibility = if (peer.writable) View.VISIBLE else View.GONE
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { marginEnd = dp(7f) }
         }
-        val btnSave = headerPillBtn("Save All", filled = true).apply { visibility = View.GONE }
+        val btnSave = headerPillBtn(activity.getString(R.string.beam_save_all), filled = true).apply { visibility = View.GONE }
         root.addView(LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -175,7 +180,7 @@ object SupaBeamRemoteSheet {
             ).apply { topMargin = dp(8f) }
         }
         val searchInput = EditText(activity).apply {
-            hint = "Search on ${peer.device}…"
+            hint = activity.getString(R.string.beam_search_hint, peer.device)
             setHintTextColor(colorMuted)
             setTextColor(colorOnSurface)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
@@ -186,8 +191,10 @@ object SupaBeamRemoteSheet {
         val btnSearchClose = ImageView(activity).apply {
             setImageResource(R.drawable.ic_close)
             setColorFilter(colorMuted)
-            setPadding(dp(6f), dp(6f), dp(6f), dp(6f))
-            layoutParams = LinearLayout.LayoutParams(dp(28f), dp(28f))
+            contentDescription = activity.getString(R.string.action_close)
+            isFocusable = true
+            setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
+            layoutParams = LinearLayout.LayoutParams(dp(48f), dp(48f))
         }
         searchWrap.addView(searchInput)
         searchWrap.addView(btnSearchClose)
@@ -216,7 +223,10 @@ object SupaBeamRemoteSheet {
             setTextColor(colorError)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
             setTypeface(typeface, Typeface.BOLD)
-            setPadding(dp(8f), 0, 0, 0)
+            minimumHeight = dp(48f)
+            gravity = Gravity.CENTER_VERTICAL
+            isFocusable = true
+            setPadding(dp(12f), 0, 0, 0)
             setOnClickListener { SupaBeamPull.cancel() }
         }
         val transferBar = LinearProgressIndicator(activity).apply {
@@ -240,7 +250,11 @@ object SupaBeamRemoteSheet {
         root.addView(transferBox)
 
         val subTv = TextView(activity).apply {
-            text = if (peer.viaAirRadar) "Connecting directly to ${peer.device}…" else "Loading files…"
+            text = if (peer.viaAirRadar) {
+                activity.getString(R.string.beam_connecting_direct, peer.device)
+            } else {
+                activity.getString(R.string.beam_loading_files)
+            }
             setTextColor(colorMuted)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
@@ -250,7 +264,10 @@ object SupaBeamRemoteSheet {
             setTextColor(colorPrimary)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setTypeface(typeface, Typeface.BOLD)
-            setPadding(dp(10f), dp(2f), dp(2f), dp(2f))
+            minimumHeight = dp(48f)
+            gravity = Gravity.CENTER_VERTICAL
+            isFocusable = true
+            setPadding(dp(12f), 0, dp(2f), 0)
         }
         root.addView(LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -298,7 +315,7 @@ object SupaBeamRemoteSheet {
 
             if (curItemCount > 0 && curVpath.isNotEmpty()) {
                 btnSelectToggle.visibility = View.VISIBLE
-                btnSelectToggle.text = if (selected.size == curItemCount) "Clear selection" else "Select all"
+                btnSelectToggle.text = activity.getString(if (selected.size == curItemCount) R.string.beam_clear_selection else R.string.action_select_all)
             } else {
                 btnSelectToggle.visibility = View.GONE
             }
@@ -306,12 +323,12 @@ object SupaBeamRemoteSheet {
             if (selected.isNotEmpty()) {
                 btnSend.visibility = View.GONE
                 btnSave.visibility = View.VISIBLE
-                btnSave.text = "Save (${selected.size})"
+                btnSave.text = activity.getString(R.string.beam_save_n, selected.size)
             } else {
                 btnSend.visibility = if (curWritable && searchWrap.visibility != View.VISIBLE) View.VISIBLE else View.GONE
                 val canSaveFolder = curVpath.contains('/') && curItemCount > 0 && searchWrap.visibility != View.VISIBLE
                 btnSave.visibility = if (canSaveFolder) View.VISIBLE else View.GONE
-                btnSave.text = "Save All"
+                btnSave.text = activity.getString(R.string.beam_save_all)
             }
         }
 
@@ -379,7 +396,7 @@ object SupaBeamRemoteSheet {
             listCol.removeAllViews()
             if (rows.isEmpty()) {
                 listCol.addView(TextView(activity).apply {
-                    text = "No items here"
+                    text = activity.getString(R.string.beam_no_items)
                     setTextColor(colorMuted)
                     gravity = Gravity.CENTER
                     setPadding(dp(16f), dp(36f), dp(16f), dp(36f))
@@ -390,13 +407,27 @@ object SupaBeamRemoteSheet {
                 val rowView = LinearLayout(activity).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+                    minimumHeight = dp(56f)
+                    isFocusable = true
+                    isClickable = true
+                    setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
                 }
                 val chk = ImageView(activity).apply {
                     setImageResource(R.drawable.ic_check)
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    isClickable = false
                     layoutParams = LinearLayout.LayoutParams(dp(26f), dp(26f)).apply { marginEnd = dp(10f) }
                     setPadding(dp(6f), dp(6f), dp(6f), dp(6f))
                 }
+                ViewCompat.setAccessibilityDelegate(rowView, object : AccessibilityDelegateCompat() {
+                    override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                        super.onInitializeAccessibilityNodeInfo(host, info)
+                        info.className = android.widget.CheckBox::class.java.name
+                        info.isCheckable = true
+                        info.isChecked = selected.contains(r.vpath)
+                        info.text = r.name
+                    }
+                })
                 val syncRowVisual: () -> Unit = {
                     val on = selected.contains(r.vpath)
                     chk.background = rounded(
@@ -410,11 +441,6 @@ object SupaBeamRemoteSheet {
                 }
                 rowSyncers.add(syncRowVisual)
                 syncRowVisual()
-                chk.setOnClickListener {
-                    if (!selected.add(r.vpath)) selected.remove(r.vpath)
-                    syncRowVisual()
-                    syncHeaderState()
-                }
                 val ico = ImageView(activity).apply {
                     setImageResource(iconFor(r))
                     setColorFilter(if (r.isDir) colorPrimary else colorMuted)
@@ -475,14 +501,14 @@ object SupaBeamRemoteSheet {
 
         fun loadFolder(targetPath: String, pushHistory: Boolean) {
             val appCtx = activity.applicationContext
-            subTv.text = "Loading…"
+            subTv.text = activity.getString(R.string.beam_loading)
             AppExecutors.io {
                 if (peer.viaAirRadar && peer.ssid.isNotEmpty() && SupaBeamRadar.specifierNetwork == null) {
                     val conn = SupaBeamRadar.connectPeerNetworkBlocking(appCtx, peer.ssid, peer.pass)
                     if (conn == null) {
                         mainHandler.post {
                             if (sheet.isShowing) sheet.dismiss()
-                            Notify.show(activity, "Connection cancelled", error = true)
+                            Notify.show(activity, activity.getString(R.string.beam_connection_cancelled), error = true)
                         }
                         return@io
                     }
@@ -505,7 +531,7 @@ object SupaBeamRemoteSheet {
                 val enc = URLEncoder.encode(actualPath, "UTF-8")
                 val resp = fetchAuthedGet(appCtx, "/api/list?p=$enc", 3_500)
                 if (resp == null || resp.first != 200) {
-                    mainHandler.post { subTv.text = "Could not load folder" }
+                    mainHandler.post { subTv.text = activity.getString(R.string.beam_load_failed) }
                     return@io
                 }
 
@@ -530,7 +556,10 @@ object SupaBeamRemoteSheet {
                     }
                     curVpath = actualPath
                     curWritable = folderWritable
-                    val hint = if (rows.size == 1) "1 item" else "${rows.size} items"
+                    val hint = activity.getString(
+                        if (rows.size == 1) R.string.beam_items_one else R.string.beam_items_many,
+                        rows.size
+                    )
                     renderRows(rows, folderLabel, hint)
                 }
             }
@@ -544,12 +573,12 @@ object SupaBeamRemoteSheet {
                 return
             }
             val appCtx = activity.applicationContext
-            subTv.text = "Searching…"
+            subTv.text = activity.getString(R.string.beam_searching)
             AppExecutors.io {
                 val encQ = URLEncoder.encode(trimmed, "UTF-8")
                 val resp = fetchAuthedGet(appCtx, "/api/search?q=$encQ", 4_000)
                 if (resp == null || resp.first != 200) {
-                    mainHandler.post { subTv.text = "Search unavailable" }
+                    mainHandler.post { subTv.text = activity.getString(R.string.beam_search_unavailable) }
                     return@io
                 }
                 val rows = runCatching {
@@ -557,7 +586,11 @@ object SupaBeamRemoteSheet {
                 }.getOrDefault(ArrayList())
                 mainHandler.post {
                     if (!sheet.isShowing || activity.isFinishing || activity.isDestroyed) return@post
-                    renderRows(rows, "Results (${rows.size})", "${rows.size} matches for \"$trimmed\"")
+                    renderRows(
+                        rows,
+                        activity.getString(R.string.beam_results_n, rows.size),
+                        activity.getString(R.string.beam_matches_for, rows.size, trimmed)
+                    )
                 }
             }
         }

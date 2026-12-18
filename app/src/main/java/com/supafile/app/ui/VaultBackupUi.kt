@@ -100,7 +100,7 @@ object VaultBackupUi {
                 imeOptions = ime
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f)
             }
-            val til = TextInputLayout(activity).apply {
+            val til = SafeTextInputLayout(activity).apply {
                 boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
                 boxBackgroundColor = surfaceLow
                 boxStrokeWidth = 0
@@ -321,7 +321,7 @@ object VaultBackupUi {
             imeOptions = EditorInfo.IME_ACTION_DONE
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f)
         }
-        val tilPass = TextInputLayout(activity).apply {
+        val tilPass = SafeTextInputLayout(activity).apply {
             boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
             boxBackgroundColor = surfaceLow
             boxStrokeWidth = 0

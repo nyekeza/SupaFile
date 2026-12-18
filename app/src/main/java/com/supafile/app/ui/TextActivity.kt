@@ -295,7 +295,7 @@ class TextActivity : AppCompatActivity() {
 
         val size = diskFile.length()
         val inTempCache = diskFile.absolutePath.startsWith(cacheDir.absolutePath)
-        canEditFile = !vaultMode && !isRichDoc && size <= EDIT_MAX_BYTES &&
+        canEditFile = !vaultMode && !TrashViewerActions.contains(this, item) && !isRichDoc && size <= EDIT_MAX_BYTES &&
             (writeBackUri != null || (!inTempCache && (diskFile.canWrite() || diskFile.parentFile?.canWrite() == true)))
 
         chrome = ViewerChrome.attach(this, root, item.name)
@@ -334,9 +334,13 @@ class TextActivity : AppCompatActivity() {
                 if (!editing) enterEditMode(null) else saveEdits()
             }
         }
-        btnShare = chrome.shareAction(vaultMode) { item }
-        chrome.action(R.drawable.ic_more, getString(R.string.action_more)) {
-            ViewerChrome.showDocumentMoreMenu(this, item, vaultMode)
+        if (!vaultMode && TrashViewerActions.contains(this, item)) {
+            TrashViewerActions.attach(chrome, this, item)
+        } else {
+            btnShare = chrome.shareAction(vaultMode) { item }
+            chrome.action(R.drawable.ic_more, getString(R.string.action_more)) {
+                ViewerChrome.showDocumentMoreMenu(this, item, vaultMode)
+            }
         }
 
         configureBaseTypography()

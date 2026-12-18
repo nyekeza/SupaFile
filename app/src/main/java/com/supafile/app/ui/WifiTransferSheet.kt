@@ -85,14 +85,15 @@ object WifiTransferSheet {
 
         val freeWord = activity.getString(R.string.storage_free)
         val intFree = FileUtils.formatSize(FileUtils.storageStats(internalRoot).freeBytes)
-        addDest("Internal Storage · $intFree $freeWord", defaultDrop)
+        addDest(activity.getString(R.string.beam_internal_free, "$intFree $freeWord"), defaultDrop)
 
         for (vol in vols) {
             if (!vol.isRemovable) continue
             val volDir = File(vol.path)
             if (!volDir.isDirectory || !volDir.canWrite()) continue
             val extName = vol.label.takeIf { it.isNotBlank() && it != "SD / USB drive" }
-                ?.let { "External · $it" } ?: "External Storage"
+                ?.let { activity.getString(R.string.beam_external_label, it) }
+                ?: activity.getString(R.string.beam_external_storage)
             val extFree = FileUtils.formatSize(FileUtils.storageStats(volDir).freeBytes)
             addDest("$extName · $extFree $freeWord", File(volDir, "SupaBeam"))
         }
@@ -102,7 +103,7 @@ object WifiTransferSheet {
         }
         activity.activeBrowseFolder()
             ?.takeIf { it.isDirectory && it.canWrite() && !rootPaths.contains(it.absolutePath.trimEnd('/')) }
-            ?.let { cur -> addDest("Current folder (${cur.name})", cur) }
+            ?.let { cur -> addDest(activity.getString(R.string.beam_current_folder, cur.name), cur) }
 
         if (options.size <= 1) {
             onPicked(defaultDrop)
@@ -116,7 +117,7 @@ object WifiTransferSheet {
 
         DialogCard.choose(
             context = activity,
-            title = "Save to",
+            title = activity.getString(R.string.beam_save_to),
             options = options.map { it.first },
             checked = checkedIdx
         ) { which ->
@@ -130,11 +131,15 @@ object WifiTransferSheet {
         if (activity.isFinishing || activity.isDestroyed) return
         WifiTransferServer.consumeReadyReceivedNotice()?.let { (cnt, dir) ->
             activity.refreshCurrent()
-            val cntLbl = if (cnt == 1) "1 file" else "$cnt files"
+            val cntLbl = activity.getString(if (cnt == 1) R.string.beam_files_one else R.string.beam_files_many, cnt)
             Notify.show(
                 context = activity,
-                message = "Received $cntLbl in ${WifiTransferServer.describeLocalSaveDir(activity, dir)}",
-                actionLabel = "Open",
+                message = activity.getString(
+                    R.string.beam_received_notice,
+                    cntLbl,
+                    WifiTransferServer.describeLocalSaveDir(activity, dir)
+                ),
+                actionLabel = activity.getString(R.string.action_open),
                 iconRes = R.drawable.ic_supabeam
             ) {
                 if (!activity.isFinishing && !activity.isDestroyed) {
@@ -177,7 +182,7 @@ object WifiTransferSheet {
             if (wasAlreadyRunning) {
                 Notify.show(
                     activity,
-                    "Now beaming ${WifiTransferServer.describeItems(initialSelection)}",
+                    activity.getString(R.string.beam_now_beaming, WifiTransferServer.describeItems(initialSelection)),
                     iconRes = R.drawable.ic_supabeam
                 )
             }
@@ -208,7 +213,12 @@ object WifiTransferSheet {
         var lastRenderedQrPayload: String? = null
         var lastEffectiveStep = 1
         var lastOtgSig = ""
+        var lastAnnouncedAuthId: String? = null
         val internalRootDir = FileUtils.internalRoot()
+        // Storage volumes rarely change; refresh on show & media broadcasts, not every poll.
+        fun refreshRemovableVols() = FileUtils.refreshStorageVolumes(activity)
+            .filter { it.isRemovable && File(it.path).isDirectory }
+        var cachedRemovableVols = refreshRemovableVols()
         var renderStateFn: (() -> Unit)? = null
         var ensurePollRunningFn: (() -> Unit)? = null
 
@@ -345,11 +355,11 @@ object WifiTransferSheet {
             activity.requestSinglePermission(neededNearbyPerm) { granted ->
                 awaitingHotspotPermission = false
                 if (!granted) {
-                    fallbackToLocalLinkOrError("Allow nearby Wi-Fi permission to start DIRECT-SupaBeam")
+                    fallbackToLocalLinkOrError(activity.getString(R.string.beam_perm_nearby_hotspot))
                     return@requestSinglePermission
                 }
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && !isLocationEnabled(activity)) {
-                    fallbackToLocalLinkOrError("Turn on Location to enable Hotspot on this Android version")
+                    fallbackToLocalLinkOrError(activity.getString(R.string.beam_location_hotspot))
                     return@requestSinglePermission
                 }
                 if (WifiTransferServer.isSystemHotspotActive(activity)) {
@@ -358,7 +368,7 @@ object WifiTransferSheet {
                     return@requestSinglePermission
                 }
                 if (!WifiTransferServer.isWifiRadioEnabled(activity) && !WifiTransferServer.isWifiRadioEnabling(activity)) {
-                    openWifiEnablePanel(WIFI_PURPOSE_HOTSPOT, "Turn on Wi-Fi to start DIRECT-SupaBeam")
+                    openWifiEnablePanel(WIFI_PURPOSE_HOTSPOT, activity.getString(R.string.beam_wifi_start_hotspot))
                     return@requestSinglePermission
                 }
                 engageDirectHotspotNow()
@@ -367,19 +377,19 @@ object WifiTransferSheet {
 
         fun startManualNearbyScan() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && !isLocationEnabled(activity)) {
-                Notify.show(activity, "Turn on Location to detect nearby phones", iconRes = R.drawable.ic_supabeam)
+                Notify.show(activity, activity.getString(R.string.beam_location_scan), iconRes = R.drawable.ic_supabeam)
                 runCatching { activity.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
                 return
             }
             activity.requestSinglePermission(neededNearbyPerm) { granted ->
                 if (!sheet.isShowing || WifiTransferServer.isRunning()) return@requestSinglePermission
                 if (!granted || !SupaBeamRadar.hasNearbyWifiPermission(activity)) {
-                    Notify.show(activity, "Allow nearby Wi-Fi to detect SupaBeam phones", error = true)
+                    Notify.show(activity, activity.getString(R.string.beam_perm_nearby_scan), error = true)
                     renderStateFn?.invoke()
                     return@requestSinglePermission
                 }
                 if (!WifiTransferServer.isWifiRadioEnabled(activity) && !WifiTransferServer.isWifiRadioEnabling(activity)) {
-                    openWifiEnablePanel(WIFI_PURPOSE_SCAN, "Turn on Wi-Fi to find nearby SupaBeam")
+                    openWifiEnablePanel(WIFI_PURPOSE_SCAN, activity.getString(R.string.beam_wifi_scan))
                     return@requestSinglePermission
                 }
                 beginNearbyScanWindow()
@@ -475,24 +485,23 @@ object WifiTransferSheet {
                         checkedIconTint = primaryTint
                         textSize = 12f
                         chipMinHeight = v.dp(32f).toFloat()
-                        setEnsureMinTouchTargetSize(false)
                     })
                 }
 
                 if (!staged.isNullOrEmpty()) {
-                    addChip("beam", "Selected (${staged.size})") {
+                    addChip("beam", activity.getString(R.string.beam_selected_n, staged.size)) {
                         WifiTransferServer.switchToBeamPosture()
                     }
                 }
-                addChip("internal", "Internal Storage") {
+                addChip("internal", activity.getString(R.string.label_internal_storage)) {
                     WifiTransferServer.switchToFullDrivePosture()
                 }
                 removableVols.forEachIndexed { idx, vol ->
                     val volDir = File(vol.path)
                     val chipLabel = if (removableVols.size == 1) {
-                        "External Storage"
+                        activity.getString(R.string.beam_external_storage)
                     } else {
-                        vol.label.ifBlank { "External Storage ${idx + 1}" }
+                        vol.label.ifBlank { activity.getString(R.string.beam_external_storage_n, idx + 1) }
                     }
                     addChip("ext:${volDir.absolutePath}", chipLabel) {
                         WifiTransferServer.switchToFolderPosture(volDir)
@@ -537,10 +546,10 @@ object WifiTransferSheet {
                     v.peerTitleText.text = peer.device
                     v.peerActionBtn.visibility = View.VISIBLE
                     if (peer.mode == "beam") {
-                        val cntLbl = if (peer.beamedCount == 1) "1 item" else "${peer.beamedCount} items"
+                        val cntLbl = activity.getString(if (peer.beamedCount == 1) R.string.beam_items_one else R.string.beam_items_many, peer.beamedCount)
                         val szLbl = if (peer.beamedBytes > 0L) " · ${FileUtils.formatSize(peer.beamedBytes)}" else ""
-                        v.peerSubText.text = "$cntLbl$szLbl ready to receive"
-                        v.peerActionBtn.text = "Receive"
+                        v.peerSubText.text = activity.getString(R.string.beam_ready_receive, cntLbl, szLbl)
+                        v.peerActionBtn.text = activity.getString(R.string.beam_receive)
                         v.peerActionBtn.setOnClickListener {
                             chooseReceiveDestination(activity) { destDir ->
                                 SupaBeamPull.receiveFromPeer(
@@ -555,8 +564,8 @@ object WifiTransferSheet {
                             }
                         }
                     } else {
-                        v.peerSubText.text = if (peer.viaAirRadar) "Beaming storage nearby" else "Beaming storage on Wi-Fi"
-                        v.peerActionBtn.text = "Browse"
+                        v.peerSubText.text = activity.getString(if (peer.viaAirRadar) R.string.beam_beaming_nearby else R.string.beam_beaming_wifi)
+                        v.peerActionBtn.text = activity.getString(R.string.beam_browse)
                         v.peerActionBtn.setOnClickListener {
                             SupaBeamRemoteSheet.show(activity, peer) {
                                 if (sheet.isShowing) sheet.dismiss()
@@ -565,24 +574,24 @@ object WifiTransferSheet {
                     }
                 }
                 nearbyScanning -> {
-                    v.peerTitleText.text = "Scanning nearby…"
-                    v.peerSubText.text = "Make sure SupaBeam is turned on the other phone"
+                    v.peerTitleText.text = activity.getString(R.string.beam_scanning_nearby)
+                    v.peerSubText.text = activity.getString(R.string.beam_scan_other_phone_hint)
                     v.peerActionBtn.visibility = View.VISIBLE
-                    v.peerActionBtn.text = "Stop"
+                    v.peerActionBtn.text = activity.getString(R.string.beam_stop)
                     v.peerActionBtn.setOnClickListener {
                         stopManualNearbyScan(timedOut = false)
                         bindPeerReceiveCard()
                     }
                 }
                 else -> {
-                    v.peerTitleText.text = "Receive from nearby phone"
+                    v.peerTitleText.text = activity.getString(R.string.beam_receive_nearby)
                     v.peerSubText.text = if (nearbyScanTimedOut) {
-                        "No nearby SupaBeam found · Turn SupaBeam on the other phone first"
+                        activity.getString(R.string.beam_scan_timed_out)
                     } else {
-                        "Tap Find Nearby when the other SupaFile phone has SupaBeam on"
+                        activity.getString(R.string.beam_scan_tap_find)
                     }
                     v.peerActionBtn.visibility = View.VISIBLE
-                    v.peerActionBtn.text = "Find Nearby"
+                    v.peerActionBtn.text = activity.getString(R.string.beam_find_nearby)
                     v.peerActionBtn.setOnClickListener { startManualNearbyScan() }
                 }
             }
@@ -615,12 +624,17 @@ object WifiTransferSheet {
                     syncingPowerSwitch = false
                 }
 
-                val pendingAuth = WifiTransferServer.currentClientAuth
-                    ?.takeIf { it.state == WifiTransferServer.AuthDecision.PENDING }
+                val pendingAuth = SupaBeamUi.pendingAuthOrNull()
                 if (active && pendingAuth != null) {
                     v.authBanner.visibility = View.VISIBLE
-                    v.authBannerTitle.text = "Allow ${pendingAuth.clientLabel}?"
-                    v.authBannerSub.text = "${pendingAuth.clientIp} · Tap Approve to unlock browser"
+                    v.authBannerTitle.text = activity.getString(R.string.beam_allow_client, pendingAuth.clientLabel)
+                    v.authBannerSub.text = activity.getString(R.string.beam_allow_client_sub, pendingAuth.clientIp)
+                    if (pendingAuth.id != lastAnnouncedAuthId) {
+                        lastAnnouncedAuthId = pendingAuth.id
+                        v.authBanner.announceForAccessibility(
+                            activity.getString(R.string.beam_allow_client, pendingAuth.clientLabel)
+                        )
+                    }
                     v.btnAuthApprove.setOnClickListener {
                         WifiTransferServer.resolveClientAuth(pendingAuth.id, approve = true)
                     }
@@ -629,12 +643,12 @@ object WifiTransferSheet {
                     }
                 } else {
                     v.authBanner.visibility = View.GONE
+                    lastAnnouncedAuthId = null
                 }
 
                 v.updateProgressOnly()
 
-                val removableVols = FileUtils.refreshStorageVolumes(activity)
-                    .filter { it.isRemovable && File(it.path).isDirectory }
+                val removableVols = cachedRemovableVols
                 if (WifiTransferServer.posture == WifiTransferServer.Posture.FOLDER) {
                     val curFolder = WifiTransferServer.folderScopeDir
                     if (curFolder == null || !curFolder.isDirectory ||
@@ -655,8 +669,8 @@ object WifiTransferSheet {
                     v.otgAccessTitle.text = if (isBeam) {
                         val desc = WifiTransferServer.describeItems(staged!!)
                         val sz = if (stagedBytes > 0L) " · ${FileUtils.formatSize(stagedBytes)}" else ""
-                        "BEAMING · ${desc.uppercase()}$sz"
-                    } else "BEAMING"
+                        "${activity.getString(R.string.beam_beaming)} · ${desc.uppercase()}$sz"
+                    } else activity.getString(R.string.beam_beaming)
                     rebuildOtgChips(removableVols)
                 } else {
                     v.otgAccessCard.visibility = View.GONE
@@ -666,8 +680,12 @@ object WifiTransferSheet {
                 val recDir = WifiTransferServer.lastReceivedDir
                 if (active && recCnt > 0 && recDir != null) {
                     v.receivedBar.visibility = View.VISIBLE
-                    val cntLbl = if (recCnt == 1) "1 file" else "$recCnt files"
-                    v.receivedBarText.text = "Received $cntLbl · ${WifiTransferServer.describeLocalSaveDir(activity, recDir)}"
+                    val cntLbl = activity.getString(if (recCnt == 1) R.string.beam_files_one else R.string.beam_files_many, recCnt)
+                    v.receivedBarText.text = activity.getString(
+                        R.string.beam_received_notice,
+                        cntLbl,
+                        WifiTransferServer.describeLocalSaveDir(activity, recDir)
+                    )
                 } else {
                     v.receivedBar.visibility = View.GONE
                 }
@@ -678,14 +696,14 @@ object WifiTransferSheet {
                     v.statusText.setTextColor(v.colorMuted)
                     v.statusText.setTypeface(null, Typeface.NORMAL)
                     v.statusText.text = if (awaitingWifiPurpose == WIFI_PURPOSE_HOTSPOT) {
-                        "Turn on Wi-Fi to start DIRECT-SupaBeam…"
+                        activity.getString(R.string.beam_status_waiting_wifi_hotspot)
                     } else {
-                        "Starting SupaBeam…"
+                        activity.getString(R.string.beam_status_starting)
                     }
                     v.startingTitleText.text = if (awaitingWifiPurpose == WIFI_PURPOSE_HOTSPOT) {
-                        "Waiting for Wi-Fi…"
+                        activity.getString(R.string.beam_waiting_wifi)
                     } else {
-                        "Starting offline hotspot…"
+                        activity.getString(R.string.beam_starting_hotspot)
                     }
                     detectedPeer = null
                     v.peerReceiveCard.visibility = View.GONE
@@ -700,9 +718,9 @@ object WifiTransferSheet {
                     v.statusText.setTextColor(v.colorMuted)
                     v.statusText.setTypeface(null, Typeface.NORMAL)
                     v.statusText.text = if (awaitingWifiPurpose == WIFI_PURPOSE_SCAN) {
-                        "Turn on Wi-Fi to find nearby SupaBeam…"
+                        activity.getString(R.string.beam_status_waiting_wifi_scan)
                     } else {
-                        "Toggle to start SupaBeam"
+                        activity.getString(R.string.beam_status_idle)
                     }
                     v.connectionCard.visibility = View.GONE
                     v.startingGroup.visibility = View.GONE
@@ -735,7 +753,7 @@ object WifiTransferSheet {
                 stopManualNearbyScan(timedOut = false)
                 v.statusText.setTextColor(v.colorPrimary)
                 v.statusText.setTypeface(null, Typeface.BOLD)
-                v.statusText.text = "SupaBeam is active · Toggle to stop"
+                v.statusText.text = activity.getString(R.string.beam_status_active)
                 detectedPeer = null
                 v.peerReceiveCard.visibility = View.GONE
                 v.connectionCard.visibility = View.VISIBLE
@@ -766,8 +784,9 @@ object WifiTransferSheet {
                     val (ssid, pass) = creds
                     v.apSsidText.text = ssid
                     v.apPassText.text = when {
-                        pass.isNullOrBlank() -> "No password"
-                        pass.length == 8 && pass.all { it.isDigit() } -> "Key: ${pass.substring(0, 4)} ${pass.substring(4)}"
+                        pass.isNullOrBlank() -> activity.getString(R.string.beam_no_password)
+                        pass.length == 8 && pass.all { it.isDigit() } ->
+                            activity.getString(R.string.beam_hotspot_key, pass.substring(0, 4), pass.substring(4))
                         else -> pass
                     }
 
@@ -790,17 +809,17 @@ object WifiTransferSheet {
                     lastEffectiveStep = effectiveStep
 
                     if (effectiveStep == 1) {
-                        v.stepTitleText.text = "Step 1 of 2 · Join Wi-Fi"
-                        v.stepActionBtn.text = "Next"
+                        v.stepTitleText.text = activity.getString(R.string.beam_step1_title)
+                        v.stepActionBtn.text = activity.getString(R.string.beam_next)
                         v.stepActionBtn.visibility = if (url != null) View.VISIBLE else View.GONE
                         v.apSection.visibility = View.VISIBLE
                         v.urlText.visibility = View.GONE
                         v.stepHintText.visibility = View.VISIBLE
-                        v.stepHintText.text = "Scan QR or join Wi-Fi on other device"
+                        v.stepHintText.text = activity.getString(R.string.beam_step1_hint)
                         v.connFooterText.visibility = View.GONE
                     } else {
-                        v.stepTitleText.text = "Step 2 of 2 · Access Files"
-                        v.stepActionBtn.text = "Wi-Fi QR"
+                        v.stepTitleText.text = activity.getString(R.string.beam_step2_title)
+                        v.stepActionBtn.text = activity.getString(R.string.beam_wifi_qr)
                         v.stepActionBtn.visibility = View.VISIBLE
                         v.apSection.visibility = View.GONE
                         v.urlText.visibility = View.VISIBLE
@@ -809,19 +828,19 @@ object WifiTransferSheet {
                         if (peerJoinedHotspot && userQrStepOverride == null) {
                             v.connFooterText.visibility = View.VISIBLE
                             v.connFooterText.setTextColor(v.colorPrimary)
-                            v.connFooterText.text = if (clients > 0) "Connected" else "Wi-Fi connected — scan QR now"
+                            v.connFooterText.text = activity.getString(if (clients > 0) R.string.beam_connected else R.string.beam_wifi_connected_scan)
                         } else {
                             v.connFooterText.visibility = View.GONE
                         }
                     }
 
                     renderQr(if (effectiveStep == 1) WifiTransferServer.hotspotWifiQrPayload() else url)
-                    v.urlText.text = url ?: "Assigning address…"
+                    v.urlText.text = url ?: activity.getString(R.string.beam_assigning_address)
                 } else {
                     userQrStepOverride = null
                     overridePeerBaseline = -1
                     lastEffectiveStep = 1
-                    v.stepTitleText.text = if (url != null) "Access Files" else activity.getString(R.string.beam_waiting_for_link)
+                    v.stepTitleText.text = if (url != null) activity.getString(R.string.beam_access_files) else activity.getString(R.string.beam_waiting_for_link)
                     v.stepActionBtn.visibility = View.GONE
                     v.apSection.visibility = View.GONE
                     v.urlText.visibility = View.VISIBLE
@@ -836,20 +855,20 @@ object WifiTransferSheet {
                         if (usingMobileHotspot) {
                             if (clients > 0) {
                                 v.connFooterText.setTextColor(v.colorPrimary)
-                                v.connFooterText.text = "Using active Mobile hotspot · $clients connected"
+                                v.connFooterText.text = activity.getString(R.string.beam_using_mobile_hotspot_connected, clients)
                             } else {
                                 v.connFooterText.setTextColor(v.colorMuted)
-                                v.connFooterText.text = "Using active Mobile hotspot — connect other device to your hotspot first"
+                                v.connFooterText.text = activity.getString(R.string.beam_using_mobile_hotspot_wait)
                             }
                         } else if (clients > 0) {
                             v.connFooterText.setTextColor(v.colorPrimary)
-                            v.connFooterText.text = "$clients connected"
+                            v.connFooterText.text = activity.getString(R.string.beam_connected_n, clients)
                         } else {
                             v.connFooterText.setTextColor(v.colorMuted)
-                            v.connFooterText.text = "Connect the other device to the same Wi-Fi network"
+                            v.connFooterText.text = activity.getString(R.string.beam_connect_same_wifi)
                         }
                     } else {
-                        v.urlText.text = "Assigning local address…"
+                        v.urlText.text = activity.getString(R.string.beam_assigning_address)
                         v.stepHintText.visibility = View.VISIBLE
                         v.stepHintText.text = activity.getString(R.string.beam_waiting_for_link_hint)
                         v.connFooterText.visibility = View.GONE
@@ -873,6 +892,7 @@ object WifiTransferSheet {
         }
         val mediaReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
+                cachedRemovableVols = refreshRemovableVols()
                 renderState()
             }
         }

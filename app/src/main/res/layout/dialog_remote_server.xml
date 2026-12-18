@@ -56,7 +56,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
-                android:text="WebDAV (Nextcloud / NAS)" />
+                android:text="@string/remote_protocol_webdav" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_remote_ftp"
@@ -64,14 +64,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
-                android:text="FTP / FTPS" />
+                android:text="@string/remote_protocol_ftp" />
         </com.google.android.material.chip.ChipGroup>
 
-        <com.google.android.material.textfield.TextInputLayout
+        <com.supafile.app.ui.SafeTextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:hint="Label (e.g. Home NAS)"
+            android:hint="@string/remote_field_label"
             app:boxBackgroundColor="?attr/colorSurfaceContainerLow"
             app:boxBackgroundMode="filled"
             app:boxCornerRadiusBottomEnd="12dp"
@@ -85,16 +85,17 @@
                 android:id="@+id/edit_remote_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:imeOptions="actionNext"
                 android:inputType="text"
                 android:maxLines="1"
                 android:textSize="@dimen/text_body_md" />
-        </com.google.android.material.textfield.TextInputLayout>
+        </com.supafile.app.ui.SafeTextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
+        <com.supafile.app.ui.SafeTextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:hint="Host or WebDAV URL"
+            android:hint="@string/remote_field_host"
             app:boxBackgroundColor="?attr/colorSurfaceContainerLow"
             app:boxBackgroundMode="filled"
             app:boxCornerRadiusBottomEnd="12dp"
@@ -108,10 +109,11 @@
                 android:id="@+id/edit_remote_host"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:imeOptions="actionNext"
                 android:inputType="textUri"
                 android:maxLines="1"
                 android:textSize="@dimen/text_body_md" />
-        </com.google.android.material.textfield.TextInputLayout>
+        </com.supafile.app.ui.SafeTextInputLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -119,11 +121,11 @@
             android:layout_marginTop="8dp"
             android:orientation="horizontal">
 
-            <com.google.android.material.textfield.TextInputLayout
+            <com.supafile.app.ui.SafeTextInputLayout
                 android:layout_width="112dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:hint="Port"
+                android:hint="@string/remote_field_port"
                 app:boxBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:boxBackgroundMode="filled"
                 app:boxCornerRadiusBottomEnd="12dp"
@@ -137,16 +139,17 @@
                     android:id="@+id/edit_remote_port"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="number"
+                    android:imeOptions="actionNext"
+                android:inputType="number"
                     android:maxLines="1"
                     android:textSize="@dimen/text_body_md" />
-            </com.google.android.material.textfield.TextInputLayout>
+            </com.supafile.app.ui.SafeTextInputLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
+            <com.supafile.app.ui.SafeTextInputLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Base path (e.g. /)"
+                android:hint="@string/remote_field_base_path"
                 app:boxBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:boxBackgroundMode="filled"
                 app:boxCornerRadiusBottomEnd="12dp"
@@ -160,17 +163,18 @@
                     android:id="@+id/edit_remote_path"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textUri"
+                    android:imeOptions="actionNext"
+                android:inputType="textUri"
                     android:maxLines="1"
                     android:textSize="@dimen/text_body_md" />
-            </com.google.android.material.textfield.TextInputLayout>
+            </com.supafile.app.ui.SafeTextInputLayout>
         </LinearLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
+        <com.supafile.app.ui.SafeTextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:hint="Username"
+            android:hint="@string/remote_field_username"
             app:boxBackgroundColor="?attr/colorSurfaceContainerLow"
             app:boxBackgroundMode="filled"
             app:boxCornerRadiusBottomEnd="12dp"
@@ -184,16 +188,17 @@
                 android:id="@+id/edit_remote_user"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:imeOptions="actionNext"
                 android:inputType="textNoSuggestions"
                 android:maxLines="1"
                 android:textSize="@dimen/text_body_md" />
-        </com.google.android.material.textfield.TextInputLayout>
+        </com.supafile.app.ui.SafeTextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
+        <com.supafile.app.ui.SafeTextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:hint="Password"
+            android:hint="@string/remote_field_password"
             app:boxBackgroundColor="?attr/colorSurfaceContainerLow"
             app:boxBackgroundMode="filled"
             app:boxCornerRadiusBottomEnd="12dp"
@@ -208,10 +213,11 @@
                 android:id="@+id/edit_remote_pass"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:imeOptions="actionDone"
                 android:inputType="textPassword"
                 android:maxLines="1"
                 android:textSize="@dimen/text_body_md" />
-        </com.google.android.material.textfield.TextInputLayout>
+        </com.supafile.app.ui.SafeTextInputLayout>
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switch_remote_secure"
@@ -219,10 +225,10 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:checked="true"
-            android:text="Use TLS / HTTPS"
+            android:text="@string/remote_use_tls"
             android:textColor="?attr/colorOnSurface" />
 
-        <LinearLayout
+        <androidx.appcompat.widget.ButtonBarLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
@@ -233,7 +239,7 @@
                 android:id="@+id/btn_remote_cancel"
                 style="@style/Widget.Supafile.DialogButtonTonal"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_marginEnd="8dp"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
@@ -245,12 +251,12 @@
                 android:id="@+id/btn_remote_save"
                 style="@style/Widget.Supafile.DialogButton"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:paddingStart="20dp"
                 android:paddingEnd="20dp"
                 android:text="@string/remote_save_connect"
                 app:elevation="0dp" />
-        </LinearLayout>
+        </androidx.appcompat.widget.ButtonBarLayout>
     </LinearLayout>
 </ScrollView>
 

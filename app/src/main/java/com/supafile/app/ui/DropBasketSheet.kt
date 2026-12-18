@@ -167,10 +167,7 @@ object DropBasketSheet {
                 activity.moveSelectionToVault(cur)
             },
             makeActionBtn(activity.getString(R.string.action_create_archive), R.drawable.ic_file_zip, false) { cur ->
-                DocumentToolsUi.showMakeSmallerDialog(activity, cur, archiveOnly = true)
-            },
-            makeActionBtn(activity.getString(R.string.action_make_smaller_all), R.drawable.ic_shrink, false) { cur ->
-                DocumentToolsUi.showMakeSmallerDialog(activity, cur)
+                DocumentToolsUi.showCreateArchiveDialog(activity, cur)
             },
             makeActionBtn(activity.getString(R.string.action_share), R.drawable.ic_share, false) { cur ->
                 FileOps.share(activity, cur)

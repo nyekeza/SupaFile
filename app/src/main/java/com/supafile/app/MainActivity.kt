@@ -524,7 +524,8 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
     ) = chrome.setAnalyzerHeader(title, subtitle, truncateStart, showSelectButton, hasSelection)
 
     fun syncBrowseChrome() = chrome.syncChrome()
-    fun onContentScrolled(dy: Int, atTop: Boolean = false) = chrome.onContentScrolled(dy, atTop)
+    fun onContentScrolled(dy: Int, atTop: Boolean = false, atBottom: Boolean = false) =
+        chrome.onContentScrolled(dy = dy, atTop = atTop, atBottom = atBottom)
     fun updateDrawerStorage() = chrome.updateDrawerStorage()
 
     fun notifyLockedFolderRestricted(name: String) {

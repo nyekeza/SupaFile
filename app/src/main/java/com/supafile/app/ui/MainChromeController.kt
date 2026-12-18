@@ -73,6 +73,7 @@ internal class MainChromeController(
     private lateinit var trashTopActions: View
     private lateinit var btnTrashTopRestoreAll: MaterialButton
     private lateinit var btnTrashTopEmpty: MaterialButton
+    private lateinit var btnTrashTopProperties: MaterialButton
     private lateinit var titleGroup: View
     private lateinit var textScreenTitle: TextView
     private lateinit var textScreenSubtitle: TextView
@@ -88,7 +89,8 @@ internal class MainChromeController(
     private lateinit var tabBrowse: View
     private lateinit var iconHome: ImageView
     private lateinit var iconBrowse: ImageView
-    private lateinit var btnOmni: View
+    private lateinit var tabSearch: View
+    private lateinit var iconSearch: ImageView
 
     private lateinit var selectionChip: MaterialCardView
     private lateinit var textSelectionCount: TextView
@@ -110,7 +112,7 @@ internal class MainChromeController(
             bottomBar = bottomBar,
             tabHome = tabHome,
             tabBrowse = tabBrowse,
-            btnOmni = btnOmni,
+            tabSearch = tabSearch,
             fabColumn = fabColumn,
             fabMain = fabMain,
             fabClipboardWrap = fabClipboardWrap,
@@ -139,6 +141,7 @@ internal class MainChromeController(
         trashTopActions = activity.findViewById(R.id.trash_top_actions)
         btnTrashTopRestoreAll = activity.findViewById(R.id.btn_trash_top_restore_all)
         btnTrashTopEmpty = activity.findViewById(R.id.btn_trash_top_empty)
+        btnTrashTopProperties = activity.findViewById(R.id.btn_trash_top_properties)
         titleGroup = activity.findViewById(R.id.title_group)
         textScreenTitle = activity.findViewById(R.id.text_screen_title)
         textScreenSubtitle = activity.findViewById(R.id.text_screen_subtitle)
@@ -149,7 +152,8 @@ internal class MainChromeController(
         tabBrowse = activity.findViewById(R.id.tab_browse)
         iconHome = activity.findViewById(R.id.icon_home)
         iconBrowse = activity.findViewById(R.id.icon_browse)
-        btnOmni = activity.findViewById(R.id.btn_omni)
+        tabSearch = activity.findViewById(R.id.tab_search)
+        iconSearch = activity.findViewById(R.id.icon_search_tab)
 
         selectionChip = activity.findViewById(R.id.selection_chip)
         textSelectionCount = activity.findViewById(R.id.text_selection_count)
@@ -261,12 +265,19 @@ internal class MainChromeController(
             (activity.currentFragment() as? AnalyzerFragment)?.onTopRefreshClicked()
         }
         btnTrashTopRestoreAll.setOnClickListener {
-            (activity.currentFragment() as? TrashFragment)?.onTopRestoreAllClicked()
+            (activity.currentFragment() as? TrashFragment)?.let {
+                if (it.isInsideFolder()) it.restoreCurrentFolder() else it.onTopRestoreAllClicked()
+            }
         }
         btnTrashTopEmpty.setOnClickListener {
-            (activity.currentFragment() as? TrashFragment)?.onTopEmptyClicked()
+            (activity.currentFragment() as? TrashFragment)?.let {
+                if (it.isInsideFolder()) it.deleteCurrentFolder() else it.onTopEmptyClicked()
+            }
         }
 
+        btnTrashTopProperties.setOnClickListener {
+            (activity.currentFragment() as? TrashFragment)?.showCurrentFolderProperties()
+        }
         btnTopSearch.setOnClickListener { openTopSearch() }
         btnTopSearchBack.setOnClickListener { closeTopSearch(notifyFragment = true) }
         btnTopSearchClear.setOnClickListener {
@@ -319,7 +330,7 @@ internal class MainChromeController(
             activity.clearExternalCloseOnBack()
             activity.goToBrowse(resetToRoot = activity.nav.currentScreen == Screen.BROWSE)
         }
-        btnOmni.setOnClickListener { OmniSearch.show(activity) }
+        tabSearch.setOnClickListener { OmniSearch.show(activity) }
 
         selectionChip.setOnClickListener {
             if (activity.hasActiveSelection()) activity.endSelection()
@@ -337,7 +348,8 @@ internal class MainChromeController(
             }
             true
         }
-        val openBasket = View.OnClickListener { DropBasketSheet.show(activity) }
+        fabClipboard.setOnClickListener(openClipboard)
+        fabClipboard.setOnLongClickListener(quickPasteOrBrowse)
         fabMain.setOnClickListener {
             if (activity.nav.currentScreen == Screen.VAULT) {
                 activity.onFabMainClicked()
@@ -349,7 +361,7 @@ internal class MainChromeController(
         }
     }
 
-    /** Single-FAB actions sheet: New folder, New file, Drop Basket, Clipboard. */
+    /** Actions for creating files and opening the Drop Basket. */
     fun showFabActionsSheet() {
         val entries = listOf(
             SheetMenu.Entry(
@@ -412,12 +424,6 @@ internal class MainChromeController(
                 R.drawable.ic_basket
             ) {
                 DropBasketSheet.show(activity)
-            },
-            SheetMenu.Entry(
-                activity.getString(R.string.clipboard_title),
-                R.drawable.ic_paste
-            ) {
-                MainDialogs.showClipboardDialog(activity)
             }
         )
         SheetMenu.show(activity, activity.getString(R.string.action_more_actions), entries)
@@ -716,6 +722,9 @@ internal class MainChromeController(
         iconHome.visibility = if (onHome) View.VISIBLE else View.GONE
         tabBrowse.isSelected = onFolderBrowse
         iconBrowse.visibility = if (onFolderBrowse) View.VISIBLE else View.GONE
+        val onSearch = OmniSearch.isShowing()
+        tabSearch.isSelected = onSearch
+        iconSearch.visibility = if (onSearch) View.VISIBLE else View.GONE
 
         val onSecondaryTool = onTrash || onVault || onApps ||
             cur == Screen.REMOTE || cur == Screen.SETTINGS
@@ -734,8 +743,12 @@ internal class MainChromeController(
 
         val vault = if (onVault) activity.currentFragment() as? VaultFragment else null
         val trashFrag = if (onTrash) activity.currentFragment() as? TrashFragment else null
+        val insideTrashFolder = trashFrag?.isInsideFolder() == true
         trashTopActions.visibility =
-            if (onTrash && !selecting && trashFrag?.hasEntries() == true) View.VISIBLE else View.GONE
+            if (onTrash && !selecting && (insideTrashFolder || trashFrag?.hasEntries() == true)) View.VISIBLE else View.GONE
+        btnTrashTopProperties.visibility = if (insideTrashFolder) View.VISIBLE else View.GONE
+        btnTrashTopRestoreAll.contentDescription = activity.getString(if (insideTrashFolder) R.string.action_restore else R.string.trash_restore_all)
+        btnTrashTopEmpty.contentDescription = activity.getString(if (insideTrashFolder) R.string.action_delete_forever else R.string.trash_empty_action)
 
         if (!selecting && !showingSearchFlip) {
             btnTopSearch.visibility = if (onVault || onApps) View.VISIBLE else View.GONE
@@ -759,10 +772,11 @@ internal class MainChromeController(
             )
         val clipCount = FileOps.clipboard.size
         val basketCount = DropBasket.count(activity)
-        val onVaultOrApps = cur == Screen.VAULT || cur == Screen.APPS || cur == Screen.REMOTE
-        // Basket and clipboard are now combined into the main FAB's sheet menu.
+        val showClipboardFab = !activity.isPickerMode && !selecting && !showingSearchFlip &&
+            clipCount > 0 && (onHome || onFolderBrowse || onCategoryView)
         fabBasketWrap.visibility = View.GONE
-        fabClipboardWrap.visibility = View.GONE
+        fabClipboardWrap.visibility = if (showClipboardFab) View.VISIBLE else View.GONE
+        textClipboardBadge.text = if (clipCount > 99) "99+" else clipCount.toString()
 
         fabMain.setImageResource(if (inArchive) R.drawable.ic_extract else R.drawable.ic_add)
         fabMain.contentDescription = when {
@@ -771,8 +785,9 @@ internal class MainChromeController(
             else -> activity.getString(R.string.action_more_actions)
         }
         (fabMain.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            if (lp.topMargin != 0) {
-                lp.topMargin = 0
+            val gap = if (showClipboardFab && showMainFab) (8 * activity.resources.displayMetrics.density).toInt() else 0
+            if (lp.topMargin != gap) {
+                lp.topMargin = gap
                 fabMain.layoutParams = lp
             }
         }
@@ -790,16 +805,16 @@ internal class MainChromeController(
         bottomAutoHide.syncFromChrome(
             contextKey = autoHideContextKey,
             showBottomBar = nextBottomMode == 1,
-            showAnyFab = showMainFab,
+            showAnyFab = showMainFab || showClipboardFab,
             selecting = selecting
         )
         SupaBeamRadarBanner.syncVisibility(activity)
         activity.syncBackCallback()
     }
 
-    fun onContentScrolled(dy: Int, atTop: Boolean = false) {
+    fun onContentScrolled(dy: Int, atTop: Boolean = false, atBottom: Boolean = false) {
         if (!::bottomBar.isInitialized || !::fabColumn.isInitialized) return
-        bottomAutoHide.onScrolled(dy = dy, atTop = atTop)
+        bottomAutoHide.onScrolled(dy = dy, atTop = atTop, atBottom = atBottom)
     }
 
     private fun ensureSelectionViews(): SelectionChrome {
@@ -845,7 +860,6 @@ internal class MainChromeController(
             onRestore = {
                 when (activity.nav.currentScreen) {
                     Screen.VAULT -> (activity.currentFragment() as? VaultFragment)?.restoreSelected()
-                    Screen.APPS -> (activity.currentFragment() as? AppsFragment)?.backupSelected()
                     else -> activity.restoreItemsFromTrash(activity.currentSelection())
                 }
             },

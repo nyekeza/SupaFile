@@ -196,9 +196,11 @@ class PdfActivity : AppCompatActivity() {
         chrome.action(R.drawable.ic_search, getString(R.string.reader_find_hint)) {
             searchBar.setOpen(true)
         }
-        chrome.shareAction(vaultMode) { item }
-        chrome.action(R.drawable.ic_more, getString(R.string.action_more)) {
-            showMoreMenu()
+        if (!vaultMode && TrashViewerActions.contains(this, item)) {
+            TrashViewerActions.attach(chrome, this, item)
+        } else {
+            chrome.shareAction(vaultMode) { item }
+            chrome.action(R.drawable.ic_more, getString(R.string.action_more)) { showMoreMenu() }
         }
 
         fun handleBackAction() {

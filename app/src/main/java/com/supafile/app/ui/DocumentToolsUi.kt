@@ -30,7 +30,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.chip.Chip
-import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.supafile.app.MainActivity
@@ -39,8 +38,6 @@ import com.supafile.app.engine.DocumentTools
 import com.supafile.app.engine.DocumentTools.ImageCropSpec
 import com.supafile.app.engine.DocumentTools.PdfPageLayout
 import com.supafile.app.engine.DocumentTools.PdfQuality
-import com.supafile.app.engine.DocumentTools.ShrinkPreset
-import com.supafile.app.engine.DocumentTools.ShrinkResult
 import com.supafile.app.engine.FileOps
 import com.supafile.app.engine.ArchiveFormat
 import com.supafile.app.engine.PdfOcrEngine
@@ -62,7 +59,6 @@ import kotlin.math.roundToInt
 /**
  * Straightforward Material 3 dialogs and background runners for everyday file utilities:
  * - Combine 1+ photos into one clean PDF (`showImagesToPdfDialog`)
- * - Shrink oversized photos or PDFs under upload limits (`showShrinkDialog`)
  * - Convert `.heic` / `.webp` / `.png` photos to `.jpg` in one tap (`convertImagesToJpg`)
  */
 object DocumentToolsUi {
@@ -515,6 +511,12 @@ object DocumentToolsUi {
         }
 
         btnCancel.setOnClickListener { dialog.dismiss() }
+        editName.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+                if (btnSave.isEnabled) btnSave.performClick()
+                true
+            } else false
+        }
         btnSave.setOnClickListener {
             val raw = editName.text?.toString()?.trim().orEmpty()
             if (raw.isNotEmpty() && hasInvalidChars(raw)) return@setOnClickListener
@@ -698,29 +700,14 @@ object DocumentToolsUi {
         }
     }
 
-    /**
-     * Unified "Make it smaller" dialog — replaces the separate Shrink and Compress
-     * entry points with a single smart action. Detects what the files support
-     * (shrink for images/PDFs, compress for any files) and shows the right
-     * options in one dialog with a Balanced default and "Make it smallest" toggle.
-     */
-    fun showMakeSmallerDialog(
-        activity: Activity,
-        initialItems: List<FileItem>,
-        archiveOnly: Boolean = false
-    ) {
-        val shrinkable = if (archiveOnly) emptyList() else initialItems.filter { DocumentTools.isShrinkable(it) }
-        val compressible = if (archiveOnly) initialItems else initialItems.filter { (activity as? MainActivity)?.isAlreadyCompressed(it) != true }
-        if (shrinkable.isEmpty() && compressible.isEmpty()) return
-
-        val canShrink = shrinkable.isNotEmpty()
-        val canCompress = compressible.isNotEmpty()
-
-        // Use the compress dialog layout as the base and add shrink chips when needed
+    /** Opens the archive creation dialog for the selected items. */
+    fun showCreateArchiveDialog(activity: Activity, initialItems: List<FileItem>) {
+        if (initialItems.isEmpty()) return
+        val compressible = initialItems
         val panel = LayoutInflater.from(activity).inflate(R.layout.dialog_compress, null)
-        val dialog = DialogCard.custom(activity, panel, keyboardCard = canCompress) ?: return
+        val dialog = DialogCard.custom(activity, panel, keyboardCard = true) ?: return
 
-        // Relabel for the unified action
+        // Show the selected input size
         panel.findViewById<TextView>(R.id.text_compress_meta)?.let { metaView ->
             val totalBytes = initialItems.sumOf { it.size.coerceAtLeast(0L) }
             metaView.text = if (initialItems.size == 1) {
@@ -737,11 +724,9 @@ object DocumentToolsUi {
         val editPassword = panel.findViewById<TextInputEditText>(R.id.edit_compress_password)
         val btnCancel = panel.findViewById<MaterialButton>(R.id.btn_compress_cancel)
         val btnGo = panel.findViewById<MaterialButton>(R.id.btn_compress_go)
-        panel.findViewById<TextView>(R.id.text_compress_title).setText(
-            if (archiveOnly) R.string.action_create_archive else R.string.action_make_smaller
-        )
+        panel.findViewById<TextView>(R.id.text_compress_title).setText(R.string.action_create_archive)
         var archiveFormat = ArchiveFormat.ZIP
-        if (archiveOnly) {
+        run {
             val container = inputLayout.parent as LinearLayout
             val index = container.indexOfChild(inputLayout)
             val label = TextView(activity).apply {
@@ -792,8 +777,8 @@ object DocumentToolsUi {
             moreSpinner.onItemSelectedListener = formatListener
         }
 
-        // Set up default name for compress
-        if (canCompress) {
+        // Set up the default archive name
+        run {
             val mainAct = activity as? MainActivity
             val activeCat = (mainAct?.currentFragment() as? BrowseFragment)?.activeCategoryOrAlbumOrigin()
             val sharedParentName = compressible.mapNotNull { File(it.path).parentFile?.name }
@@ -828,83 +813,30 @@ object DocumentToolsUi {
                 if (isChecked) editPassword.requestFocus()
             }
 
-            btnGo.text = activity.getString(if (archiveOnly) R.string.action_create_archive else R.string.action_make_smaller)
-        } else {
-            // Shrink-only: hide name and password fields
-            inputLayout.visibility = View.GONE
-            checkPassword.visibility = View.GONE
-            inputLayoutPassword.visibility = View.GONE
-            btnGo.text = activity.getString(R.string.action_make_smaller)
+            btnGo.text = activity.getString(R.string.action_create_archive)
         }
 
-        // If both shrink and compress are available, add a toggle chip row
-        if (canShrink && canCompress) {
-            val shrinkChipRow = LinearLayout(activity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                setPadding(0, (12 * activity.resources.displayMetrics.density).roundToInt(), 0, 0)
-            }
-            val chipShrink = Chip(activity).apply {
-                text = activity.getString(R.string.action_shrink_size)
-                isCheckable = true
-                isChecked = true
-            }
-            val chipCompress = Chip(activity).apply {
-                text = activity.getString(R.string.action_compress)
-                isCheckable = true
-            }
-            shrinkChipRow.addView(chipShrink)
-            shrinkChipRow.addView(chipCompress)
-            // Insert before the Go button
-            val goBtn = btnGo
-            val parent = goBtn.parent as? LinearLayout
-            if (parent != null) {
-                val idx = parent.indexOfChild(goBtn)
-                parent.addView(shrinkChipRow, idx)
-            }
-            var doShrink = true
-            chipShrink.setOnCheckedChangeListener { _, isChecked ->
-                if (isChecked) doShrink = true
-            }
-            chipCompress.setOnCheckedChangeListener { _, isChecked ->
-                if (isChecked) doShrink = false
-            }
-            // Override the Go button to handle the chip selection
-            btnGo.setOnClickListener {
-                if (doShrink) {
-                    dialog.dismiss()
-                    runShrinkFiles(activity, shrinkable, pickShrinkPreset(activity, panel, shrinkable))
-                } else {
-                    runCompressFromMakeSmaller(activity, compressible, panel, dialog, editName, editPassword, checkPassword, archiveFormat)
-                }
-            }
-        } else if (canShrink) {
-            // Shrink-only: override Go to shrink
-            btnGo.setOnClickListener {
-                dialog.dismiss()
-                runShrinkFiles(activity, shrinkable, DocumentTools.defaultShrinkPresetFor(
-                    shrinkable.maxOf { it.size.coerceAtLeast(File(it.path).length()) }
-                ))
-            }
-        } else {
-            // Compress-only: use the existing compress Go logic
-            btnGo.setOnClickListener {
-                runCompressFromMakeSmaller(activity, compressible, panel, dialog, editName, editPassword, checkPassword, archiveFormat)
-            }
+        btnGo.setOnClickListener {
+            runCreateArchive(activity, compressible, dialog, editName, editPassword, checkPassword, archiveFormat)
         }
-
         btnCancel.setOnClickListener { dialog.dismiss() }
+        editName.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+                if (btnGo.isEnabled) btnGo.performClick()
+                true
+            } else false
+        }
+        editPassword.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+                if (btnGo.isEnabled) btnGo.performClick()
+                true
+            } else false
+        }
     }
 
-    private fun pickShrinkPreset(activity: Activity, panel: View, items: List<FileItem>): DocumentTools.ShrinkPreset {
-        // When called from the unified dialog (no shrink chips visible), use smart default
-        val maxBytes = items.maxOf { it.size.coerceAtLeast(File(it.path).length()) }
-        return DocumentTools.defaultShrinkPresetFor(maxBytes)
-    }
-
-    private fun runCompressFromMakeSmaller(
+    private fun runCreateArchive(
         activity: Activity,
         items: List<FileItem>,
-        panel: View,
         dialog: android.app.Dialog,
         editName: TextInputEditText,
         editPassword: TextInputEditText,
@@ -981,158 +913,6 @@ object DocumentToolsUi {
                     mainAct?.showSnackbar(activity.getString(R.string.task_cancelled))
                 } else {
                     Notify.show(activity, activity.getString(R.string.compress_failed), error = true)
-                }
-            }
-        }
-    }
-
-    fun showShrinkDialog(activity: Activity, initialItems: List<FileItem>) {
-        val eligible = initialItems.filter { DocumentTools.isShrinkable(it) }
-        if (eligible.isEmpty()) return
-
-        val panel = LayoutInflater.from(activity).inflate(R.layout.dialog_shrink_size, null)
-        val dialog = DialogCard.custom(activity, panel) ?: return
-
-        val metaView = panel.findViewById<TextView>(R.id.text_shrink_meta)
-        val chipsPreset = panel.findViewById<ChipGroup>(R.id.chips_shrink_preset)
-        val btnCancel = panel.findViewById<MaterialButton>(R.id.btn_shrink_cancel)
-        val btnGo = panel.findViewById<MaterialButton>(R.id.btn_shrink_go)
-
-        val totalBytes = eligible.sumOf { it.size.coerceAtLeast(File(it.path).length()) }
-        val maxBytes = eligible.maxOf { it.size.coerceAtLeast(File(it.path).length()) }
-        metaView.text = if (eligible.size == 1) {
-            activity.getString(R.string.shrink_one_meta, FileUtils.formatSize(totalBytes))
-        } else {
-            activity.getString(R.string.shrink_multi_meta, eligible.size, FileUtils.formatSize(totalBytes))
-        }
-
-        val defaultChipId = R.id.chip_shrink_smart
-        chipsPreset.check(defaultChipId)
-
-        btnCancel.setOnClickListener { dialog.dismiss() }
-        btnGo.setOnClickListener {
-            val preset = when (chipsPreset.checkedChipId) {
-                R.id.chip_shrink_500kb -> ShrinkPreset.UNDER_500_KB
-                R.id.chip_shrink_half -> ShrinkPreset.HALF_SIZE
-                R.id.chip_shrink_2mb -> ShrinkPreset.UNDER_2_MB
-                else -> DocumentTools.defaultShrinkPresetFor(maxBytes)
-            }
-            dialog.dismiss()
-            runShrinkFiles(activity, eligible, preset)
-        }
-    }
-
-    private fun runShrinkFiles(
-        activity: Activity,
-        items: List<FileItem>,
-        preset: ShrinkPreset
-    ) {
-        val appCtx = activity.applicationContext
-        val main = activity as? MainActivity
-        val task = main?.startTask(
-            title = activity.getString(R.string.action_shrink_size),
-            iconRes = R.drawable.ic_shrink,
-            initialDetail = if (items.size == 1) items[0].name else "${items.size} files",
-            cancellable = true,
-            indeterminate = items.size == 1
-        )
-        val busy = if (main == null) {
-            DialogCard.busy(activity, activity.getString(R.string.action_shrink_size))
-        } else null
-        val cancelled = task?.cancelled ?: AtomicBoolean(false)
-
-        AppExecutors.io {
-            val savedFiles = ArrayList<File>(items.size)
-            var sumBefore = 0L
-            var sumAfter = 0L
-            var singleOutcome: ShrinkResult? = null
-            val total = items.size.coerceAtLeast(1)
-
-            for ((idx, item) in items.withIndex()) {
-                if (cancelled.get()) break
-                val src = File(item.path)
-                val out = DocumentTools.shrinkFile(
-                    context = appCtx,
-                    sourceFile = src,
-                    preset = preset,
-                    cancelled = cancelled,
-                    onProgress = { subPct ->
-                        val overall = ((idx * 100 + subPct) / total).coerceIn(0, 99)
-                        task?.update(percent = overall, detail = item.name)
-                    }
-                )
-                if (items.size == 1) singleOutcome = out
-                if (out is ShrinkResult.Saved) {
-                    savedFiles.add(out.file)
-                    sumBefore += out.beforeBytes
-                    sumAfter += out.afterBytes
-                }
-            }
-            val wasCancelled = cancelled.get()
-            task?.finish()
-
-            activity.runOnUiThread {
-                runCatching { busy?.dismiss() }
-                if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
-                refreshHostIfMain(activity)
-
-                if (wasCancelled && savedFiles.isEmpty()) {
-                    Notify.show(activity, activity.getString(R.string.task_cancelled))
-                    return@runOnUiThread
-                }
-
-                if (items.size == 1) {
-                    when (val res = singleOutcome) {
-                        is ShrinkResult.Saved -> {
-                            val shrunkItem = FileItem.fromFile(res.file)
-                            Notify.show(
-                                context = activity,
-                                message = activity.getString(
-                                    R.string.shrink_done_single,
-                                    res.file.name,
-                                    FileUtils.formatSize(res.beforeBytes),
-                                    FileUtils.formatSize(res.afterBytes)
-                                ),
-                                actionLabel = activity.getString(R.string.action_share),
-                                iconRes = R.drawable.ic_shrink
-                            ) {
-                                FileOps.share(activity, listOf(shrunkItem))
-                            }
-                        }
-                        is ShrinkResult.AlreadyUnderLimit -> Notify.show(
-                            activity,
-                            activity.getString(R.string.shrink_already_under, FileUtils.formatSize(res.currentBytes)),
-                            iconRes = R.drawable.ic_check
-                        )
-                        is ShrinkResult.AlreadyCompact -> Notify.show(
-                            activity,
-                            activity.getString(R.string.shrink_already_compact, FileUtils.formatSize(res.currentBytes)),
-                            iconRes = R.drawable.ic_info
-                        )
-                        ShrinkResult.PasswordProtected -> Notify.show(
-                            activity,
-                            activity.getString(R.string.shrink_pdf_locked),
-                            error = true
-                        )
-                        else -> Notify.show(
-                            activity,
-                            activity.getString(R.string.shrink_failed),
-                            error = true
-                        )
-                    }
-                } else if (savedFiles.isNotEmpty()) {
-                    Notify.show(
-                        context = activity,
-                        message = activity.getString(
-                            R.string.shrink_done_multi,
-                            savedFiles.size,
-                            FileUtils.formatSize(sumBefore),
-                            FileUtils.formatSize(sumAfter)
-                        ),
-                        iconRes = R.drawable.ic_shrink
-                    )
-                } else {
-                    Notify.show(activity, activity.getString(R.string.shrink_failed), error = true)
                 }
             }
         }

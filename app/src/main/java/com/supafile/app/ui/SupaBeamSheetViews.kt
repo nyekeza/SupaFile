@@ -24,6 +24,7 @@ import com.supafile.app.R
 import com.supafile.app.engine.WifiTransferServer
 import com.supafile.app.model.FileUtils
 import com.supafile.app.util.ThemeHelper
+import androidx.core.view.ViewCompat
 import kotlin.math.roundToInt
 
 /**
@@ -97,7 +98,7 @@ internal class SupaBeamSheetViews(
     }
 
     val statusText = label(12.2f, colorMuted).apply {
-        text = "Toggle to start SupaBeam"
+        text = activity.getString(R.string.beam_status_idle)
         setPadding(0, dp(3f), 0, 0)
     }
 
@@ -117,13 +118,19 @@ internal class SupaBeamSheetViews(
     val authBannerTitle = label(13f, colorOnSurface, bold = true, lines = 0)
     val authBannerSub = label(11.5f, colorMuted, lines = 0)
     val btnAuthBlock = label(12f, colorError, bold = true, lines = 0).apply {
-        text = "Block"
-        setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
+        text = activity.getString(R.string.beam_block)
+        setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
+        minimumHeight = dp(48f)
+        gravity = Gravity.CENTER_VERTICAL
+        isFocusable = true
         layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginEnd = dp(4f) }
     }
     val btnAuthApprove = label(12f, colorOnPrimary, bold = true, lines = 0).apply {
-        text = "Approve"
-        setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
+        text = activity.getString(R.string.beam_approve)
+        setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
+        minimumHeight = dp(48f)
+        gravity = Gravity.CENTER_VERTICAL
+        isFocusable = true
         background = roundedBg(colorPrimary, dp(99f))
     }
 
@@ -140,7 +147,7 @@ internal class SupaBeamSheetViews(
         visibility = View.GONE
     }
     val startingTitleText = label(13f, colorOnSurface, bold = true, lines = 0).apply {
-        text = "Starting offline hotspot…"
+        text = activity.getString(R.string.beam_starting_hotspot)
     }
     val activeConnWrap = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
@@ -157,10 +164,15 @@ internal class SupaBeamSheetViews(
     }
     val stepActionBtn = label(12f, colorMuted, bold = true, lines = 0).apply {
         visibility = View.GONE
-        setPadding(dp(10f), dp(4f), dp(2f), dp(4f))
+        setPadding(dp(10f), dp(12f), dp(2f), dp(12f))
+        minimumHeight = dp(48f)
+        gravity = Gravity.CENTER_VERTICAL
+        isFocusable = true
     }
 
     val singleQrImage = ImageView(activity).apply {
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        contentDescription = activity.getString(R.string.beam_qr_content_desc)
         layoutParams = LinearLayout.LayoutParams(dp(106f), dp(106f)).apply { marginEnd = dp(14f) }
         background = roundedBg(Color.WHITE, dp(14f))
         setPadding(dp(7f), dp(7f), dp(7f), dp(7f))
@@ -201,13 +213,17 @@ internal class SupaBeamSheetViews(
     }
     private val btnCancelStream = label(11.5f, colorError, bold = true, lines = 0).apply {
         text = activity.getString(android.R.string.cancel)
-        setPadding(dp(8f), 0, dp(2f), 0)
+        setPadding(dp(12f), dp(12f), dp(2f), dp(12f))
+        minimumHeight = dp(48f)
+        gravity = Gravity.CENTER_VERTICAL
+        isFocusable = true
         setOnClickListener { WifiTransferServer.activeProgress?.cancelFlag?.set(true) }
     }
     private val progressBar = LinearProgressIndicator(activity).apply {
         max = 100
         trackCornerRadius = dp(99f)
         trackThickness = dp(5f)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         setIndicatorColor(colorPrimary)
         trackColor = ColorUtils.setAlphaComponent(colorPrimary, 36)
         layoutParams = fullWidthLp(topDp = 6f)
@@ -225,8 +241,11 @@ internal class SupaBeamSheetViews(
         layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(8f) }
     }
     val btnOpenReceived = label(12f, colorPrimary, bold = true, lines = 0).apply {
-        text = "Open"
-        setPadding(dp(8f), dp(2f), dp(2f), dp(2f))
+        text = activity.getString(R.string.action_open)
+        setPadding(dp(12f), dp(12f), dp(2f), dp(12f))
+        minimumHeight = dp(48f)
+        gravity = Gravity.CENTER_VERTICAL
+        isFocusable = true
     }
 
     val otgAccessCard = LinearLayout(activity).apply {
@@ -237,14 +256,17 @@ internal class SupaBeamSheetViews(
         layoutParams = fullWidthLp(topDp = 10f)
     }
     val otgAccessTitle = label(10.5f, colorMuted, bold = true).apply {
-        text = "BEAMING"
+        text = activity.getString(R.string.beam_beaming)
         letterSpacing = 0.05f
         layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
     }
     val btnClearStaged = label(11.8f, colorPrimary, bold = true, lines = 0).apply {
-        text = "Clear selection"
+        text = activity.getString(R.string.beam_clear_selection)
         visibility = View.GONE
-        setPadding(dp(8f), 0, dp(2f), 0)
+        setPadding(dp(12f), dp(12f), dp(2f), dp(12f))
+        minimumHeight = dp(48f)
+        gravity = Gravity.CENTER_VERTICAL
+        isFocusable = true
     }
     val otgScopeChips = ChipGroup(activity).apply {
         isSingleSelection = true
@@ -267,7 +289,7 @@ internal class SupaBeamSheetViews(
         insetTop = 0
         insetBottom = 0
         minimumHeight = 0
-        minHeight = dp(34f)
+        minHeight = dp(48f)
         cornerRadius = dp(11f)
         isAllCaps = false
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
@@ -291,6 +313,7 @@ internal class SupaBeamSheetViews(
             gravity = Gravity.CENTER_VERTICAL
             addView(label(20f, colorOnSurface, bold = true, lines = 0).apply {
                 text = activity.getString(R.string.wifi_transfer_title)
+                ViewCompat.setAccessibilityHeading(this, true)
                 layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
             })
             addView(powerSwitch)
@@ -393,16 +416,16 @@ internal class SupaBeamSheetViews(
             return
         }
         progressBox.visibility = View.VISIBLE
-        val verb = if (prog.incoming) "Receiving " else "Sending "
+        val verb = activity.getString(if (prog.incoming) R.string.beam_verb_receiving else R.string.beam_verb_sending)
         val spd = if (prog.speedBytesPerSec > 0L) " · ${FileUtils.formatSize(prog.speedBytesPerSec)}/s" else ""
         if (prog.totalBytes > 0L) {
             setBarIndeterminateSafe(false)
             val pct = ((prog.doneBytes * 100L) / prog.totalBytes).toInt().coerceIn(0, 100)
             progressBar.progress = pct
-            progressTitleText.text = "$verb${prog.fileName}$spd ($pct%)"
+            progressTitleText.text = "$verb ${prog.fileName}$spd ($pct%)"
         } else {
             setBarIndeterminateSafe(true)
-            progressTitleText.text = "$verb${prog.fileName}$spd"
+            progressTitleText.text = "$verb ${prog.fileName}$spd"
         }
     }
 }

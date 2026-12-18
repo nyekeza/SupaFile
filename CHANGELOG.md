@@ -4,6 +4,28 @@ All notable changes to SupaFile are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-18
+
+### Added
+
+- Trash details viewer for files without a built-in preview, limited to restore,
+  erase and properties.
+- Unit tests covering Trash folder merging and restore path rules.
+
+### Changed
+
+- Restoring a deleted folder merges its contents into an existing destination
+  instead of replacing files, and never follows symlinks out of either root.
+- Material text fields in dialogs now receive the layout parameters
+  `LinearLayout` requires, fixing misaligned and collapsed input rows.
+- The SupaBeam sheet, radar banner and remote sheet read pending client
+  authentication through one shared path.
+
+### Removed
+
+- The "Make it smaller" action, with its `ic_shrink` drawable and
+  `dialog_shrink_size` layout.
+
 ## [1.0.0] - 2026-12-17
 
 First release.

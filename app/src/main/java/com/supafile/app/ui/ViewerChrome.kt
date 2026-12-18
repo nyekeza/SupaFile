@@ -474,6 +474,10 @@ class ViewerChrome private constructor(
             prefs: AppPrefs,
             category: Category
         ): List<FileItem> {
+            if (FileOps.isNativeTrashName(targetFile.name) || FileOps.peekCachedTrash()?.any {
+                    targetFile.absolutePath == File(it.item.path).absolutePath ||
+                        targetFile.absolutePath.startsWith(File(it.item.path).absolutePath.trimEnd('/') + "/")
+                } == true) return listOf(FileItem.fromFile(targetFile))
             val folder = targetFile.parentFile ?: return if (targetFile.isFile) {
                 listOf(FileItem.fromFile(targetFile))
             } else {
@@ -563,6 +567,48 @@ class ViewerChrome private constructor(
             val diskFile = File(item.path)
             val inTempCache = diskFile.absolutePath.startsWith(activity.cacheDir.absolutePath)
 
+            // Native Trash entries must never receive the ordinary file action menu.
+            if (!vaultMode && FileOps.isNativeTrashName(diskFile.name)) {
+                fun runTrashAction(restore: Boolean) {
+                    onBeforeTrash?.invoke()
+                    AppExecutors.io {
+                        val success = if (restore) FileOps.restoreTo(appCtx, item, null) != null
+                        else FileOps.deleteForever(appCtx, item)
+                        if (success) {
+                            Repo.invalidateMemoryCaches()
+                            BrowseFragment.invalidateDirSnapshots()
+                            diskFile.parentFile?.let { Repo.indexDirectory(appCtx, it) }
+                        }
+                        activity.runOnUiThread {
+                            if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+                            if (success) activity.finish() else {
+                                onTrashFailed?.invoke()
+                                Notify.show(activity, "Could not complete the Trash action", error = true)
+                            }
+                        }
+                    }
+                }
+                val trashEntries = listOf(
+                    SheetMenu.Entry(activity.getString(R.string.action_restore), R.drawable.ic_replay) {
+                        runTrashAction(true)
+                    },
+                    SheetMenu.Entry(activity.getString(R.string.action_delete_forever), R.drawable.ic_trash) {
+                        DialogCard.confirm(
+                            context = activity,
+                            title = activity.getString(R.string.confirm_erase_title, item.name),
+                            body = activity.getString(R.string.confirm_erase_body, FileUtils.formatSize(item.size)),
+                            action = activity.getString(R.string.action_erase),
+                            danger = true
+                        ) { runTrashAction(false) }
+                    },
+                    SheetMenu.Entry(activity.getString(R.string.action_properties), R.drawable.ic_info) {
+                        MainDialogs.showPropertiesDialog(activity, listOf(item))
+                    }
+                )
+                SheetMenu.show(activity, item.name, trashEntries)
+                return
+            }
+
             val entries = ArrayList<SheetMenu.Entry>(10)
 
             entries.addAll(extraTopEntries)
@@ -603,17 +649,7 @@ class ViewerChrome private constructor(
                             activity.getString(R.string.action_create_archive),
                             R.drawable.ic_file_zip
                         ) {
-                            DocumentToolsUi.showMakeSmallerDialog(activity, listOf(item), archiveOnly = true)
-                        }
-                    )
-                }
-                if (DocumentTools.isShrinkable(item)) {
-                    entries.add(
-                        SheetMenu.Entry(
-                            activity.getString(R.string.action_make_smaller),
-                            R.drawable.ic_shrink
-                        ) {
-                            DocumentToolsUi.showShrinkDialog(activity, listOf(item))
+                            DocumentToolsUi.showCreateArchiveDialog(activity, listOf(item))
                         }
                     )
                 }

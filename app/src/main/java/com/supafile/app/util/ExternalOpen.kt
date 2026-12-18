@@ -38,6 +38,7 @@ object ExternalOpen {
 
     private const val CACHE_DIR_NAME = "external_open"
     private const val STALE_MS = 24L * 60L * 60L * 1000L
+    private const val MAX_CACHE_BYTES = 512L * 1024L * 1024L
 
     /**
      * Closes a built-in viewer Activity cleanly. When the viewer was opened for a
@@ -478,7 +479,11 @@ object ExternalOpen {
         }.getOrNull()
     }
 
-    /** Deletes externally staged preview folders older than 24 hours. */
+    /**
+     * Deletes externally staged batch folders older than 24 hours, then trims the
+     * whole `external_open` tree to [MAX_CACHE_BYTES] (newest batches survive).
+     * Runs at cold start only, so an in-flight opener never loses its staged file.
+     */
     fun pruneStaleCache(cacheRoot: File) {
         val dir = File(cacheRoot, CACHE_DIR_NAME)
         if (!dir.isDirectory) return
@@ -488,6 +493,26 @@ object ExternalOpen {
                 runCatching { child.deleteRecursively() }
             }
         }
+        trimToBudget(dir)
+    }
+
+    private fun trimToBudget(dir: File) {
+        val children = dir.listFiles()?.filter { it.isDirectory } ?: return
+        var total = children.sumOf { treeBytes(it) }
+        if (total <= MAX_CACHE_BYTES) return
+        for (child in children.sortedBy { it.lastModified() }) {
+            if (total <= MAX_CACHE_BYTES) break
+            val bytes = treeBytes(child)
+            if (runCatching { child.deleteRecursively() }.isSuccess) {
+                total = (total - bytes).coerceAtLeast(0L)
+            }
+        }
+    }
+
+    private fun treeBytes(f: File): Long = when {
+        !f.exists() -> 0L
+        f.isFile -> f.length()
+        else -> f.listFiles()?.sumOf { treeBytes(it) } ?: 0L
     }
 
     private fun queryDisplayName(context: Context, uri: Uri): String? {

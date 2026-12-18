@@ -331,24 +331,10 @@ class SelectionChrome(
                     val cur = currentSelection()
                     if (cur.isNotEmpty()) {
                         dismissHostBeforeLeave?.invoke()
-                        DocumentToolsUi.showMakeSmallerDialog(activity, cur, archiveOnly = true)
+                        DocumentToolsUi.showCreateArchiveDialog(activity, cur)
                     }
                 }
             )
-            if (items.any { DocumentTools.isShrinkable(it) }) {
-                entries.add(
-                    SheetMenu.Entry(
-                        label = activity.getString(R.string.action_make_smaller),
-                        icon = R.drawable.ic_shrink
-                    ) {
-                        val cur = currentSelection()
-                        if (cur.isNotEmpty()) {
-                            dismissHostBeforeLeave?.invoke()
-                            DocumentToolsUi.showShrinkDialog(activity, cur)
-                        }
-                    }
-                )
-            }
         }
 
         // Open
@@ -510,16 +496,8 @@ class SelectionChrome(
         val onApps = isOnApps()
         val inArchive = isInArchive()
 
-        btnSelRestore.setIconResource(
-            when {
-                onApps -> R.drawable.ic_download
-                onVault -> R.drawable.ic_vault_restore
-                else -> R.drawable.ic_replay
-            }
-        )
-        btnSelRestore.contentDescription = activity.getString(
-            if (onApps) R.string.apps_action_backup_apk else R.string.action_restore
-        )
+        btnSelRestore.setIconResource(if (onVault) R.drawable.ic_vault_restore else R.drawable.ic_replay)
+        btnSelRestore.contentDescription = activity.getString(R.string.action_restore)
 
         if (onApps) {
             btnSelAll.visibility = View.VISIBLE
@@ -528,7 +506,7 @@ class SelectionChrome(
             btnSelRename.visibility = View.GONE
             btnSelCopy.visibility = View.GONE
             btnSelMove.visibility = View.GONE
-            btnSelRestore.visibility = View.VISIBLE
+            btnSelRestore.visibility = View.GONE
             btnSelDelete.visibility = View.VISIBLE
             hideAllTopExcept(showInfo = true)
             btnTopShare.visibility = View.VISIBLE

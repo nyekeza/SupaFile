@@ -348,6 +348,7 @@ object MainDialogs {
         existingName: String? = null,
         showExtensionBox: Boolean = false,
         renameTarget: FileItem? = null,
+        isNameTaken: ((String) -> Boolean)? = null,
         onConfirm: (String) -> Unit
     ) {
         val panel = LayoutInflater.from(act).inflate(R.layout.dialog_name, null)
@@ -425,8 +426,9 @@ object MainDialogs {
                 return act.getString(R.string.err_invalid_filename_chars)
             }
             if (existingName == null || !candidate.equals(existingName, ignoreCase = false)) {
-                val clash = File(checkDir, candidate)
-                if (clash.exists() && !candidate.equals(existingName, ignoreCase = true)) {
+                val taken = isNameTaken?.invoke(candidate)
+                    ?: File(checkDir, candidate).exists()
+                if (taken && !candidate.equals(existingName, ignoreCase = true)) {
                     return act.getString(R.string.msg_rename_failed_name_taken)
                 }
             }

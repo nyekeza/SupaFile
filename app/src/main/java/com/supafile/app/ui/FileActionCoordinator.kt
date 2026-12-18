@@ -295,6 +295,7 @@ internal class FileActionCoordinator(private val activity: MainActivity) {
         AppExecutors.io {
             var restored = 0
             var renamed = 0
+            var failed = 0
             val parents = HashSet<String>()
             for ((idx, item) in items.withIndex()) {
                 if (task.cancelled.get()) break
@@ -304,7 +305,8 @@ internal class FileActionCoordinator(private val activity: MainActivity) {
                         detail = "${idx + 1} / $total · ${item.name}"
                     )
                 }
-                val res = FileOps.restoreTo(ctx, item, null) ?: continue
+                val res = FileOps.restoreTo(ctx, item, null)
+                if (res == null) { failed++; continue }
                 restored++
                 if (res.renamed) renamed++
                 res.dest.parentFile?.let { parents.add(it.absolutePath) }
@@ -314,12 +316,15 @@ internal class FileActionCoordinator(private val activity: MainActivity) {
             com.supafile.app.engine.StorageAnalyzerEngine.invalidateCache()
             val finalRestored = restored
             val finalRenamed = renamed
+            val finalFailed = failed
             task.finish()
             activity.runOnUiThread {
                 activity.endSelection()
                 activity.refreshCurrent()
                 activity.updateDrawerStorage()
-                if (finalRestored > 0) {
+                if (finalFailed > 0) {
+                    activity.showSnackbar(activity.getString(R.string.trash_restore_failed_count, finalFailed))
+                } else if (finalRestored > 0) {
                     val base = activity.resources.getQuantityString(
                         R.plurals.msg_restored_items,
                         finalRestored,

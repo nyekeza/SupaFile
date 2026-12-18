@@ -243,32 +243,37 @@ class ImageViewer : AppCompatActivity() {
             }
         })
 
-        chrome.action(R.drawable.ic_rotate, getString(R.string.action_rotate)) {
-            val holder = currentHolder() ?: return@action
-            adapter.rotate(holder)
-        }
-        chrome.shareAction(vaultMode) { photos.getOrNull(currentIndex()) }
-        chrome.action(R.drawable.ic_more, getString(R.string.action_more)) {
-            val idx = currentIndex()
-            val current = photos.getOrNull(idx) ?: return@action
-            ViewerChrome.showDocumentMoreMenu(
-                activity = this,
-                item = current,
-                vaultMode = vaultMode,
-                onDeleted = {
-                    val removeIdx = photos.indexOfFirst { it.path == current.path }
-                    if (removeIdx >= 0) {
-                        photos.removeAt(removeIdx)
-                        adapter.notifyItemRemoved(removeIdx)
+        val trashItem = photos.getOrNull(startIndex)?.takeIf { !vaultMode && TrashViewerActions.contains(this, it) }
+        if (trashItem != null) {
+            TrashViewerActions.attach(chrome, this, trashItem)
+        } else {
+            chrome.action(R.drawable.ic_rotate, getString(R.string.action_rotate)) {
+                val holder = currentHolder() ?: return@action
+                adapter.rotate(holder)
+            }
+            chrome.shareAction(vaultMode) { photos.getOrNull(currentIndex()) }
+            chrome.action(R.drawable.ic_more, getString(R.string.action_more)) {
+                val idx = currentIndex()
+                val current = photos.getOrNull(idx) ?: return@action
+                ViewerChrome.showDocumentMoreMenu(
+                    activity = this,
+                    item = current,
+                    vaultMode = vaultMode,
+                    onDeleted = {
+                        val removeIdx = photos.indexOfFirst { it.path == current.path }
+                        if (removeIdx >= 0) {
+                            photos.removeAt(removeIdx)
+                            adapter.notifyItemRemoved(removeIdx)
+                        }
+                        if (photos.isEmpty()) {
+                            finish()
+                        } else {
+                            val nextIdx = currentIndex().coerceIn(0, photos.lastIndex)
+                            paintTitle(nextIdx)
+                        }
                     }
-                    if (photos.isEmpty()) {
-                        finish()
-                    } else {
-                        val nextIdx = currentIndex().coerceIn(0, photos.lastIndex)
-                        paintTitle(nextIdx)
-                    }
-                }
-            )
+                )
+            }
         }
     }
 

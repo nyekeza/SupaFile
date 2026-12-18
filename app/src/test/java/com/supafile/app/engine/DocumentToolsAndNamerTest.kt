@@ -2,7 +2,6 @@ package com.supafile.app.engine
 
 import com.supafile.app.engine.DocumentTools.JpegPage
 import com.supafile.app.engine.DocumentTools.PdfPageLayout
-import com.supafile.app.engine.DocumentTools.ShrinkPreset
 import com.supafile.app.model.FileItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -65,7 +64,7 @@ class DocumentToolsAndNamerTest {
     }
 
     @Test
-    fun formatEligibilityAndShrinkPresetsBehavePredictably() {
+    fun formatEligibilityBehavesPredictably() {
         assertTrue(DocumentTools.isJpegConvertible(fakeFileItem("IMG_0042.HEIC")))
         assertTrue(DocumentTools.isJpegConvertible(fakeFileItem("sticker.webp")))
         assertTrue(DocumentTools.isJpegConvertible(fakeFileItem("scan.png")))
@@ -78,16 +77,6 @@ class DocumentToolsAndNamerTest {
         assertFalse(DocumentTools.isPdfConvertibleImage(fakeFileItem("statement.pdf")))
         assertFalse(DocumentTools.isPdfConvertibleImage(fakeFileItem("Folder", isDir = true)))
 
-        assertTrue(DocumentTools.isShrinkable(fakeFileItem("statement.pdf")))
-        assertTrue(DocumentTools.isShrinkable(fakeFileItem("photo.jpg")))
-        assertFalse(DocumentTools.isShrinkable(fakeFileItem("movie.mp4")))
-
-        // Strict decimal-safe byte caps for portals
-        assertTrue(ShrinkPreset.UNDER_500_KB.targetMaxBytes(4_000_000L) <= 500_000L)
-        assertTrue(ShrinkPreset.UNDER_2_MB.targetMaxBytes(8_000_000L) <= 2_000_000L)
-        assertEquals(ShrinkPreset.UNDER_2_MB, DocumentTools.defaultShrinkPresetFor(5_200_000L))
-        assertEquals(ShrinkPreset.UNDER_500_KB, DocumentTools.defaultShrinkPresetFor(1_250_000L))
-        assertEquals(ShrinkPreset.HALF_SIZE, DocumentTools.defaultShrinkPresetFor(350_000L))
     }
 
     @Test

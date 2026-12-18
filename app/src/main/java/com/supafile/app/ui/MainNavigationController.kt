@@ -165,6 +165,10 @@ internal class MainNavigationController(
             activity.chrome.closeTopSearch(notifyFragment = true)
             return true
         }
+        if (currentScreen == Screen.TRASH && (currentFragment() as? TrashFragment)?.stepBack() == true) {
+            activity.chrome.syncChrome()
+            return true
+        }
         if (currentScreen == Screen.APPS) {
             val apps = currentFragment() as? AppsFragment
             if (apps != null && apps.stepBack()) {

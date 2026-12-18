@@ -547,10 +547,33 @@ class FileAdapter(
             iconChevron?.visibility =
                 if (item.isDirectory && !selectionMode && viewMode != ViewMode.GRID) View.VISIBLE
                 else View.GONE
-            iconShare?.visibility = if (showShare && !selectionMode) View.VISIBLE else View.GONE
+            iconShare?.visibility =
+                if (showShare && !selectionMode && !(item.isDirectory && viewMode == ViewMode.LIST)) View.VISIBLE else View.GONE
             checkSelect.visibility = if (selectionMode) View.VISIBLE else View.GONE
             checkSelect.isChecked = selected
             applySurfaceAndPadding(selected, viewMode)
+        }
+
+        // Called for full and metadata-only binds so asynchronous counts update dimming.
+        private fun applyItemAlpha(item: FileItem, folderCount: Int) {
+            val isEmptyFolder = item.isDirectory && folderCount == 0
+            val isHidden = item.name.startsWith(".")
+            itemView.alpha = 1f
+            val iconAlpha = when {
+                isEmptyFolder -> 0.44f
+                isHidden -> 0.70f
+                else -> 1f
+            }
+            val labelAlpha = when {
+                isEmptyFolder -> 0.50f
+                isHidden -> 0.72f
+                else -> 1f
+            }
+            imageIcon?.alpha = iconAlpha
+            imageThumb?.alpha = iconAlpha
+            textName.alpha = labelAlpha
+            textMeta.alpha = labelAlpha
+            iconChevron?.alpha = if (isEmptyFolder) 0.22f else 0.48f
         }
 
         fun bindFolderMetaOnly(
@@ -563,6 +586,7 @@ class FileAdapter(
             trail: String?
         ) {
             currentItem = item
+            applyItemAlpha(item, folderCount)
             val ctx = itemView.context
             val res = ctx.resources
             val pending = folderCount == FOLDER_COUNT_PENDING && !isLockedFolder &&
@@ -624,24 +648,7 @@ class FileAdapter(
             textName.text = displayName
             textName.typeface = if (item.isDirectory) FOLDER_TYPEFACE else android.graphics.Typeface.DEFAULT
 
-            val isEmptyFolder = item.isDirectory && folderCount == 0
-            val isHidden = item.name.startsWith(".")
-            itemView.alpha = 1f
-            val iconAlpha = when {
-                isEmptyFolder -> 0.44f
-                isHidden -> 0.70f
-                else -> 1f
-            }
-            val labelAlpha = when {
-                isEmptyFolder -> 0.50f
-                isHidden -> 0.72f
-                else -> 1f
-            }
-            imageIcon?.alpha = iconAlpha
-            imageThumb?.alpha = iconAlpha
-            textName.alpha = labelAlpha
-            textMeta.alpha = labelAlpha
-            iconChevron?.alpha = if (isEmptyFolder) 0.22f else 0.48f
+            applyItemAlpha(item, folderCount)
 
             // --- view-mode typography -------------------------------------------------
             val mode = viewMode
@@ -748,7 +755,8 @@ class FileAdapter(
             iconChevron?.visibility =
                 if (item.isDirectory && !selectionMode && mode != ViewMode.GRID) View.VISIBLE
                 else View.GONE
-            iconShare?.visibility = if (showShare && !selectionMode) View.VISIBLE else View.GONE
+            iconShare?.visibility =
+                if (showShare && !selectionMode && !(item.isDirectory && mode == ViewMode.LIST)) View.VISIBLE else View.GONE
             checkSelect.visibility = if (selectionMode) View.VISIBLE else View.GONE
             checkSelect.isChecked = selected
             checkSelect.isClickable = false

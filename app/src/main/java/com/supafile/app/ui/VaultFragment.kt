@@ -355,16 +355,23 @@ class VaultFragment : Fragment(), ListHost {
     }
 
     private fun promptCreateVaultFolder(act: MainActivity) {
-        DialogCard.input(
-            context = act,
-            title = getString(R.string.action_new_folder),
-            hint = getString(R.string.hint_folder_name),
-            action = getString(R.string.action_create)
+        val parentFolder = currentVaultFolder
+        val snapshot = allEntries
+        MainDialogs.showNameDialog(
+            act = act,
+            title = act.getString(R.string.title_new_folder),
+            hint = act.getString(R.string.hint_folder_name),
+            iconRes = R.drawable.ic_folder_new,
+            isNameTaken = { candidate ->
+                val (folders, directFiles) =
+                    VaultManager.listFolderContents(snapshot, parentFolder)
+                folders.any { it.name.equals(candidate, ignoreCase = true) } ||
+                    directFiles.any { it.originalName.equals(candidate, ignoreCase = true) }
+            }
         ) { rawName ->
             val name = rawName.trim()
-            if (name.isEmpty()) return@input
+            if (name.isEmpty()) return@showNameDialog
             val appCtx = act.applicationContext
-            val parentFolder = currentVaultFolder
             AppExecutors.io {
                 val created = VaultManager.createFolder(appCtx, parentFolder, name)
                 val latest = VaultManager.listEntries(appCtx)
@@ -407,7 +414,7 @@ class VaultFragment : Fragment(), ListHost {
             val totalMoved = VaultManager.commitStagedMoveToVault(appCtx, staged, destFolder)
             val latest = VaultManager.listEntries(appCtx)
             act.runOnUiThread {
-                if (act.isFinishing || act.isDestroyed) return@runOnUiThread
+                if (!isAdded || act.isFinishing || act.isDestroyed) return@runOnUiThread
                 BrowseFragment.invalidateDirSnapshots()
                 act.refreshHomeIfCached()
                 act.updateDrawerStorage()
@@ -885,7 +892,7 @@ class VaultFragment : Fragment(), ListHost {
         AppExecutors.io {
             val temp = VaultManager.decryptForSessionOpen(appCtx, entry)
             act.runOnUiThread {
-                if (act.isFinishing || act.isDestroyed) return@runOnUiThread
+                if (!isAdded || act.isFinishing || act.isDestroyed) return@runOnUiThread
                 if (temp == null) {
                     Notify.show(act, getString(R.string.msg_file_not_found), error = true)
                     return@runOnUiThread

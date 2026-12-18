@@ -31,6 +31,7 @@ SupaFile/
 │       │   │   └── util/           # Preferences, permissions, executors and helpers
 │       │   └── res/               # Layouts, drawables, strings and themes
 │       └── test/                  # JVM unit tests
+├── tools/                         # Cleanup utility for obsolete root-level duplicates
 ├── gradle/                        # Version catalog and Gradle wrapper
 ├── gradlew / gradlew.bat          # Gradle wrapper launchers
 ├── build.gradle.kts               # Root plugins and build configuration
@@ -39,7 +40,7 @@ SupaFile/
 └── README.md
 ```
 
-The app module's `app/src/main` directory is the source of truth. The repository contains no duplicate root-level sources; every tracked Kotlin file lives under `app/src/main` or `app/src/test`.
+The app module's `app/src/main` directory is the source of truth. Root-level duplicate `.kt` and resource `.xml` files are not used by the Android build.
 
 ## File-by-File Reference
 
@@ -76,7 +77,7 @@ The app module's `app/src/main` directory is the source of truth. The repository
 - **`DocSearch.kt`** — Offline document content search engine coordinating `doc_fts` indexing, instant single-file indexing on save, and snippet generation.
 - **`PdfTextExtractor.kt`** — Zero-dependency PDF stream parser supporting Flate compression, PNG predictors, `/ObjStm`, `/ToUnicode` CMaps, and `BT..ET` operators.
 - **`PdfOcrEngine.kt`** — On-device ML Kit OCR wrapper (with `ModuleInstall` provisioning for sideloaded APKs) producing normalized `[0..1]` text runs and search highlight boxes.
-- **`DocumentTools.kt`** — Creates/combines PDFs with `/DCTDecode` JPEGs and front-loaded `3 Tr` searchable text layers, runs 8-DOF perspective quad warping and auto-edge detection, whitens photographed paper, signs/extracts/shrinks PDFs, and converts images to `.jpg`.
+- **`DocumentTools.kt`** — Creates/combines PDFs with `/DCTDecode` JPEGs and front-loaded `3 Tr` searchable text layers, runs 8-DOF perspective quad warping and auto-edge detection, whitens photographed paper, signs/extracts PDFs, and converts images to `.jpg`.
 - **`OfficeDocParser.kt`** — Extracts structured prose, tables, and slides from `.docx`, `.xlsx`, `.pptx`, `.odt`, `.ods`, `.odp`, `.epub`, `.rtf`, legacy binary Office, and plain text.
 - **`SmartFileNamer.kt`** — Generates human-readable rename suggestions from document headings/text when renaming cryptic files like `DOC-20261206-WA0019.pdf`.
 
@@ -133,7 +134,7 @@ The app module's `app/src/main` directory is the source of truth. The repository
 - **`PdfActivity.kt`** — `PdfRenderer`-backed PDF reader with high-DPI zoom tile re-rendering, in-PDF text search (embedded text + on-demand OCR fallback), long-press text selection, and page memory.
 - **`PdfFreeCropDialog.kt`** — Full-screen interactive 4-corner and 4-edge cropper with a 2.5x magnifier loupe, `Auto edges`/`Reset` toggle, live-preview `Clean scan` whitening, and 90° rotation.
 - **`PdfSignController.kt`** — In-viewer PDF signature & text/date stamp overlay with quadratic Bezier ink smoothing and saved-signature reuse.
-- **`DocumentToolsUi.kt`** — Streamlined Material 3 dialogs and background runners for Save as PDF / Combine PDFs (visual page strip, drag reorder, 1-tap OCR title), Extract Pages, Shrink File Size, and Save as JPG.
+- **`DocumentToolsUi.kt`** — Streamlined Material 3 dialogs and background runners for Save as PDF / Combine PDFs (visual page strip, drag reorder, 1-tap OCR title), Extract Pages, Create archive, and Save as JPG.
 - **`TextActivity.kt`** — Reader and plain-text editor for Office documents, spreadsheets, slides, EPUBs, Markdown, CSV/TSV, and source code with instant first-chunk preview.
 - **`DocStylizer.kt`** — Formats parsed prose, headings, Markdown, CSV blocks, and syntax-highlighted code spans for `TextActivity`.
 - **`OfficeTableRenderer.kt`** — Virtualized single-Canvas spreadsheet/table view that pre-measures layouts off-thread and draws visible cells.
@@ -147,7 +148,7 @@ The app module's `app/src/main` directory is the source of truth. The repository
 - **`VaultBackupUi.kt`** — Password-creation and restore dialogs for portable `.supavault` backups.
 - **`AnalyzerFragment.kt`** — Visual storage analyzer showing category bars, cleanable temp files, large files, folder sizes, SHA-256 duplicates, and leftover app data.
 - **`DuplicateAdapter.kt`** — Grouped list adapter for reviewing and smart-selecting duplicate files while keeping originals safe.
-- **`AppsFragment.kt`** — Installed apps browser with batch APK / split-bundle (`.apks`) backup, sharing, and SupaBeam send.
+- **`AppsFragment.kt`** — Installed apps browser with split-bundle (`.apks`) sharing and SupaBeam send.
 - **`ApkInstallController.kt`** — 1-tap installer for standalone `.apk` files and split bundles (`.xapk`, `.apks`, `.apkm`), including automatic OBB copy.
 - **`TrashFragment.kt`** — Soft-deleted items screen (30-day `.trashed-*` retention) with restore and permanent delete.
 - **`SettingsFragment.kt`** — Theme mode (System / Light / Pitch-Black Dark), Material You toggle, hidden-files preference, locked folders, and Vault setup.
@@ -191,7 +192,7 @@ The app module's `app/src/main` directory is the source of truth. The repository
 - **Activities**: `activity_main.xml` (drawer + fragment host + selection/bottom chrome), `activity_image_viewer.xml` (shared full-screen shell for `ImageViewer` and `PdfActivity`), `activity_text_viewer.xml` (reader/editor shell), `activity_media.xml` (audio/video player), `activity_welcome.xml` (first-run storage onboarding).
 - **Fragments**: `fragment_home.xml` (Home dashboard), `fragment_browse.xml` (breadcrumbs + file list/grid + empty state), `fragment_analyzer.xml` (storage breakdown & cleanup), `fragment_remote.xml` (WebDAV/FTPS browser), `fragment_trash.xml` (Trash list), `fragment_settings.xml` (preferences).
 - **Included Bars & Chrome**: `drawer_header.xml` & `include_drawer_nav.xml` (side drawer), `include_selection_top.xml` & `include_selection_bottom.xml` (multi-select bars), `include_task_progress.xml` (in-app background job banner), `include_viewer_bar.xml` (viewer top bar + search strip), `chip_notice.xml` (floating top toast pill).
-- **Dialogs**: `dialog_frame.xml` & `dialog_card.xml` (modal card shell), `dialog_name.xml` (rename/new folder), `dialog_batch_rename.xml` (multi-file rename), `dialog_images_to_pdf.xml` (visual Save as PDF preview & horizontal page strip), `dialog_shrink_size.xml` (upload size presets), `dialog_compress.xml` (ZIP & AES-256 password options), `dialog_archive_prompt.xml`, `dialog_archive_password.xml`, & `dialog_extract_conflict.xml` (archive flows), `dialog_clipboard.xml` (staged copy/move queue), `dialog_properties.xml` (file metadata & checksums), `dialog_remote_server.xml` (add/edit WebDAV or FTPS server).
+- **Dialogs**: `dialog_frame.xml` & `dialog_card.xml` (modal card shell), `dialog_name.xml` (rename/new folder), `dialog_batch_rename.xml` (multi-file rename), `dialog_images_to_pdf.xml` (visual Save as PDF preview & horizontal page strip), `dialog_compress.xml` (ZIP & AES-256 password options), `dialog_archive_prompt.xml`, `dialog_archive_password.xml`, & `dialog_extract_conflict.xml` (archive flows), `dialog_clipboard.xml` (staged copy/move queue), `dialog_properties.xml` (file metadata & checksums), `dialog_remote_server.xml` (add/edit WebDAV or FTPS server).
 - **Bottom Sheets**: `sheet_omni.xml` (`OmniSearch`), `sheet_menu.xml` (context actions), `sheet_sort.xml` (sort options), `sheet_view_options.xml` (view mode & grid columns).
 - **List & Grid Rows**: `item_file.xml` & `item_file_grid.xml` (file/folder rows), `item_date_header.xml` (date group header), `item_category.xml` (Home category card), `item_pinned_folder.xml` (Home pinned chip), `item_album.xml` (photo album tile), `item_search_header.xml` & `item_search_row.xml` (`OmniSearch` hits), `item_analyzer_row.xml` & `item_duplicate.xml` (Storage Analyzer & duplicate rows), `item_remote_row.xml` (remote server/file row), `item_menu_row.xml` (sheet menu row), `item_chrome_chip.xml` & `item_chrome_chip_danger.xml` (selection action pills).
 
@@ -330,7 +331,6 @@ Paths below are relative to `app/src/main/res/`.
 - `ic_settings.xml` — Vector icon: settings.
 - `ic_share.xml` — Vector icon: share.
 - `ic_shield.xml` — Vector icon: shield.
-- `ic_shrink.xml` — Vector icon: shrink.
 - `ic_skip_next.xml` — Vector icon: skip next.
 - `ic_skip_prev.xml` — Vector icon: skip prev.
 - `ic_sort.xml` — Vector icon: sort.
@@ -366,7 +366,6 @@ Paths below are relative to `app/src/main/res/`.
 - `dialog_name.xml` — Layout: dialog name.
 - `dialog_properties.xml` — Layout: dialog properties.
 - `dialog_remote_server.xml` — Layout: dialog remote server.
-- `dialog_shrink_size.xml` — Layout: dialog shrink size.
 - `drawer_header.xml` — Layout: drawer header.
 - `fragment_analyzer.xml` — Layout: fragment analyzer.
 - `fragment_browse.xml` — Layout: fragment browse.
@@ -437,7 +436,7 @@ Paths below are relative to `app/src/main/res/`.
 - **`ui/TextPageRangesTest.kt`** — Tests text preview ranges.
 - **`ui/TrashSortTest.kt`** — Tests Trash sorting.
 - **`engine/ArchivesAndZipDecryptTest.kt`** — Tests ZIP Central Directory parsing, ZipCrypto, and WinZip AES encryption/decryption round-trips.
-- **`engine/DocumentToolsAndNamerTest.kt`** — Verifies PDF 1.4 `/DCTDecode` xref byte offsets, page boxes, shrink presets, and `SmartFileNamer` title extraction.
+- **`engine/DocumentToolsAndNamerTest.kt`** — Verifies PDF 1.4 `/DCTDecode` xref byte offsets, page boxes, format eligibility, and `SmartFileNamer` title extraction.
 - **`engine/PdfSearchAndFreeCropTest.kt`** — Tests front-loaded `3 Tr` searchable PDF text layers with `PdfTextExtractor`, OCR match boxes, 4-corner perspective homography warping, auto-edge detection, and `TextInputLayout` `LayoutParams` safety.
 - **`engine/VaultBackupAndPdfToolsTest.kt`** — Tests `.supavault` PBKDF2/AES-GCM round-trips, wrong-password rejection, Clean Scan whitening, and page-range parsing.
 - **`engine/DocumentsProviderSecurityTest.kt`** — Verifies canonical path-boundary and traversal checks in `SupaFileDocumentsProvider`.
@@ -466,19 +465,13 @@ The local release APK is unsigned unless `release.properties` supplies `storeFil
 ## GitHub Actions release
 
 1. Add repository secrets under **Settings → Secrets and variables → Actions**:
-   - `KEYSTORE_BASE64` — base64-encoded signing keystore (`base64 -w 0 release.keystore` on Linux).
-   - `KEYSTORE_PASSWORD` — keystore password.
-   - `KEYSTORE_ALIAS` — signing key alias.
-   - `KEY_PASSWORD` — key password.
+   - `ANDROID_KEYSTORE_BASE64` — base64-encoded signing keystore (`base64 -w 0 release.keystore` on Linux).
+   - `ANDROID_KEYSTORE_PASSWORD` — keystore password.
+   - `ANDROID_KEY_ALIAS` — signing key alias.
+   - `ANDROID_KEY_PASSWORD` — key password.
 2. Update `versionCode` and `versionName` in `app/build.gradle.kts`; increment `versionCode` for each update.
 3. Run **Signed Android release** manually for an APK artifact, or push a matching tag such as `v1.0.0` to create a draft GitHub release. Review and publish the draft manually.
 
 The workflow runs unit tests, builds, signs and verifies the release APK, and uploads the APK, checksum and R8 mapping. Retain each mapping separately for crash analysis; workflow artifacts expire. The draft release contains the APK and checksum.
 
 Back up the signing key and passwords securely. Updates must use the same signing key; never commit signing material. Builds and release behavior should be verified on a device.
-
-## License
-
-SupaFile is proprietary and closed source. Copyright (c) 2026 SupaFile. All rights reserved.
-
-The source code, documentation, assets and build files in this repository are confidential and are not licensed for use, copying, modification, or redistribution. No permission is granted by the availability of this repository. See [LICENSE](LICENSE) for the full terms.

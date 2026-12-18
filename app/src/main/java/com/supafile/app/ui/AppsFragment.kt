@@ -10,7 +10,6 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
-import android.os.Environment
 import android.provider.Settings
 import android.text.TextUtils
 import android.text.format.Formatter
@@ -38,7 +37,6 @@ import com.google.android.material.chip.ChipGroup
 import com.supafile.app.MainActivity
 import com.supafile.app.R
 import com.supafile.app.engine.FileOps
-import com.supafile.app.engine.Repo
 import com.supafile.app.model.FileItem
 import com.supafile.app.model.FileUtils
 import com.supafile.app.model.SortMode
@@ -60,8 +58,8 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Installed Apps Manager with multi-select batch APK / Split-Bundle (`.apks`) Backup,
- * SupaBeam, and Share — zero special permissions, true `O(1)` package sizes.
+ * Installed Apps Manager with multi-select batch SupaBeam and Share —
+ * zero special permissions, true `O(1)` package sizes.
  */
 class AppsFragment : Fragment(), ListHost {
 
@@ -277,6 +275,8 @@ class AppsFragment : Fragment(), ListHost {
             insets
         }
 
+        BottomChromeAutoHide.attach(this, recycler)
+
         val warm = memoryCache ?: readDiskSnapshot(ctx.applicationContext).also {
             if (it.isNotEmpty()) memoryCache = it
         }
@@ -406,51 +406,6 @@ class AppsFragment : Fragment(), ListHost {
 
     override fun selectSimilar(): Int = 0
 
-    fun backupSelected() {
-        val act = activity as? MainActivity ?: return
-        val chosen = selectedEntries()
-        if (chosen.isEmpty()) return
-        act.endSelection()
-        if (chosen.size == 1) {
-            backupAppToDownloads(act, chosen[0])
-            return
-        }
-        val task = act.startTask(
-            title = getString(R.string.apps_action_backup_apk),
-            iconRes = R.drawable.ic_download,
-            indeterminate = false
-        )
-        AppExecutors.io {
-            val outDir = File(
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                "SupaFile_APKs"
-            ).apply { mkdirs() }
-            var saved = 0
-            chosen.forEachIndexed { idx, app ->
-                task.update((idx * 100) / chosen.size, app.label)
-                val dest = FileUtils.uniqueFile(File(outDir, buildExportFileName(app)))
-                if (packageAppToFile(app, dest)) saved++
-            }
-            if (saved > 0) Repo.indexDirectory(act.applicationContext, outDir)
-            task.finish()
-            act.runOnUiThread {
-                if (act.isFinishing || act.isDestroyed) return@runOnUiThread
-                if (saved > 0) {
-                    Notify.show(
-                        context = act,
-                        message = "Saved $saved app package(s) to Downloads/SupaFile_APKs",
-                        actionLabel = getString(R.string.action_open),
-                        iconRes = R.drawable.ic_download
-                    ) {
-                        act.openPathInBrowser(outDir.absolutePath)
-                    }
-                } else {
-                    Notify.show(act, "Could not export app packages", error = true)
-                }
-            }
-        }
-    }
-
     fun beamSelected() {
         val act = activity as? MainActivity ?: return
         val chosen = selectedEntries()
@@ -513,23 +468,14 @@ class AppsFragment : Fragment(), ListHost {
     }
 
     // =========================================================================
-    // Single-App Sheet & APK / `.apks` Packaging
+    // Single-App Sheet & APK / `.apks` Packaging (Beam & Share)
     // =========================================================================
 
     private fun showAppSheet(app: AppEntry) {
         val act = activity as? MainActivity ?: return
-        val isSplit = app.splitApkPaths.isNotEmpty()
-        val backupTitle = getString(
-            if (isSplit) R.string.apps_action_backup_bundle else R.string.apps_action_backup_apk
-        )
         val totalFmt = Formatter.formatFileSize(act, app.apkBytes)
         val sheetHeader = "${app.label} · v${app.versionName} ($totalFmt)"
         val entries = buildList {
-            add(
-                SheetMenu.Entry(backupTitle, R.drawable.ic_download) {
-                    backupAppToDownloads(act, app)
-                }
-            )
             add(
                 SheetMenu.Entry(getString(R.string.wifi_transfer_title), R.drawable.ic_supabeam) {
                     stageAppPackages(act, listOf(app)) { files ->
@@ -662,33 +608,6 @@ class AppsFragment : Fragment(), ListHost {
                     return@runOnUiThread
                 }
                 onReady(outFiles)
-            }
-        }
-    }
-
-    private fun backupAppToDownloads(act: MainActivity, app: AppEntry) {
-        AppExecutors.io {
-            val outDir = File(
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                "SupaFile_APKs"
-            ).apply { mkdirs() }
-            val dest = FileUtils.uniqueFile(File(outDir, buildExportFileName(app)))
-            val ok = packageAppToFile(app, dest)
-            if (ok) Repo.indexDirectory(act.applicationContext, outDir)
-            act.runOnUiThread {
-                if (act.isFinishing || act.isDestroyed) return@runOnUiThread
-                if (ok) {
-                    Notify.show(
-                        context = act,
-                        message = getString(R.string.apps_backup_saved, dest.name),
-                        actionLabel = getString(R.string.action_open),
-                        iconRes = R.drawable.ic_download
-                    ) {
-                        act.openPathInBrowser(outDir.absolutePath)
-                    }
-                } else {
-                    Notify.show(act, "Could not export app package", error = true)
-                }
             }
         }
     }

@@ -45,6 +45,10 @@ class TrashFragment : Fragment(), ListHost {
     )
 
     private var entries: List<FileOps.Trashed> = emptyList()
+    private var currentRoot: FileOps.Trashed? = null
+    private var currentDirectory: File? = null
+    private var folderGeneration = 0
+    private var nestedFolderSizes: Map<String, Long> = emptyMap()
     private var allItems: List<FileItem> = emptyList()
     private var byPath: Map<String, FileOps.Trashed> = emptyMap()
     private var selectedPaths: MutableSet<String> = mutableSetOf()
@@ -91,12 +95,82 @@ class TrashFragment : Fragment(), ListHost {
             insets
         }
         recyclerTrash.requestApplyInsets()
+        BottomChromeAutoHide.attach(this, recyclerTrash)
 
         FileOps.peekCachedTrash()?.let { bindLoadedEntries(it) }
         refresh()
     }
 
     fun hasEntries(): Boolean = entries.isNotEmpty()
+    fun isInsideFolder(): Boolean = currentDirectory != null
+
+    fun stepBack(): Boolean {
+        val dir = currentDirectory ?: return false
+        val root = currentRoot ?: return false
+        currentDirectory = if (dir.absolutePath == root.item.path) null else dir.parentFile
+        if (currentDirectory == null) currentRoot = null
+        loadCurrentItems()
+        return true
+    }
+
+    private fun loadCurrentItems() {
+        val token = ++folderGeneration
+        val dir = currentDirectory
+        val root = currentRoot
+        if (dir == null || root == null) {
+            allItems = entries.map { it.item }
+            nestedFolderSizes = emptyMap()
+            byPath = entries.associateBy { it.item.path }
+            selectedPaths.retainAll(byPath.keys)
+            (activity as? MainActivity)?.setScreenTitle(getString(R.string.nav_trash))
+            applyFilter()
+            return
+        }
+        allItems = emptyList()
+        nestedFolderSizes = emptyMap()
+        byPath = emptyMap()
+        selectedPaths.clear()
+        adapter.submit(emptyList())
+        (activity as? MainActivity)?.setScreenTitle(if (dir.absolutePath == root.item.path) root.item.name else dir.name)
+        (activity as? MainActivity)?.chrome?.syncChrome()
+        val host = activity ?: return
+        AppExecutors.nav {
+            val rootPath = runCatching { File(root.item.path).canonicalPath.trimEnd('/') + "/" }.getOrNull()
+            val children = dir.listFiles().orEmpty().filter {
+                val path = runCatching { it.canonicalPath }.getOrNull()
+                rootPath != null && path != null && path.startsWith(rootPath)
+            }.map { FileItem.fromFile(it) }
+            host.runOnUiThread {
+                if (!viewReady || token != folderGeneration || currentDirectory != dir) return@runOnUiThread
+                allItems = children
+                byPath = children.associate { item -> item.path to FileOps.Trashed(item, "", root.deletedAt, item.size) }
+                selectedPaths.retainAll(byPath.keys)
+                applyFilter()
+            }
+            AppExecutors.io {
+            // Folder byte totals do not follow symlinks.
+            val sizes = children.filter { it.isDirectory }.associate { item ->
+                item.path to runCatching {
+                    var total = 0L
+                    java.nio.file.Files.walkFileTree(File(item.path).toPath(), object : java.nio.file.SimpleFileVisitor<java.nio.file.Path>() {
+                        override fun visitFile(file: java.nio.file.Path, attrs: java.nio.file.attribute.BasicFileAttributes): java.nio.file.FileVisitResult {
+                            if (attrs.isRegularFile) total += attrs.size()
+                            return java.nio.file.FileVisitResult.CONTINUE
+                        }
+                        override fun visitFileFailed(file: java.nio.file.Path, exc: java.io.IOException): java.nio.file.FileVisitResult =
+                            java.nio.file.FileVisitResult.CONTINUE
+                    })
+                    total
+                }.getOrDefault(0L)
+            }
+            host.runOnUiThread {
+                if (!viewReady || token != folderGeneration || currentDirectory != dir) return@runOnUiThread
+                nestedFolderSizes = sizes
+                applyFilter()
+            }
+            }
+        }
+    }
 
     fun onTopRestoreAllClicked() {
         if (entries.isEmpty()) return
@@ -122,11 +196,15 @@ class TrashFragment : Fragment(), ListHost {
 
     private fun bindLoadedEntries(loaded: List<FileOps.Trashed>) {
         entries = loaded
-        allItems = loaded.map { it.item }
-        byPath = loaded.associateBy { it.item.path }
-        selectedPaths.retainAll(byPath.keys)
+        currentRoot?.let { old ->
+            currentRoot = loaded.firstOrNull { it.item.path == old.item.path }
+            if (currentRoot == null || currentDirectory?.isDirectory != true) {
+                currentRoot = null
+                currentDirectory = null
+            }
+        }
+        loadCurrentItems()
         if (selectedPaths.isEmpty()) lastRangeAnchorPath = null
-        applyFilter()
     }
 
     override fun refresh() {
@@ -169,7 +247,7 @@ class TrashFragment : Fragment(), ListHost {
         adapter.textScale = prefs?.textScale ?: 1
         adapter.itemScalePercent = prefs?.itemScalePercent ?: 100
         adapter.showSizes = prefs?.showSizes ?: true
-        adapter.folderSizes = entries
+        adapter.folderSizes = if (currentDirectory != null) nestedFolderSizes else entries
             .filter { it.item.isDirectory }
             .associate { it.item.path to it.bytes }
         adapter.originHints = entries.mapNotNull { entry ->
@@ -193,10 +271,10 @@ class TrashFragment : Fragment(), ListHost {
         adapter.selectedPaths = selectedPaths.toSet()
         adapter.submit(DirSnapshotCache.sortItems(allItems, adapter.folderSizes, sortMode, prefs?.sortAsc ?: true))
 
-        val empty = entries.isEmpty()
+        val empty = if (currentDirectory == null) entries.isEmpty() else allItems.isEmpty()
         val selecting = selectedPaths.isNotEmpty()
-        layoutEmpty.visibility = if (empty) View.VISIBLE else View.GONE
-        header.visibility = if (empty || selecting) View.GONE else View.VISIBLE
+        layoutEmpty.visibility = if (empty && currentDirectory == null) View.VISIBLE else View.GONE
+        header.visibility = if (empty || selecting || currentDirectory != null) View.GONE else View.VISIBLE
         textRetention.text = getString(R.string.trash_empty_retention, keepLabel)
         if (!empty) {
             val count = entries.size
@@ -242,38 +320,28 @@ class TrashFragment : Fragment(), ListHost {
             return
         }
         val act = activity as? MainActivity ?: return
-        val entry = byPath[item.path]
-        val menu = buildList {
-            if (canSafePreviewInTrash(item)) {
-                add(SheetMenu.Entry(getString(R.string.action_open), R.drawable.ic_open) {
-                    QuickView.openBuiltIn(act, item)
-                })
-            }
-            add(SheetMenu.Entry(getString(R.string.action_restore), R.drawable.ic_replay) {
-                act.restoreItemsFromTrash(listOf(item))
-            })
-            add(SheetMenu.Entry(getString(R.string.action_delete_forever), R.drawable.ic_trash) {
-                act.deleteItems(listOf(item), permanent = true)
-            })
-            add(SheetMenu.Entry(getString(R.string.action_properties), R.drawable.ic_info) {
-                val dateFmt = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
-                val bytes = entry?.bytes ?: item.size
-                val orig = entry?.originalPath?.ifEmpty { item.path } ?: item.path
-                val body = buildString {
-                    appendLine("Name:          ${item.name}")
-                    appendLine("Original path: $orig")
-                    appendLine("Size:          ${FileUtils.formatSize(bytes)}")
-                    if ((entry?.deletedAt ?: 0L) > 0L) {
-                        appendLine("Deleted:       ${dateFmt.format(Date(entry!!.deletedAt))}")
-                        ageLabel(entry.deletedAt, AppPrefs.TRASH_RETENTION_DAYS)?.let {
-                            append("Retention:     $it")
-                        }
-                    }
-                }.trimEnd()
-                DialogCard.panel(act, item.name, body)
-            })
+        if (item.isDirectory) {
+            if (currentDirectory == null) currentRoot = entries.firstOrNull { it.item.path == item.path }
+            if (currentRoot == null) return
+            currentDirectory = File(item.path)
+            loadCurrentItems()
+        } else if (!canSafePreviewInTrash(item) || !QuickView.openBuiltIn(act, item, siblings = listOf(item))) {
+            TrashDetailsActivity.open(act, item)
         }
-        SheetMenu.show(act, item.name, menu)
+    }
+
+    fun restoreCurrentFolder() {
+        currentDirectory?.let { (activity as? MainActivity)?.restoreItemsFromTrash(listOf(FileItem.fromFile(it))) }
+    }
+
+    fun deleteCurrentFolder() {
+        currentDirectory?.let { (activity as? MainActivity)?.deleteItems(listOf(FileItem.fromFile(it)), permanent = true) }
+    }
+
+    fun showCurrentFolderProperties() {
+        val dir = currentDirectory ?: return
+        val host = activity ?: return
+        MainDialogs.showPropertiesDialog(host, listOf(FileItem.fromFile(dir)))
     }
 
     fun toggleSelect(item: FileItem) {
@@ -281,7 +349,7 @@ class TrashFragment : Fragment(), ListHost {
             selectedPaths.add(item.path)
             lastRangeAnchorPath = item.path
         }
-        header.visibility = if (entries.isEmpty() || selectedPaths.isNotEmpty()) View.GONE else View.VISIBLE
+        header.visibility = if (currentDirectory != null || entries.isEmpty() || selectedPaths.isNotEmpty()) View.GONE else View.VISIBLE
         adapter.setSelected(selectedPaths.toSet())
         (activity as? MainActivity)?.updateSelection(selectedItems(), MainActivity.SelectionOrigin.TAP)
     }
@@ -297,7 +365,7 @@ class TrashFragment : Fragment(), ListHost {
                     selectedPaths.add(visible[i].path)
                 }
                 lastRangeAnchorPath = item.path
-                header.visibility = if (entries.isEmpty() || selectedPaths.isNotEmpty()) View.GONE else View.VISIBLE
+                header.visibility = if (currentDirectory != null || entries.isEmpty() || selectedPaths.isNotEmpty()) View.GONE else View.VISIBLE
                 adapter.setSelected(selectedPaths.toSet())
                 (activity as? MainActivity)?.updateSelection(selectedItems(), MainActivity.SelectionOrigin.TAP)
                 return
@@ -310,7 +378,7 @@ class TrashFragment : Fragment(), ListHost {
         if (selectedPaths.isEmpty()) return
         selectedPaths.clear()
         lastRangeAnchorPath = null
-        header.visibility = if (entries.isEmpty()) View.GONE else View.VISIBLE
+        header.visibility = if (currentDirectory != null || entries.isEmpty()) View.GONE else View.VISIBLE
         adapter.setSelected(emptySet())
         (activity as? MainActivity)?.updateSelection(emptyList())
     }

@@ -6,6 +6,7 @@
     <!-- Navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_browse">Browse</string>
+    <string name="nav_search">Search</string>
     <string name="nav_categories">Categories</string>
     <string name="nav_analyzer">Analyzer</string>
     <string name="nav_settings">Settings</string>
@@ -71,6 +72,7 @@
     <string name="action_pause">Pause</string>
     <string name="media_cannot_play">This file could not be played</string>
     <string name="action_undo">Undo</string>
+    <string name="trash_restore_failed_count">Could not restore %1$d item(s). Check storage and original folders.</string>
     <string name="action_restore">Restore</string>
     <string name="action_delete_forever">Erase</string>
     <string name="action_empty_trash">Empty trash</string>
@@ -444,12 +446,9 @@
     <string name="vault_delete_permanent_body">This permanently deletes the selected item(s) from SupaVault and cannot be undone.</string>
 
     <string name="apps_search_hint">Search installed apps…</string>
-    <string name="apps_action_backup_apk">Backup APK to Downloads</string>
     <string name="apps_action_share_apk">Share APK</string>
     <string name="apps_action_system_info">App info</string>
     <string name="apps_action_uninstall">Uninstall</string>
-    <string name="apps_backup_saved">Saved %1$s to Downloads/SupaFile_APKs</string>
-    <string name="apps_action_backup_bundle">Backup App Bundle (.apks) to Downloads</string>
 
     <!-- Remote & NAS (WebDAV / FTP), App Bundles (.xapk / .apks / .apkm) & Exit Notice -->
     <string name="msg_press_back_to_exit">Swipe back again to exit</string>
@@ -462,6 +461,8 @@
     <string name="remote_upload_clipboard">Upload clipboard (%1$d)</string>
     <string name="remote_disconnect">Disconnect</string>
     <string name="remote_uploading">Uploading…</string>
+    <string name="remote_upload_failed_count">Uploaded %1$d file(s); %2$d item(s) failed (including existing remote names).</string>
+    <string name="remote_upload_cancelled_count">Cancelled after uploading %1$d file(s).</string>
     <string name="remote_uploaded_count">Uploaded %1$d file(s)</string>
     <string name="remote_save_connect">Save &amp; Connect</string>
 
@@ -494,7 +495,7 @@
     <string name="action_clear_basket">Clear</string>
     <string name="action_beam_all">SupaBeam</string>
     <string name="action_vault_all">Vault</string>
-    <string name="action_make_smaller_all">Make smaller</string>
+
     <string name="msg_added_to_basket">Added %1$d file(s) to Drop Basket</string>
     <string name="msg_already_in_basket">Already in Drop Basket</string>
     <string name="msg_basket_cleared">Drop Basket cleared</string>
@@ -567,23 +568,22 @@
     <string name="vault_restore_done">Restored %1$d item(s) to SupaVault</string>
     <string name="vault_restore_done_with_skips">Restored %1$d item(s) · %2$d duplicate(s) skipped</string>
 
-    <string name="action_shrink_size">Shrink file size</string>
-    <string name="action_make_smaller">Make it smaller</string>
-    <string name="shrink_one_meta">Current size: %1$s</string>
-    <string name="shrink_multi_meta">%1$d files · %2$s total</string>
-    <string name="shrink_target_label">Target size for upload or email</string>
-    <string name="shrink_preset_smart">Let SupaFile decide</string>
-    <string name="shrink_preset_500kb">Small (under 500 KB)</string>
-    <string name="shrink_preset_2mb">Medium (under 2 MB)</string>
-    <string name="shrink_preset_half">Halve the size (~50%)</string>
-    <string name="shrink_keeps_original">Saves a smaller copy and keeps your original file untouched.</string>
-    <string name="shrink_go">Save smaller copy</string>
-    <string name="shrink_done_single">Saved %1$s (%2$s → %3$s)</string>
-    <string name="shrink_done_multi">Saved %1$d smaller copies (%2$s → %3$s)</string>
-    <string name="shrink_already_under">Already %1$s — ready to upload as-is</string>
-    <string name="shrink_already_compact">Already compact (%1$s) — could not shrink further</string>
-    <string name="shrink_pdf_locked">Unlock password-protected PDF before shrinking</string>
-    <string name="shrink_failed">Could not shrink file</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     <string name="action_save_as_jpg">Save as JPG</string>
     <string name="jpg_saved_single">Saved %1$s (%2$s)</string>
@@ -591,5 +591,95 @@
     <string name="jpg_save_failed">Could not convert to JPG</string>
 
     <string name="rename_suggested_label">Suggested names</string>
+    <string name="remote_protocol_webdav">WebDAV (Nextcloud / NAS)</string>
+    <string name="remote_protocol_ftp">FTP / FTPS</string>
+    <string name="remote_use_tls">Use TLS / HTTPS</string>
+    <string name="remote_host_required">Enter a host address</string>
+    <string name="remote_field_label">Label (e.g. Home NAS)</string>
+    <string name="remote_field_host">Host or WebDAV URL</string>
+    <string name="remote_field_port">Port</string>
+    <string name="remote_field_base_path">Base path (e.g. /)</string>
+    <string name="remote_field_username">Username</string>
+    <string name="remote_field_password">Password</string>
+
+    <!-- SupaBeam sheet & banner -->
+    <string name="beam_status_idle">Toggle to start SupaBeam</string>
+    <string name="beam_status_active">SupaBeam is active · Toggle to stop</string>
+    <string name="beam_status_starting">Starting SupaBeam…</string>
+    <string name="beam_status_waiting_wifi_hotspot">Turn on Wi-Fi to start DIRECT-SupaBeam…</string>
+    <string name="beam_status_waiting_wifi_scan">Turn on Wi-Fi to find nearby SupaBeam…</string>
+    <string name="beam_starting_hotspot">Starting offline hotspot…</string>
+    <string name="beam_waiting_wifi">Waiting for Wi-Fi…</string>
+    <string name="beam_beaming">BEAMING</string>
+    <string name="beam_clear_selection">Clear selection</string>
+    <string name="beam_selected_n">Selected (%1$d)</string>
+    <string name="beam_external_storage">External Storage</string>
+    <string name="beam_external_storage_n">External Storage %1$d</string>
+    <string name="beam_external_label">External · %1$s</string>
+    <string name="beam_internal_free">Internal Storage · %1$s free</string>
+    <string name="beam_current_folder">Current folder (%1$s)</string>
+    <string name="beam_save_to">Save to</string>
+    <string name="beam_now_beaming">Now beaming %1$s</string>
+    <string name="beam_files_one">1 file</string>
+    <string name="beam_files_many">%1$d files</string>
+    <string name="beam_items_one">1 item</string>
+    <string name="beam_items_many">%1$d items</string>
+    <string name="beam_received_notice">Received %1$s in %2$s</string>
+    <string name="beam_connected">Connected</string>
+    <string name="beam_connected_n">%1$d connected</string>
+    <string name="beam_connected_summary">SupaBeam · %1$d connected</string>
+    <string name="beam_active_summary">SupaBeam active</string>
+    <string name="beam_verb_receiving">Receiving</string>
+    <string name="beam_verb_sending">Sending</string>
+    <string name="beam_scanning_nearby">Scanning nearby…</string>
+    <string name="beam_scan_other_phone_hint">Make sure SupaBeam is turned on the other phone</string>
+    <string name="beam_scan_timed_out">No nearby SupaBeam found · Turn SupaBeam on the other phone first</string>
+    <string name="beam_scan_tap_find">Tap Find Nearby when the other SupaFile phone has SupaBeam on</string>
+    <string name="beam_receive_nearby">Receive from nearby phone</string>
+    <string name="beam_find_nearby">Find Nearby</string>
+    <string name="beam_stop">Stop</string>
+    <string name="beam_receive">Receive</string>
+    <string name="beam_browse">Browse</string>
+    <string name="beam_beaming_nearby">Beaming storage nearby</string>
+    <string name="beam_beaming_wifi">Beaming storage on Wi-Fi</string>
+    <string name="beam_ready_receive">%1$s%2$s ready to receive</string>
+    <string name="beam_allow_client">Allow %1$s?</string>
+    <string name="beam_allow_client_sub">%1$s · Tap Approve to unlock browser</string>
+    <string name="beam_approve">Approve</string>
+    <string name="beam_block">Block</string>
+    <string name="beam_step1_title">Step 1 of 2 · Join Wi-Fi</string>
+    <string name="beam_step2_title">Step 2 of 2 · Access Files</string>
+    <string name="beam_next">Next</string>
+    <string name="beam_step1_hint">Scan QR or join Wi-Fi on other device</string>
+    <string name="beam_wifi_qr">Wi-Fi QR</string>
+    <string name="beam_wifi_connected_scan">Wi-Fi connected — scan QR now</string>
+    <string name="beam_using_mobile_hotspot_connected">Using active Mobile hotspot · %1$d connected</string>
+    <string name="beam_using_mobile_hotspot_wait">Using active Mobile hotspot — connect other device to your hotspot first</string>
+    <string name="beam_connect_same_wifi">Connect the other device to the same Wi-Fi network</string>
+    <string name="beam_assigning_address">Assigning local address…</string>
+    <string name="beam_perm_nearby_hotspot">Allow nearby Wi-Fi permission to start DIRECT-SupaBeam</string>
+    <string name="beam_wifi_start_hotspot">Turn on Wi-Fi to start DIRECT-SupaBeam</string>
+    <string name="beam_location_hotspot">Turn on Location to enable Hotspot on this Android version</string>
+    <string name="beam_location_scan">Turn on Location to detect nearby phones</string>
+    <string name="beam_perm_nearby_scan">Allow nearby Wi-Fi to detect SupaBeam phones</string>
+    <string name="beam_wifi_scan">Turn on Wi-Fi to find nearby SupaBeam</string>
+    <string name="beam_send">Send</string>
+    <string name="beam_save_all">Save All</string>
+    <string name="beam_save_n">Save (%1$d)</string>
+    <string name="beam_results_n">Results (%1$d)</string>
+    <string name="beam_matches_for">%1$d matches for \"%2$s\"</string>
+    <string name="beam_no_items">No items here</string>
+    <string name="beam_loading">Loading…</string>
+    <string name="beam_loading_files">Loading files…</string>
+    <string name="beam_connecting_direct">Connecting directly to %1$s…</string>
+    <string name="beam_load_failed">Could not load folder</string>
+    <string name="beam_searching">Searching…</string>
+    <string name="beam_search_unavailable">Search unavailable</string>
+    <string name="beam_search_hint">Search on %1$s…</string>
+    <string name="beam_connection_cancelled">Connection cancelled</string>
+    <string name="beam_qr_content_desc">Wi-Fi QR code</string>
+    <string name="beam_no_password">No password</string>
+    <string name="beam_hotspot_key">Key: %1$s %2$s</string>
+    <string name="beam_access_files">Access Files</string>
 </resources>
 

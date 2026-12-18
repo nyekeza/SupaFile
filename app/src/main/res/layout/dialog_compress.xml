@@ -51,7 +51,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <com.google.android.material.textfield.TextInputLayout
+    <com.supafile.app.ui.SafeTextInputLayout
         android:id="@+id/input_layout_compress_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -75,7 +75,7 @@
             android:inputType="textNoSuggestions"
             android:maxLines="1"
             android:textSize="@dimen/text_body_md" />
-    </com.google.android.material.textfield.TextInputLayout>
+    </com.supafile.app.ui.SafeTextInputLayout>
 
     <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/check_compress_password"
@@ -87,7 +87,7 @@
         android:textSize="@dimen/text_body_md"
         app:buttonStyle="@style/Widget.Material3.CompoundButton.CheckBox" />
 
-    <com.google.android.material.textfield.TextInputLayout
+    <com.supafile.app.ui.SafeTextInputLayout
         android:id="@+id/input_layout_compress_password"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -112,9 +112,9 @@
             android:inputType="textPassword"
             android:maxLines="1"
             android:textSize="@dimen/text_body_md" />
-    </com.google.android.material.textfield.TextInputLayout>
+    </com.supafile.app.ui.SafeTextInputLayout>
 
-    <LinearLayout
+    <androidx.appcompat.widget.ButtonBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -125,7 +125,7 @@
             android:id="@+id/btn_compress_cancel"
             style="@style/Widget.Supafile.DialogButtonTonal"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:layout_marginEnd="8dp"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
@@ -137,11 +137,11 @@
             android:id="@+id/btn_compress_go"
             style="@style/Widget.Supafile.DialogButton"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:paddingStart="20dp"
             android:paddingEnd="20dp"
             android:text="@string/compress_go"
             app:elevation="0dp" />
-    </LinearLayout>
+    </androidx.appcompat.widget.ButtonBarLayout>
 </LinearLayout>
 

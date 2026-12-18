@@ -35,6 +35,7 @@ object SupaBeamRadarBanner {
     private var textView: TextView? = null
     private var blockView: TextView? = null
     private var actionView: TextView? = null
+    private var announcedAuthId: String? = null
 
     private val uiRefresh: () -> Unit = {
         hostRef?.get()?.let { act ->
@@ -107,14 +108,19 @@ object SupaBeamRadarBanner {
         val act = card.findViewById<TextView>(R.id.text_notice_action).apply {
             setTextColor(primary)
             visibility = View.VISIBLE
+            minimumHeight = dp(48f)
+            gravity = android.view.Gravity.CENTER_VERTICAL
         }
         val innerRow = card.getChildAt(0) as? LinearLayout
         val blk = TextView(activity).apply {
-            text = "Block"
+            text = activity.getString(R.string.beam_block)
             visibility = View.GONE
             setTextColor(error)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, act.textSize)
             typeface = act.typeface
+            minimumHeight = dp(48f)
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            isFocusable = true
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -153,38 +159,48 @@ object SupaBeamRadarBanner {
         val blk = blockView ?: return
         val act = actionView ?: return
 
-        val pendingAuth = if (hostActive) {
-            WifiTransferServer.currentClientAuth?.takeIf { it.state == WifiTransferServer.AuthDecision.PENDING }
-        } else null
+        val pendingAuth = if (hostActive) SupaBeamUi.pendingAuthOrNull() else null
 
         when {
             pendingAuth != null -> {
-                txt.text = "Allow ${pendingAuth.clientLabel}?"
+                if (pendingAuth.id != announcedAuthId) {
+                    announcedAuthId = pendingAuth.id
+                    card.announceForAccessibility(
+                        activity.getString(R.string.beam_allow_client, pendingAuth.clientLabel)
+                    )
+                }
+                txt.text = activity.getString(R.string.beam_allow_client, pendingAuth.clientLabel)
                 blk.visibility = View.VISIBLE
                 blk.setOnClickListener { WifiTransferServer.resolveClientAuth(pendingAuth.id, approve = false) }
-                act.text = "Approve"
+                act.text = activity.getString(R.string.beam_approve)
                 act.setOnClickListener { WifiTransferServer.resolveClientAuth(pendingAuth.id, approve = true) }
             }
             pull != null -> {
+                announcedAuthId = null
                 txt.text = SupaBeamPull.formatPullSummary(pull).first
                 blk.visibility = View.GONE
                 act.text = activity.getString(android.R.string.cancel)
                 act.setOnClickListener { SupaBeamPull.cancel() }
             }
             else -> {
+                announcedAuthId = null
                 blk.visibility = View.GONE
                 val sp = WifiTransferServer.activeProgress
                 if (sp != null) {
-                    val verb = if (sp.incoming) "Receiving" else "Sending"
+                    val verb = activity.getString(if (sp.incoming) R.string.beam_verb_receiving else R.string.beam_verb_sending)
                     val pct = if (sp.totalBytes > 0L) {
                         " (${((sp.doneBytes * 100L) / sp.totalBytes).coerceIn(0L, 100L)}%)"
                     } else ""
                     txt.text = "$verb ${sp.fileName}$pct"
                 } else {
                     val peers = maxOf(WifiTransferServer.activeClientCount(), WifiTransferServer.hotspotPeerCount())
-                    txt.text = if (peers > 0) "SupaBeam · $peers connected" else "SupaBeam active"
+                    txt.text = if (peers > 0) {
+                        activity.getString(R.string.beam_connected_summary, peers)
+                    } else {
+                        activity.getString(R.string.beam_active_summary)
+                    }
                 }
-                act.text = "Stop"
+                act.text = activity.getString(R.string.beam_stop)
                 act.setOnClickListener { WifiTransferServer.stop() }
             }
         }

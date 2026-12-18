@@ -434,6 +434,8 @@ object RemoteClient {
         conn.doOutput = true
         conn.setFixedLengthStreamingMode(localFile.length())
         conn.setRequestProperty("Content-Type", "application/octet-stream")
+        // A concurrent upload must not replace an existing WebDAV resource.
+        conn.setRequestProperty("If-None-Match", "*")
         BufferedInputStream(FileInputStream(localFile), 64 * 1024).use { ins ->
             BufferedOutputStream(conn.outputStream, 64 * 1024).use { out ->
                 val buf = ByteArray(64 * 1024)
