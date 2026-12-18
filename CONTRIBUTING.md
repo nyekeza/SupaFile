@@ -40,10 +40,15 @@ of them is not merged.
 Android Lint is deliberately **not** in that list. `:app:lintDebug` does not
 finish in a reasonable time on a phone or tablet — it stalls in the analysis
 tasks and produces no report — so lint runs in CI only. The `Android CI`
-workflow runs `:app:lintDebug` and uploads the HTML report as the
-`lint-reports` artifact, with `if: always()`, so the report is there even when
+workflow runs `:app:lintDebug` in the `verify` job, which runs on pull requests,
+the weekly schedule and manual dispatch, and uploads the HTML report as the
+`lint-reports` artifact with `if: always()`, so the report is there even when
 the run fails. Read findings from the workflow run rather than waiting on a
 local lint task.
+
+The `verify` job does not run on a plain push to `master`, because a push there
+is already a merged pull request that passed lint. The required `build` check
+covers the push path with the debug build and the unit tests.
 
 `assembleRelease` is not run locally either. It belongs to CI for two reasons:
 R8 minification and resource shrinking can break code that builds and tests fine

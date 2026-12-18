@@ -1,4 +1,7 @@
-# Builds the app, runs unit tests and Android lint, and verifies the release build.
+# Builds the app and runs unit tests on every push.
+# Android lint and the release build run on pull requests, the weekly schedule
+# and manual dispatch only, in parallel jobs, because lint analysis is the
+# slowest part of the pipeline and a push to master is already a merged PR.
 name: Android CI
 
 on:
@@ -17,7 +20,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The required status check on master. Kept to the fast checks so a push to
+  # master is not blocked behind lint analysis.
   build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Install Android SDK
+        run: sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
+      - name: Build debug and run unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Lint and the release build. Runs on pull requests, the weekly schedule and
+  # manual dispatch, never on a plain push to master.
+  verify:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -31,20 +66,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install Android SDK
         run: sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
-      - name: Build debug, run unit tests and lint
+      - name: Android lint
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+          ./gradlew --no-daemon :app:lintDebug
       - name: Build release to verify R8 and resource shrinking
         run: ./gradlew --no-daemon :app:assembleRelease
-      - name: Upload test reports
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: unit-test-reports
-          path: app/build/reports/tests/
-          if-no-files-found: ignore
-          retention-days: 14
       - name: Upload lint reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
