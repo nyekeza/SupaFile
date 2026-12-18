@@ -2,7 +2,7 @@
 
 **Every file on your phone. On every screen in the room.**
 
-SupaFile replaces the pile of apps you installed to deal with files: a document studio, an encrypted vault, an archive tool, a storage cleaner, a split-bundle installer and a local file server — in one app, with no account and no cloud in the middle.
+SupaFile replaces the pile of apps you installed to deal with files: **SupaBeam** for sharing your storage with any device in the room, a document studio, **SupaVault** for an encrypted vault, archive tools, a storage analyzer and a split-bundle installer — in one app, with no account and no cloud in the middle.
 
 [![Android CI](https://github.com/nyekeza/SupaFile/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/nyekeza/SupaFile/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/nyekeza/SupaFile?color=3DDC84&label=release)](https://github.com/nyekeza/SupaFile/releases/latest)
