@@ -1,0 +1,22 @@
+changelog:
+  exclude:
+    labels:
+      - dependencies
+      - skip-changelog
+  categories:
+    - title: Breaking changes
+      labels:
+        - breaking
+    - title: New features
+      labels:
+        - enhancement
+    - title: Fixes
+      labels:
+        - bug
+    - title: Documentation and build
+      labels:
+        - documentation
+        - build
+    - title: Other changes
+      labels:
+        - "*"

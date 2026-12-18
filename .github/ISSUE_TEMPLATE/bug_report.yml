@@ -1,0 +1,74 @@
+name: Bug report
+description: Something in SupaFile is broken or behaves unexpectedly.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Filling in the fields below
+        makes the problem reproducible, which is what gets it fixed.
+
+        **Do not report security problems here.** See [SECURITY.md](https://github.com/nyekeza/SupaFile/blob/master/SECURITY.md).
+
+  - type: input
+    id: app-version
+    attributes:
+      label: SupaFile version
+      description: Shown at the top of **Settings**.
+      placeholder: "1.1"
+    validations:
+      required: true
+
+  - type: input
+    id: android-version
+    attributes:
+      label: Android version
+      placeholder: "Android 14"
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device model
+      placeholder: "Pixel 7"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps, starting from opening the app.
+      placeholder: |
+        1. Open SupaFile
+        2. Go to ...
+        3. Tap ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected to happen
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happened
+    validations:
+      required: true
+
+  - type: textarea
+    id: logcat
+    attributes:
+      label: Logcat excerpt
+      description: |
+        If the app crashed, the report is also written to
+        `SupaFile/crashes/SupaFile-Crash-Report.txt` on your storage — paste it here.
+      render: shell
+    validations:
+      required: false

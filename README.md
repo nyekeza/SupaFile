@@ -4,9 +4,15 @@
 
 SupaFile replaces the pile of apps you installed to deal with files: a document studio, an encrypted vault, an archive tool, a storage cleaner, a split-bundle installer and a local file server — in one app, with no account and no cloud in the middle.
 
+[![Android CI](https://github.com/nyekeza/SupaFile/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/nyekeza/SupaFile/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/nyekeza/SupaFile?color=3DDC84&label=release)](https://github.com/nyekeza/SupaFile/releases/latest)
+[![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](#download)
+[![License](https://img.shields.io/badge/license-Proprietary-blue)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/nyekeza/SupaFile?color=yellow)](https://github.com/nyekeza/SupaFile/stargazers)
+
 **[Download the latest release](https://github.com/nyekeza/SupaFile/releases/latest)** · [All releases](https://github.com/nyekeza/SupaFile/releases) · [What's new](CHANGELOG.md)
 
-## Download
+## ⬇️ Download
 
 1. Open the [latest release](https://github.com/nyekeza/SupaFile/releases/latest).
 2. Under **Assets**, download the `.apk` file. Releases are named `SupaFile-v<version>.apk`; releases published before 1.1 used `SupaFile-release.apk`.
@@ -27,9 +33,9 @@ The APK is signed with the project's release key, so updates must come from this
 gh attestation verify SupaFile-v1.1.0.apk --repo nyekeza/SupaFile
 ```
 
-## Features
+## ✨ Features
 
-### SupaBeam — your storage, on any device in the room
+### 📡 SupaBeam — your storage, on any device in the room
 
 Your phone already holds the files. SupaBeam turns it into its own Wi-Fi hotspot and file server, so a PC, Mac, iPad, iPhone or another Android can browse and download your storage in a plain browser — no router, no internet connection, no cable, and nothing to install on the other side.
 
@@ -39,20 +45,20 @@ Your phone already holds the files. SupaBeam turns it into its own Wi-Fi hotspot
 - **Phone to phone at full speed.** Two SupaFile devices find each other on their own and transfer in three parallel lanes.
 - **Nothing leaves the room.** No cloud account, no server in the middle, no data plan.
 
-### Install anything, including the bundles other managers refuse
+### 📦 Install anything, including the bundles other managers refuse
 
 - One-tap install for `.apk`, plus split bundles `.xapk`, `.apks` and `.apkm`.
 - OBB expansion files are copied automatically and the right CPU ABI split is chosen for your device.
 - Share the apps installed on your phone as ready-to-install bundles.
 
-### SupaVault — a locked room inside your phone
+### 🔒 SupaVault — a locked room inside your phone
 
 - Files are encrypted with AES-256-GCM in chunks, keyed by the hardware-backed Android Keystore.
 - Unlock with fingerprint, face or your device PIN; thumbnails stay encrypted too.
 - Encrypted media streams straight from the vault without ever landing on disk in the clear.
 - Move the whole vault to a new phone with a password-protected `.supavault` backup.
 
-### A document studio, not just a viewer
+### 📄 A document studio, not just a viewer
 
 - Read PDFs with in-document search, including an OCR fallback for scanned pages.
 - Crop a photographed page with a magnifier loupe, whiten it into a clean scan, then save as PDF or JPG.
@@ -60,29 +66,29 @@ Your phone already holds the files. SupaBeam turns it into its own Wi-Fi hotspot
 - Open `.docx`, `.xlsx`, `.pptx`, `.odt`, `.ods`, `.odp`, `.epub`, `.rtf`, legacy Office files, Markdown, CSV and source code.
 - Rename cryptic files from their own headings with one-tap name suggestions.
 
-### Find anything — by name or by what is inside it
+### 🔍 Find anything — by name or by what is inside it
 
 - One search box covers file names and the full text of your documents.
 - Indexing runs on the device, so search works offline and nothing is uploaded.
 
-### Reclaim your storage
+### 🧹 Reclaim your storage
 
 - See where the space went, broken down by category, folder and largest file.
 - Find true duplicates with SHA-256 hashing, not just matching sizes.
 - Clear leftover folders from uninstalled apps and other safe junk.
 
-### Archives without a second app
+### 🗜️ Archives without a second app
 
 - Open and extract `.zip`, `.tar.*`, `.7z`, `.rar`, `.xz`, `.zst` and `.iso`.
 - Password-protected archives are handled, including WinZip AES.
 - Create `.zip` archives with AES-256 password protection.
 
-### Your servers, in your pocket
+### ☁️ Your servers, in your pocket
 
 - Connect WebDAV, WebDAVS, FTP and FTPS shares and browse them next to local storage.
 - Credentials stay in the Android Keystore.
 
-### Built for everyday use
+### ⚡ Built for everyday use
 
 - **Rename a hundred files at once** — sequential numbering or find-and-replace, with collision-safe two-phase renames.
 - **Other apps can see your files** — SupaFile exposes them through the system file picker, so you can attach a file from any app without hunting for it.
@@ -93,19 +99,19 @@ Your phone already holds the files. SupaBeam turns it into its own Wi-Fi hotspot
 - **Media player** with speed control, folder playlists and background playback.
 - **Fits into Android** — file-picker and Share Sheet integration, so files can be sent to SupaFile or locked into SupaVault from other apps.
 
-## Known limitations
+## ⚠️ Known limitations
 
 - The SupaBeam browser portal serves over unencrypted HTTP on the local network. Use it only on a trusted network.
 - OCR uses Google Play Services and may need an initial model download before it works.
 
-## Reporting problems
+## 🐞 Reporting problems
 
 Include the app version from **Settings**, your Android version and device model, and the steps that reproduce the problem. Security issues should go through [SECURITY.md](SECURITY.md), not a public issue.
 
-## For developers
+## 🛠️ For developers
 
 Building, testing and releasing are documented in [docs/DEVELOPING.md](docs/DEVELOPING.md). The source tree is described file by file in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [CHANGELOG.md](CHANGELOG.md) lists what changed in each release.
 
-## License
+## 📜 License
 
 SupaFile is proprietary and closed source. Copyright (c) 2026 SupaFile. All rights reserved. See [LICENSE](LICENSE) for the full terms.
