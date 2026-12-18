@@ -32,10 +32,6 @@ android {
         }
     }
 
-    lint {
-        checkReleaseBuilds = false
-    }
-
     signingConfigs {
         if (hasValidSigningProps) {
             create("release") {
