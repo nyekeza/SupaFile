@@ -464,14 +464,16 @@ The local release APK is unsigned unless `release.properties` supplies `storeFil
 
 ## GitHub Actions release
 
-1. Add repository secrets under **Settings → Secrets and variables → Actions**:
-   - `ANDROID_KEYSTORE_BASE64` — base64-encoded signing keystore (`base64 -w 0 release.keystore` on Linux).
-   - `ANDROID_KEYSTORE_PASSWORD` — keystore password.
-   - `ANDROID_KEY_ALIAS` — signing key alias.
-   - `ANDROID_KEY_PASSWORD` — key password.
+1. Add repository secrets under **Settings → Secrets and variables → Actions**. The names must match exactly, because the workflow reads them under these names:
+   - `KEYSTORE_BASE64` — base64-encoded signing keystore (`base64 -w 0 release.keystore` on Linux). The decoded file must be PKCS12 or JKS.
+   - `KEYSTORE_PASSWORD` — keystore password.
+   - `KEY_ALIAS` — signing key alias.
+   - `KEY_PASSWORD` — key password.
 2. Update `versionCode` and `versionName` in `app/build.gradle.kts`; increment `versionCode` for each update.
-3. Run **Signed Android release** manually for an APK artifact, or push a matching tag such as `v1.0.0` to create a draft GitHub release. Review and publish the draft manually.
+3. Run **Signed Android release** manually for an APK artifact, or push a matching tag such as `v1.0.0` to publish a GitHub release.
 
-The workflow runs unit tests, builds, signs and verifies the release APK, and uploads the APK, checksum and R8 mapping. Retain each mapping separately for crash analysis; workflow artifacts expire. The draft release contains the APK and checksum.
+A tag push publishes the release directly: the workflow attaches the APK and checksum and publishes it, so there is no draft to review and nothing to publish by hand. If a release for that tag already exists, the workflow replaces its assets in place instead of creating a second release.
+
+The workflow runs unit tests, builds, signs and verifies the release APK, and uploads the APK, checksum and R8 mapping. Retain each mapping separately for crash analysis; workflow artifacts expire. The published release contains the APK and checksum.
 
 Back up the signing key and passwords securely. Updates must use the same signing key; never commit signing material. Builds and release behavior should be verified on a device.
