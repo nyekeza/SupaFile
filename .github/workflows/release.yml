@@ -1,4 +1,4 @@
-# Builds, signs, verifies, and publishes the release APK.
+# Builds, signs, verifies, attests, and publishes the release APK.
 name: Signed Android release
 
 on:
@@ -9,34 +9,52 @@ on:
 permissions:
   contents: read
 
+# A tag push must never cancel a release that is already publishing, so the
+# release group never cancels in progress.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    # Secrets and an approval gate live on this environment, so publishing a
+    # signed APK needs a human decision rather than any tag push.
+    environment: release
     permissions:
       contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-java@v6.3.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v4.0.4
-      - uses: gradle/actions/setup-gradle@v6.5.0
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install Android SDK
         run: sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
       - name: Resolve release version
         id: version
         run: |
           set -euo pipefail
+          name=$(sed -n 's/^ *versionName *= *"\(.*\)"$/\1/p' app/build.gradle.kts)
+          if [[ -z "$name" ]]; then
+            echo "Could not read versionName from app/build.gradle.kts" >&2
+            exit 1
+          fi
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then
             version="$GITHUB_REF_NAME"
-          else
-            name=$(sed -n 's/^ *versionName *= *"\(.*\)"$/\1/p' app/build.gradle.kts)
-            if [[ -z "$name" ]]; then
-              echo "Could not read versionName from app/build.gradle.kts" >&2
+            tag_version=${version#v}
+            if [[ "$tag_version" != "$name" && "$tag_version" != "$name.0" ]]; then
+              echo "Tag $version does not match versionName $name in app/build.gradle.kts." >&2
+              echo "The tag must be v$name or v$name.0, otherwise the release would be labelled with a version the APK does not contain." >&2
               exit 1
             fi
+          else
             version="v$name"
           fi
           slug=${version//\//-}
@@ -44,7 +62,7 @@ jobs:
           echo "slug=$slug" >> "$GITHUB_OUTPUT"
           echo "Release version: $version (asset name uses $slug)"
       - name: Build optimized release and run unit tests
-        run: chmod +x gradlew && ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
+        run: chmod +x gradlew && ./gradlew --no-daemon :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
       - name: Sign and verify APK
         env:
           VERSION: ${{ steps.version.outputs.slug }}
@@ -101,14 +119,19 @@ jobs:
             --out "release/SupaFile-$VERSION.apk" "$RUNNER_TEMP/aligned.apk"
           "$tools/apksigner" verify --verbose --print-certs "release/SupaFile-$VERSION.apk"
           (cd release && sha256sum "SupaFile-$VERSION.apk" > SHA256SUMS.txt)
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/SupaFile-${{ steps.version.outputs.slug }}.apk
       - name: Upload signed APK
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SupaFile-release
           path: release/
           if-no-files-found: error
+          retention-days: 30
       - name: Upload R8 mapping (retain for crash analysis)
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SupaFile-r8-mapping
           path: app/build/outputs/mapping/release/mapping.txt

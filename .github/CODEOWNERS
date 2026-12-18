@@ -1,0 +1,8 @@
+# Default owner for everything in the repository.
+* @nyekeza
+
+# Signing, release and dependency automation need the maintainer's review.
+/.github/workflows/ @nyekeza
+/.github/dependabot.yml @nyekeza
+/app/build.gradle.kts @nyekeza
+/gradle/libs.versions.toml @nyekeza

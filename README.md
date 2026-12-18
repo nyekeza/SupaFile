@@ -15,9 +15,13 @@ SupaBeam's browser portal uses unencrypted HTTP on the local network. Use a trus
 
 ```text
 SupaFile/
-├── .github/workflows/
-│   ├── ci.yml                     # Debug build and unit tests
-│   └── release.yml                # Signed APK and published GitHub release
+├── .github/
+│   ├── CODEOWNERS                 # Review ownership for workflows and build files
+│   ├── dependabot.yml             # Weekly Gradle and Actions updates
+│   └── workflows/
+│       ├── ci.yml                 # Debug build, unit tests, lint, release build
+│       ├── release.yml            # Signed, attested APK and published release
+│       └── dependency-submission.yml # Dependency graph for Dependabot alerts
 ├── app/
 │   ├── build.gradle.kts           # Android build, dependencies and release settings
 │   ├── proguard-rules.pro         # Release shrinking rules
@@ -456,11 +460,21 @@ Paths below are relative to `app/src/main/res/`.
 Requirements: JDK 17, Android SDK platform 37.2 and build tools 36.0.0. Gradle 9.6.1 is downloaded by the wrapper. Minimum Android version: 10 (API 29).
 
 ```sh
-./gradlew :app:assembleDebug :app:testDebugUnitTest
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ./gradlew :app:assembleRelease
 ```
 
 The local release APK is unsigned unless `release.properties` supplies `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Release builds enable R8 and resource shrinking. Test the installed release before distribution.
+
+## Continuous integration
+
+`ci.yml` runs on every push to `master`, on every pull request, on demand, and weekly on Monday at 06:00 UTC so dependency rot surfaces without a commit. It builds the debug app, runs the unit tests and Android lint, then builds the release variant so R8 and resource shrinking break on a pull request rather than on a release tag. Test and lint reports are uploaded as artifacts and kept for 14 days.
+
+Every action in both workflows is pinned to a commit SHA with the version in a trailing comment, so a moved tag cannot change what runs. `gradle/actions/wrapper-validation` checks the committed `gradle-wrapper.jar` against Gradle's published checksums on every CI run.
+
+`dependency-submission.yml` submits the Gradle dependency graph on each push to `master`, which is what populates the dependency graph view and lets Dependabot raise alerts for vulnerable transitive dependencies. `.github/dependabot.yml` opens weekly grouped pull requests for Gradle dependencies, Gradle plugins and the pinned workflow actions.
+
+`master` is protected: the `build` check must pass, force pushes and branch deletions are blocked, and conversations must be resolved before merging. Squash merging is the only enabled strategy and branches are deleted on merge.
 
 ## GitHub Actions release
 
@@ -470,9 +484,19 @@ The local release APK is unsigned unless `release.properties` supplies `storeFil
    - `KEY_ALIAS` — signing key alias.
    - `KEY_PASSWORD` — key password.
 2. Update `versionCode` and `versionName` in `app/build.gradle.kts`; increment `versionCode` for each update.
-3. Run **Signed Android release** manually for an APK artifact, or push a matching tag such as `v1.0.0` to publish a GitHub release.
+3. Run **Signed Android release** manually for an APK artifact, or push a matching tag such as `v1.1.0` to publish a GitHub release.
 
 A tag push publishes the release directly: the workflow attaches the APK and checksum and publishes it, so there is no draft to review and nothing to publish by hand. If a release for that tag already exists, the workflow replaces its assets in place instead of creating a second release.
+
+The tag must match `versionName`: `versionName = "1.1"` accepts the tag `v1.1` or `v1.1.0`, and any other tag fails the run before the build starts. Without that check a stray tag would label an APK with a version it does not contain.
+
+Publishing runs in the `release` environment, which holds the signing secrets and requires a reviewer. A tag push therefore queues the job for approval instead of signing immediately. Attach the four secrets to that environment rather than to the repository, or the job will not see them.
+
+Each release APK is also attested: the workflow records a signed build-provenance statement linking the APK digest to the commit and workflow run. Verify a download with:
+
+```sh
+gh attestation verify SupaFile-v1.1.0.apk --repo nyekeza/SupaFile
+```
 
 The APK asset is named after the release version, so a tag `v1.2.0` uploads `SupaFile-v1.2.0.apk`. A manual **Signed Android release** run that is not on a tag takes the version from `versionName`, so `versionName = "1.2"` uploads `SupaFile-v1.2.apk`. `SHA256SUMS.txt` names the same file, so `sha256sum -c SHA256SUMS.txt` keeps working. Refer to the versioned name in release notes rather than the older `SupaFile-release.apk`.
 

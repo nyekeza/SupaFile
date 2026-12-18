@@ -1,0 +1,82 @@
+# Contributing to SupaFile
+
+SupaFile is proprietary software. See [LICENSE](LICENSE) for the terms that
+govern use of this source. External contributions are accepted only when the
+copyright holder has agreed to them in advance, so open an issue describing the
+change before you write code.
+
+## Before you start
+
+- Read [SECURITY.md](SECURITY.md) before reporting a vulnerability. Do not open
+  a public issue for a security problem.
+- Check the existing issues so you are not duplicating work.
+
+## Development setup
+
+Requirements:
+
+- JDK 17.
+- Android SDK with `platforms;android-37.2` and `build-tools;36.0.0`.
+- Android Studio or the Gradle wrapper from the command line.
+
+```sh
+./gradlew :app:assembleDebug
+```
+
+Install the debug build on a device or emulator with `minSdk` 29 or newer.
+
+## Checks to run before opening a pull request
+
+Run all four locally; CI runs the same tasks and a pull request that fails any
+of them is not merged.
+
+```sh
+./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
+./gradlew :app:lintDebug
+./gradlew :app:assembleRelease
+```
+
+`assembleRelease` is included because R8 minification and resource shrinking can
+break code that builds and tests fine in debug. It produces an unsigned APK
+unless `release.properties` supplies signing details; never commit that file.
+
+## Code style
+
+- Kotlin, four-space indentation, no tabs. `.editorconfig` encodes this.
+- Match the surrounding code rather than reformatting files you are not
+  changing. A pull request that mixes a functional change with a whole-file
+  reformat is hard to review and will be sent back.
+- Keep user-facing strings in `app/src/main/res/values/strings.xml`; do not
+  hardcode them in layouts or Kotlin.
+- New behaviour needs a unit test under `app/src/test/java/com/supafile/app/`.
+
+## Commits and pull requests
+
+- Write the subject in the imperative mood and keep it under about 72
+  characters. Explain *why* in the body when the reason is not obvious.
+- One logical change per pull request.
+- `master` is protected: changes land through a pull request with a passing
+  `Android CI` run. Force pushes and branch deletion are blocked.
+- Squash merge is the default, so the pull request title becomes the commit
+  subject.
+
+## Releases
+
+Releases are cut by the maintainer. The steps are in the "GitHub Actions
+release" section of [README.md](README.md). In short:
+
+1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Add `docs/release-notes/<version>.md` and a `CHANGELOG.md` entry.
+3. Push an annotated tag `v<versionName>` matching `versionName` exactly; the
+   release workflow fails the build if the tag and `versionName` disagree.
+
+The workflow signs the APK, verifies the signature, attests build provenance,
+and publishes the release. Publishing requires approval on the `release`
+environment.
+
+## Reporting bugs
+
+Include the app version from **Settings**, your Android version and device
+model, and the steps that reproduce the problem. A logcat excerpt around the
+failure helps more than a description of it.
