@@ -39,6 +39,8 @@ SupaFile/
 │   ├── dependabot.yml                 # Weekly Gradle and Actions updates
 │   └── workflows/
 │       ├── ci.yml                     # Debug build, unit tests, lint, release build
+│       ├── codeql.yml                 # CodeQL static analysis of the Kotlin sources
+│       ├── dependency-review.yml      # Blocks a PR that adds a vulnerable dependency
 │       ├── release.yml                # Signed, attested APK and published release
 │       └── dependency-submission.yml  # Dependency graph for Dependabot alerts
 ├── app/
@@ -68,13 +70,25 @@ SupaFile/
 | [CHANGELOG.md](../CHANGELOG.md) | Notable changes per release |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Development setup and the checks to run before a pull request |
 | [SECURITY.md](../SECURITY.md) | How to report a vulnerability privately |
+| [SUPPORT.md](../SUPPORT.md) | Install help, questions and what is not supported |
+| [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Community standards and enforcement |
+| [docs/screenshots/](screenshots/) | App captures used by the README and the social preview |
 | [docs/release-notes/](release-notes/) | Release notes as published on GitHub |
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push to `master`, every pull request, and weekly on a schedule. It builds the debug app, runs the unit tests and Android lint, and builds the release variant so R8 and resource-shrinking breakage surfaces on a pull request rather than on a tag. Test and lint reports are uploaded as workflow artifacts.
+`.github/workflows/ci.yml` has two jobs:
+
+- `build` — the required status check. Runs on every push to `master` and every pull request, and does only `:app:assembleDebug` and `:app:testDebugUnitTest`. It is kept to the fast checks so a push is not blocked behind lint analysis.
+- `verify` — Android lint and `:app:assembleRelease`. Runs on pull requests, the weekly schedule and manual dispatch, but not on a plain push to `master`, because a push there is already a merged pull request that passed. The release build is here so R8 and resource-shrinking breakage surfaces on a pull request rather than on a tag.
+
+Test and lint reports are uploaded as workflow artifacts. Lint analysis is the slowest part of the pipeline, which is why it sits in the gated job rather than in `build`.
 
 The Gradle dependency graph is submitted on every push by `.github/workflows/dependency-submission.yml`; without it Dependabot cannot raise alerts for vulnerable transitive dependencies. `.github/dependabot.yml` opens weekly grouped pull requests for Gradle dependencies, Gradle plugins and the pinned workflow actions.
+
+`.github/workflows/dependency-review.yml` runs on every pull request and fails it when the diff adds a dependency with a high or critical advisory. This is the pre-merge counterpart to Dependabot alerts, which report what is already on the branch.
+
+`.github/workflows/codeql.yml` runs CodeQL static analysis on the Kotlin sources on every push, every pull request and weekly. Kotlin is a compiled language to CodeQL, so the workflow builds `:app:assembleDebug` with `build-mode: manual` rather than relying on autobuild, which does not work reliably for Android Gradle projects. Findings appear under **Security → Code scanning**.
 
 `master` is protected: the `build` check must pass, force pushes and branch deletions are blocked, and conversations must be resolved before merging. Squash merging is the only enabled strategy and branches are deleted on merge.
 
