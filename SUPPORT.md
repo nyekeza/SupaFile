@@ -24,21 +24,21 @@ Do **not** open a public issue. Use the repository's **Security** tab and choose
 
 ## Contributing
 
-SupaFile is free and open source under GPL-3.0, and contributions are very
-welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [CLA](CLA.md) before
-opening a pull request.
+SupaFile is licensed under GPL-3.0, and contributions are welcome. See
+[CONTRIBUTING.md](CONTRIBUTING.md) and the [CLA](CLA.md) before opening a pull
+request.
 
 ## Supporting SupaFile
 
-SupaFile is free for everyone, with no feature locked behind a purchase. If you
-would like to support development, you can donate through
-[GitHub Sponsors](https://github.com/sponsors/nyekeza) or buy a planned paid
-convenience build when one is available. More channels can be enabled in
+SupaFile is developed independently, and all features are available in the
+published build. If you would like to support development, you can donate through
+[GitHub Sponsors](https://github.com/sponsors/nyekeza) or choose the planned
+store build when one is available. More channels can be enabled in
 [.github/FUNDING.yml](.github/FUNDING.yml).
 
 ## What is not supported
 
-- Builds from forks or re-signed APKs. Only the signed releases published here
-  can update an existing install.
+- Modified builds and APKs signed with a different key. Only the signed releases
+  published here can update an existing install.
 - Versions older than the latest release. See the table in
   [SECURITY.md](SECURITY.md).

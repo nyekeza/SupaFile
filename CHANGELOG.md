@@ -8,10 +8,8 @@ All notable changes to SupaFile are recorded here. The format follows
 
 ### Changed
 
-- SupaFile is now free and open source software under the GNU General Public
-  License v3.0 (`GPL-3.0-only`), with donations and optional paid convenience
-  builds as the funding model. Contributions are covered by a contributor
-  license agreement so the maintainer can also offer commercial licenses.
+- SupaFile is now licensed under the GNU General Public License v3.0
+  (`GPL-3.0-only`). Contributions are covered by the project CLA.
 - WebDAV over plain HTTP now connects on Android 10+ through a network security
   config; previously the platform's cleartext block rejected `http://` servers.
 - WebDAV listings resolve relative and absolute PROPFIND `href` values correctly

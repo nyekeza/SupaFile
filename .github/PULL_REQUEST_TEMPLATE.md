@@ -4,7 +4,7 @@
 
 ## Contributor license agreement
 
-- [ ] I agree to the [CLA](CLA.md): my contribution is my own work, is licensed under GPL-3.0, and may also be relicensed by the maintainer (including for commercial licenses).
+- [ ] I agree to the [CLA](CLA.md): my contribution is my own work and is submitted under the terms of the CLA.
 
 ## Checks
 
