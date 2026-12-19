@@ -22,7 +22,6 @@ import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.URL
-import java.net.URLDecoder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.security.KeyStore
@@ -307,7 +306,7 @@ object RemoteClient {
             throw IOException("WebDAV HTTP $code")
         }
 
-        val reqPathDecoded = URLDecoder.decode(reqUrl.path, "UTF-8").trimEnd('/')
+        val reqPathDecoded = percentDecodePath(reqUrl.path).trimEnd('/')
         val entries = ArrayList<RemoteEntry>()
 
         conn.inputStream.use { ins ->
@@ -359,22 +358,17 @@ object RemoteClient {
                         if (tag == "resourcetype") inResourceType = false
                         if (tag == "response" && inResponse) {
                             inResponse = false
-                            val hrefPath = runCatching {
-                                if (href.startsWith("http://", true) || href.startsWith("https://", true)) {
-                                    URL(href).path
-                                } else href
-                            }.getOrDefault(href)
-                            val decodedHref = runCatching { URLDecoder.decode(hrefPath, "UTF-8") }
-                                .getOrDefault(hrefPath)
-                                .trimEnd('/')
+                            val hrefPath = resolveWebdavHrefPath(reqUrl, href) ?: href
+                            val decodedHref = percentDecodePath(hrefPath).trimEnd('/')
                             if (decodedHref.isNotEmpty() && !decodedHref.equals(reqPathDecoded, ignoreCase = false)) {
-                                val leaf = displayName.ifEmpty { decodedHref.substringAfterLast('/') }
-                                if (leaf.isNotEmpty()) {
-                                    val childRemote = joinRemotePath(remotePath, leaf)
+                                // Resolve downloads from the href segment; displayName is only a label.
+                                val hrefLeaf = decodedHref.substringAfterLast('/')
+                                val displayLeaf = displayName.ifEmpty { hrefLeaf }
+                                if (hrefLeaf.isNotEmpty() && displayLeaf.isNotEmpty()) {
                                     entries.add(
                                         RemoteEntry(
-                                            name = leaf,
-                                            remotePath = childRemote,
+                                            name = displayLeaf,
+                                            remotePath = joinRemotePath(remotePath, hrefLeaf),
                                             isDirectory = isCollection,
                                             size = if (isCollection) 0L else contentLen,
                                             lastModified = lastMod
@@ -482,6 +476,51 @@ object RemoteClient {
         SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz", Locale.US).parse(raw)?.time ?: 0L
     }.getOrDefault(0L)
 
+    /**
+     * Resolves a PROPFIND `<href>` (absolute URL, absolute path, or path relative to
+     * the request URL) to its raw path. Returns `null` when the value cannot be parsed.
+     */
+    internal fun resolveWebdavHrefPath(baseUrl: URL, href: String): String? {
+        val trimmed = href.trim()
+        if (trimmed.isEmpty()) return null
+        return runCatching { URL(baseUrl, trimmed).path }.getOrNull()
+    }
+
+    /**
+     * Percent-decodes a URL path without treating `+` as a space (unlike
+     * `URLDecoder`, which is for `application/x-www-form-urlencoded` bodies).
+     * Malformed escapes are left untouched.
+     */
+    internal fun percentDecodePath(raw: String): String {
+        if (raw.indexOf('%') < 0) return raw
+        val bytes = raw.toByteArray(Charsets.UTF_8)
+        val out = ByteArray(bytes.size)
+        var n = 0
+        var i = 0
+        while (i < bytes.size) {
+            val b = bytes[i].toInt() and 0xFF
+            if (b == '%'.code && i + 2 < bytes.size) {
+                val hi = hexDigit(bytes[i + 1].toInt() and 0xFF)
+                val lo = hexDigit(bytes[i + 2].toInt() and 0xFF)
+                if (hi >= 0 && lo >= 0) {
+                    out[n++] = ((hi shl 4) or lo).toByte()
+                    i += 3
+                    continue
+                }
+            }
+            out[n++] = bytes[i]
+            i++
+        }
+        return String(out, 0, n, Charsets.UTF_8)
+    }
+
+    private fun hexDigit(c: Int): Int = when (c) {
+        in '0'.code..'9'.code -> c - '0'.code
+        in 'a'.code..'f'.code -> c - 'a'.code + 10
+        in 'A'.code..'F'.code -> c - 'A'.code + 10
+        else -> -1
+    }
+
     // ------------------------------------------------- FTP / FTPS Implementation
 
     private class FtpSession(val profile: MountProfile) : AutoCloseable {
@@ -501,16 +540,17 @@ object RemoteClient {
             expect2xx(readReply())
             if (profile.secure) {
                 val authReply = sendCmd("AUTH TLS")
-                if (authReply.first in 200..299) {
-                    val sslFactory = SSLSocketFactory.getDefault() as SSLSocketFactory
-                    val ssl = sslFactory.createSocket(socket, profile.host.trim(), port, true) as SSLSocket
-                    ssl.startHandshake()
-                    socket = ssl
-                    reader = BufferedReader(InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))
-                    writer = BufferedWriter(OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8))
-                    sendCmd("PBSZ 0")
-                    sendCmd("PROT P")
+                if (authReply.first !in 200..299) {
+                    throw IOException("FTPS AUTH TLS rejected: ${authReply.second}")
                 }
+                val sslFactory = SSLSocketFactory.getDefault() as SSLSocketFactory
+                val ssl = sslFactory.createSocket(socket, profile.host.trim(), port, true) as SSLSocket
+                ssl.startHandshake()
+                socket = ssl
+                reader = BufferedReader(InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))
+                writer = BufferedWriter(OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8))
+                sendCmd("PBSZ 0")
+                sendCmd("PROT P")
             }
             val user = profile.username.ifEmpty { "anonymous" }
             val uReply = sendCmd("USER $user")
