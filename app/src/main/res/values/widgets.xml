@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Explicit light palette for home-screen widgets (no theme attributes:
+     the launcher inflates widget layouts and theme resolution is unreliable). -->
+<resources>
+    <color name="widget_card_bg">#FFFBFBFA</color>
+    <color name="widget_card_stroke">#1F141414</color>
+    <color name="widget_text_primary">#FF141414</color>
+    <color name="widget_text_secondary">#70141414</color>
+    <color name="widget_text_caption">#8C141414</color>
+    <color name="widget_bar_track">#1F141414</color>
+    <color name="widget_bar_progress">#FF15803D</color>
+    <color name="widget_accent">#FFDA7A1F</color>
+</resources>

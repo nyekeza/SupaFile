@@ -81,6 +81,10 @@ class SettingsFragment : Fragment() {
             prefs.confirmDelete = checked
         }
 
+        view.findViewById<View>(R.id.row_settings_permissions)?.setOnClickListener {
+            act.showWelcome()
+        }
+
         view.findViewById<TextView>(R.id.text_about_version)?.let { tv ->
             val ver = runCatching {
                 act.packageManager.getPackageInfo(act.packageName, 0).versionName

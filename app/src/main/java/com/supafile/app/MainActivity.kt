@@ -95,6 +95,7 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
 
     private var selectedItems: List<FileItem> = emptyList()
     private var hadStorageAccess: Boolean = false
+    private var welcomeLaunchMandatory: Boolean = false
     private var backCallback: OnBackPressedCallback? = null
     private var lastExitBackAtMs: Long = 0L
     private var externalCloseOnBack: Boolean = false
@@ -152,8 +153,13 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
     ) {
         val granted = PermissionHelper.hasStorageAccess(this)
         hadStorageAccess = granted
+        val mandatory = welcomeLaunchMandatory
+        welcomeLaunchMandatory = false
         if (granted) {
             onStorageAccessReady()
+        } else if (mandatory) {
+            // First-run gate: backing out of mandatory setup exits the app entirely.
+            finishAndRemoveTask()
         } else {
             refreshCurrent()
         }
@@ -283,7 +289,7 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
         if (!hadStorageAccess && savedInstanceState == null &&
             (isPickerMode || !prefs.welcomeSeen) && !hasExternalHostPayload
         ) {
-            showWelcome()
+            showWelcome(mandatory = true)
         }
 
         if (savedInstanceState != null) {
@@ -447,8 +453,13 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
         refreshCurrent()
     }
 
-    fun showWelcome() {
-        welcomeLauncher.launch(Intent(this, WelcomeActivity::class.java))
+    fun showWelcome(mandatory: Boolean = false) {
+        welcomeLaunchMandatory = mandatory
+        welcomeLauncher.launch(
+            Intent(this, WelcomeActivity::class.java).apply {
+                putExtra(WelcomeActivity.EXTRA_MANDATORY, mandatory)
+            }
+        )
     }
 
     private fun wireBackNavigation() {
@@ -865,6 +876,10 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
             when (shortcut) {
                 "clean" -> goToAnalyzer("overview")
                 "browse" -> goToBrowse(resetToRoot = true)
+                "beam" -> mainHandler.post {
+                    if (!isFinishing && !isDestroyed) WifiTransferSheet.show(this)
+                }
+                "duplicates" -> goToAnalyzer("duplicates")
             }
             return
         }

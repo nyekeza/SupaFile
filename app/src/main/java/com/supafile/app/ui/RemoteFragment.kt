@@ -44,6 +44,8 @@ class RemoteFragment : Fragment() {
 
     private var activeProfile: RemoteClient.MountProfile? = null
     private var currentRemotePath: String = "/"
+    private var cachedRemoteNames: Set<String> = emptySet()
+
     private val taskScope = AppExecutors.TaskScope()
 
     fun cancelPendingWork() {
@@ -131,6 +133,7 @@ class RemoteFragment : Fragment() {
                 if (!isAdded || view == null || activeProfile?.id != profile.id || currentRemotePath != requestedPath) return@launchIo
                 spinner.visibility = View.GONE
                 res.onSuccess { list ->
+                    cachedRemoteNames = list.map { it.name.lowercase() }.toSet()
                     recycler.adapter = EntriesAdapter(
                         items = list,
                         onTap = { entry ->
@@ -184,11 +187,16 @@ class RemoteFragment : Fragment() {
 
     private fun promptNewRemoteFolder(profile: RemoteClient.MountProfile) {
         val act = activity as? MainActivity ?: return
-        DialogCard.input(
-            context = act,
-            title = getString(R.string.action_new_folder),
+        // Snapshot of the directory currently on screen; the dialog wants a
+        // synchronous duplicate check, so we can't probe the server per keystroke.
+        val takenNames = cachedRemoteNames
+        MainDialogs.showNameDialog(
+            act = act,
+            title = getString(R.string.title_new_folder),
             hint = getString(R.string.hint_folder_name),
-            action = "Create"
+            iconRes = R.drawable.ic_folder_new,
+            showExtensionBox = false,
+            isNameTaken = { candidate -> takenNames.contains(candidate.lowercase()) }
         ) { raw ->
             val clean = FileOps.sanitizeName(raw)
             if (clean.isNotEmpty()) {
@@ -196,11 +204,25 @@ class RemoteFragment : Fragment() {
                     work = { RemoteClient.createFolder(profile, currentRemotePath, clean) },
                     onUiResult = { r ->
                         if (!isAdded) return@launchIo
-                        if (r.isSuccess) openRemoteDirectory(profile, currentRemotePath)
-                        else Notify.show(act, r.exceptionOrNull()?.message ?: "Failed", error = true)
+                        r.onSuccess {
+                            Notify.show(act, getString(R.string.msg_created_named, clean))
+                            openRemoteDirectory(profile, currentRemotePath)
+                        }.onFailure { e ->
+                            Notify.show(act, friendlyCreateFolderError(e), error = true)
+                        }
                     }
                 )
             }
+        }
+    }
+
+    private fun friendlyCreateFolderError(e: Throwable?): String {
+        val msg = e?.message ?: ""
+        return when {
+            msg.startsWith("ERR_EXISTS") -> getString(R.string.remote_err_folder_exists)
+            msg.startsWith("ERR_PERMISSION") -> getString(R.string.remote_err_folder_permission)
+            msg.startsWith("ERR_AUTH") -> getString(R.string.remote_err_auth)
+            else -> getString(R.string.remote_err_create_generic)
         }
     }
 

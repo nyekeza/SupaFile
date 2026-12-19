@@ -100,6 +100,29 @@
             android:name=".util.BundleInstallReceiver"
             android:exported="false" />
 
+        <!-- Home-screen widgets -->
+        <receiver
+            android:name=".ui.StorageWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_storage_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.SupaBeamWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_supabeam_info" />
+        </receiver>
+
         <!-- Skip unused EmojiCompat font-provider IPC & reflection on cold start (minSdk 29+). -->
         <provider
             android:name="androidx.startup.InitializationProvider"

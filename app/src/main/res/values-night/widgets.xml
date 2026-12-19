@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Explicit dark palette for home-screen widgets. -->
+<resources>
+    <color name="widget_card_bg">#FF1C1B1E</color>
+    <color name="widget_card_stroke">#2BFFFFFF</color>
+    <color name="widget_text_primary">#FFF7F7F7</color>
+    <color name="widget_text_secondary">#A6FFFFFF</color>
+    <color name="widget_text_caption">#73FFFFFF</color>
+    <color name="widget_bar_track">#33FFFFFF</color>
+    <color name="widget_bar_progress">#FF4ADE80</color>
+    <color name="widget_accent">#FFDA7A1F</color>
+</resources>
