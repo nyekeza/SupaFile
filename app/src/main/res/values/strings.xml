@@ -39,6 +39,10 @@
     <string name="action_sort">Sort</string>
     <string name="action_view">View</string>
     <string name="selection_count">%1$d selected</string>
+    <string name="properties_selection_counts">Files: %1$d\nFolders: %2$d</string>
+    <string name="properties_selection_details">Selected: %1$d items\nFiles: %2$d · Folders: %3$d\nTotal size: %4$s (%5$d bytes)\n\n</string>
+    <string name="properties_selection_more">…and %1$d more</string>
+    <string name="pdf_select_text_title">Page %1$d · Select text</string>
     <string name="action_similar">Similar</string>
     <string name="action_select_all">Select all</string>
     <string name="action_copy">Copy</string>
@@ -94,6 +98,7 @@
     <string name="analyzer_empty_duplicates">No duplicate files taking up extra space</string>
     <string name="meta_folder_empty">Empty</string>
     <string name="browse_empty_folder_hint">Tap + to create a folder or import files</string>
+    <string name="browse_empty_category">Nothing in %1$s yet</string>
     <string name="browse_empty_hidden_hint">%1$d hidden items here · Enable Show hidden files in Settings</string>
 
     <!-- Settings -->
@@ -107,7 +112,11 @@
     <string name="settings_confirm_delete">Confirm before delete</string>
     <string name="settings_about">About SupaFile</string>
     <string name="settings_version">Version 1.0</string>
+    <string name="settings_version_value">Version %1$s</string>
     <string name="settings_about_license">Free and open source under GPL-3.0</string>
+    <string name="settings_about_source">Source code</string>
+    <string name="settings_about_sponsor">Support SupaFile</string>
+    <string name="settings_link_unavailable">No app is available to open this link</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_browsing">Browsing &amp; safety</string>
     <string name="settings_section_permissions">Access</string>
@@ -150,7 +159,12 @@
     <string name="view_list">List</string>
     <string name="view_grid">Grid</string>
     <string name="view_columns">Columns (grid)</string>
+    <string name="view_columns_2">2 columns</string>
+    <string name="view_columns_3">3 columns</string>
+    <string name="view_columns_4">4 columns</string>
+    <string name="view_columns_5">5 columns</string>
     <string name="view_item_size">Folder &amp; file size</string>
+    <string name="view_item_size_percent">%1$d%%</string>
     <string name="view_item_size_reset">%1$d%% · Reset</string>
     <string name="err_invalid_filename_chars">Cannot contain / \ : * ? &quot; &lt; &gt; |</string>
     <string name="view_text_size">Text size</string>

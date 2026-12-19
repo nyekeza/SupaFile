@@ -65,29 +65,31 @@
                 android:id="@+id/icon_empty"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
-                android:alpha="0.35"
+                android:background="@drawable/bg_sheet_circle"
                 android:contentDescription="@null"
+                android:padding="18dp"
                 android:src="@drawable/ic_folder"
-                app:tint="?attr/colorOnSurfaceVariant" />
+                app:tint="?attr/colorOnSecondaryContainer" />
 
             <TextView
                 android:id="@+id/text_empty"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
                 android:gravity="center"
                 android:text="@string/msg_empty_folder"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="@dimen/text_body_lg"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="@dimen/text_title"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/text_empty_sub"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:maxWidth="260dp"
+                android:lineSpacingExtra="2dp"
+                android:maxWidth="280dp"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="@dimen/text_body_sm"
                 android:visibility="gone" />

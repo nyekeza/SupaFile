@@ -163,7 +163,7 @@ object ViewOptionsSheet {
 
         fun syncScaleLabel(pct: Int) {
             if (pct == 100) {
-                textSizeValue.text = "100%"
+                textSizeValue.text = activity.getString(R.string.view_item_size_percent, pct)
                 textSizeValue.setTextColor(colorMuted)
             } else {
                 textSizeValue.text = activity.getString(R.string.view_item_size_reset, pct)

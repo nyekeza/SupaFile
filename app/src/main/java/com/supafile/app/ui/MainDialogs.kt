@@ -806,17 +806,27 @@ object MainDialogs {
             chipSize.text = "…"
             chipKind.text = act.getString(R.string.items_count, items.size)
             chipModified.visibility = View.GONE
-            textProps.text = "Files: $files\nFolders: $folders"
+            textProps.text = act.getString(R.string.properties_selection_counts, files, folders)
             AppExecutors.io {
                 val totalBytes = items.sumOf { FileOps.sizeOf(File(it.path)) }
                 act.runOnUiThread {
-                    chipSize.text = FileUtils.formatSize(totalBytes)
+                    val formattedSize = FileUtils.formatSize(totalBytes)
+                    chipSize.text = formattedSize
                     textProps.text = buildString {
-                        append("Selected: ${items.size} items\n")
-                        append("Files: $files · Folders: $folders\n")
-                        append("Total size: ${FileUtils.formatSize(totalBytes)} ($totalBytes bytes)\n\n")
+                        append(
+                            act.getString(
+                                R.string.properties_selection_details,
+                                items.size,
+                                files,
+                                folders,
+                                formattedSize,
+                                totalBytes
+                            )
+                        )
                         items.take(12).forEach { append("• ${it.name}\n") }
-                        if (items.size > 12) append("…and ${items.size - 12} more")
+                        if (items.size > 12) {
+                            append(act.getString(R.string.properties_selection_more, items.size - 12))
+                        }
                     }
                 }
             }

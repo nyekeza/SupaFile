@@ -122,13 +122,13 @@
                         android:singleLine="true"
                         android:textColor="?attr/colorOnSurface"
                         android:textColorHint="?attr/colorOnSurfaceVariant"
-                        android:textSize="15sp" />
+                        android:textSize="@dimen/text_body_md" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_top_search_clear"
                         style="@style/Widget.Supafile.ChromeChip"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:contentDescription="@string/action_close"
                         android:padding="0dp"
                         android:visibility="gone"
@@ -178,7 +178,7 @@
                             android:gravity="start"
                             android:maxLines="1"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="11.5sp"
+                            android:textSize="@dimen/text_meta"
                             android:visibility="gone" />
                     </LinearLayout>
                 </FrameLayout>
@@ -195,8 +195,8 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_top_search"
                     style="@style/Widget.Supafile.ChromeChip"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:contentDescription="@string/action_search"
                     android:padding="0dp"
                     android:visibility="gone"
@@ -208,8 +208,8 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_top_sort"
                     style="@style/Widget.Supafile.ChromeChip"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:layout_marginStart="8dp"
                     android:contentDescription="@string/action_sort"
                     android:padding="0dp"
@@ -231,8 +231,8 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_analyzer_select"
                         style="@style/Widget.Supafile.ChromeChip"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:layout_marginStart="6dp"
                         android:contentDescription="@string/analyzer_select_all"
                         android:padding="0dp"
@@ -245,8 +245,8 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_analyzer_refresh"
                         style="@style/Widget.Supafile.ChromeChip"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:layout_marginStart="6dp"
                         android:contentDescription="@string/action_refresh"
                         android:padding="0dp"
@@ -268,8 +268,8 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_trash_top_restore_all"
                         style="@style/Widget.Supafile.ChromeChip"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:layout_marginStart="6dp"
                         android:contentDescription="@string/trash_restore_all"
                         android:padding="0dp"
@@ -281,8 +281,8 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_trash_top_empty"
                         style="@style/Widget.Supafile.ChromeChipDanger"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:layout_marginStart="8dp"
                         android:contentDescription="@string/trash_empty_action"
                         android:padding="0dp"
@@ -292,8 +292,8 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_trash_top_properties"
                         style="@style/Widget.Supafile.ChromeChip"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:layout_marginStart="6dp"
                         android:contentDescription="@string/action_properties"
                         android:padding="0dp"
@@ -406,7 +406,7 @@
                         android:paddingEnd="5dp"
                         android:singleLine="true"
                         android:textColor="?attr/colorOnPrimary"
-                        android:textSize="11sp"
+                        android:textSize="@dimen/text_label"
                         android:textStyle="bold"
                         android:translationX="2dp"
                         android:translationY="-2dp" />
@@ -457,7 +457,7 @@
                         android:paddingEnd="5dp"
                         android:singleLine="true"
                         android:textColor="?attr/colorOnPrimary"
-                        android:textSize="11sp"
+                        android:textSize="@dimen/text_label"
                         android:textStyle="bold"
                         android:translationX="2dp"
                         android:translationY="-2dp" />
