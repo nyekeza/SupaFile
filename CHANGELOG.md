@@ -26,6 +26,12 @@ All notable changes to SupaFile are recorded here. The format follows
 
 - Unit tests for WebDAV href resolution and URL path percent-decoding.
 
+### Fixed
+
+- The dependency submission workflow no longer fails when a restored Gradle
+  configuration cache makes the build skip, which left no dependency graph to
+  submit. The job now runs with `--no-configuration-cache`.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added

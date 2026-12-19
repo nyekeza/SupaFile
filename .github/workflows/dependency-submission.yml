@@ -30,3 +30,8 @@ jobs:
         with:
           # Submit the graph without also storing it as a workflow artifact.
           dependency-graph: generate-and-submit
+          # A restored configuration-cache entry makes Gradle skip the
+          # build, so no dependency graph file is written ("Gradle build
+          # state was reused from the configuration-cache"). The submission
+          # needs a real build every time, so opt the cache out here.
+          additional-arguments: --no-configuration-cache
