@@ -29,5 +29,33 @@
             <extra android:name="shortcut" android:value="browse" />
         </intent>
     </shortcut>
+    <shortcut
+        android:shortcutId="beam"
+        android:enabled="true"
+        android:icon="@drawable/ic_supabeam"
+        android:shortcutShortLabel="@string/shortcut_beam"
+        android:shortcutLongLabel="@string/shortcut_beam_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.supafile.app"
+            android:targetClass="com.supafile.app.MainActivity">
+            <extra android:name="shortcut" android:value="beam" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="duplicates"
+        android:enabled="true"
+        android:icon="@drawable/ic_copy"
+        android:shortcutShortLabel="@string/shortcut_duplicates"
+        android:shortcutLongLabel="@string/shortcut_duplicates_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.supafile.app"
+            android:targetClass="com.supafile.app.MainActivity">
+            <extra android:name="shortcut" android:value="duplicates" />
+        </intent>
+    </shortcut>
+
 </shortcuts>
 

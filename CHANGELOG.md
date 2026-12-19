@@ -4,6 +4,25 @@ All notable changes to SupaFile are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-19
+
+### Added
+
+- Home-screen widgets: a storage card showing free space and a SupaBeam card
+  that opens send or receive in one tap.
+- Launcher shortcuts for SupaBeam and Duplicate Finder.
+- A permissions setup page that lists storage, notifications, nearby devices and
+  install-unknown-apps, with storage access required before continuing and the
+  rest asked for when their feature is first used.
+
+### Changed
+
+- The welcome screen explains that storage access is what lets SupaFile see
+  files, and continues only once it is granted.
+- Creating a folder on a remote connection now reports why it failed: the name
+  already exists, the server refused the write, or the sign-in was rejected.
+- Trash is named SupaTrash in its empty-state message.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added

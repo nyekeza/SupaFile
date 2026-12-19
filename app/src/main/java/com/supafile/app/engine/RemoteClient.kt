@@ -459,7 +459,15 @@ object RemoteClient {
         val conn = openWebdavConn(profile, url, "MKCOL")
         val code = conn.responseCode
         conn.disconnect()
-        if (code !in 200..299) throw IOException("WebDAV MKCOL HTTP $code")
+        if (code !in 200..299) {
+            val kind = when (code) {
+                401 -> "ERR_AUTH"
+                403 -> "ERR_PERMISSION"
+                405, 409, 423 -> "ERR_EXISTS"
+                else -> "ERR_IO"
+            }
+            throw IOException("$kind: MKCOL HTTP $code")
+        }
     }
 
     private fun webdavDelete(profile: MountProfile, remotePath: String, isDir: Boolean) {
@@ -751,7 +759,15 @@ object RemoteClient {
 
     private fun ftpMkdir(profile: MountProfile, remotePath: String) {
         FtpSession(profile).use { ftp ->
-            ftp.expect2xx(ftp.sendCmd("MKD ${ftp.fullFtpPath(remotePath)}"))
+            val reply = ftp.sendCmd("MKD ${ftp.fullFtpPath(remotePath)}")
+            if (reply.first !in 200..299) {
+                val kind = when (reply.first) {
+                    530 -> "ERR_AUTH"
+                    550 -> "ERR_EXISTS"
+                    else -> "ERR_IO"
+                }
+                throw IOException("$kind: ${reply.second}")
+            }
         }
     }
 
