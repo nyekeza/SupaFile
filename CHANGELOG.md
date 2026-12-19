@@ -16,6 +16,11 @@ All notable changes to SupaFile are recorded here. The format follows
   and decode `+` literally in file names instead of turning it into a space.
 - FTPS fails the session when the server rejects `AUTH TLS` instead of silently
   continuing in plaintext.
+- SupaBeam download progress is now byte-weighted instead of file-counted, so a
+  large file moves the bar in proportion to its size. Multi-file downloads
+  report total size and end on a "Queued" summary.
+- Single-file downloads show a "Sending to browser…" banner with an
+  indeterminate bar until the browser takes over, instead of a static bar.
 
 ### Added
 
