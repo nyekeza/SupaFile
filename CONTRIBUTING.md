@@ -1,10 +1,8 @@
 # Contributing to SupaFile
 
-SupaFile is free and open source software licensed under the
-[GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`). Contributions are
-welcome. By opening a pull request you agree to the [CLA](CLA.md), which keeps
-your copyright with you and grants the maintainer the right to relicense your
-contribution so the project can also offer commercial licenses and paid builds.
+SupaFile is licensed under the GNU General Public License v3.0 (`GPL-3.0-only`).
+Contributions are welcome. By opening a pull request you agree to the
+[CLA](CLA.md).
 
 ## Before you start
 
@@ -78,14 +76,12 @@ issue blocks CI, fix it or record it in a `lint-baseline.xml`.
 
 ## Licensing of contributions
 
-Your contribution is published to everyone under GPL-3.0, and you keep the
-copyright in your work. The [CLA](CLA.md) additionally gives the maintainer
-permission to relicense contributions, which is what allows commercial licenses
-and paid convenience builds alongside the free GPL build. Check the CLA box in
-the pull request template to confirm you agree; the same terms cover later pull
-requests from you unless you say otherwise.
+Contributions are made under GPL-3.0 and the [CLA](CLA.md). You retain
+copyright in your work. Check the CLA box in the pull request template to
+confirm you agree; the same terms cover later pull requests from you unless you
+say otherwise.
 
-Do not copy code from projects whose license is incompatible with GPL-3.0. If
+Do not include code from projects whose license is incompatible with GPL-3.0. If
 you want to include third-party code, mention its source and license in the pull
 request.
 

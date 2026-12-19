@@ -119,26 +119,24 @@ Include the app version from **Settings**, your Android version and device model
 
 Building, testing and releasing are documented in [docs/DEVELOPING.md](docs/DEVELOPING.md). The source tree is described file by file in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [CHANGELOG.md](CHANGELOG.md) lists what changed in each release.
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request; by submitting code you agree to the [CLA](CLA.md), which keeps the project able to offer commercial licenses alongside the free GPL build.
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. By submitting code you agree to the [CLA](CLA.md).
 
 ## 💚 Support SupaFile
 
-SupaFile is free and open source for everyone, and every feature is unlocked in the build here. If it earns a place on your phone, you can support its development with a donation — or buy it if you would rather pay for something you use:
+SupaFile is developed and maintained independently, and every feature is available in the published build. If SupaFile is useful to you, you can support its continued development:
 
 - **GitHub Sponsors** — [github.com/sponsors/nyekeza](https://github.com/sponsors/nyekeza)
-- **Other donation channels** — Ko-fi and Buy Me a Coffee links can be enabled in [.github/FUNDING.yml](.github/FUNDING.yml)
-- **Paid convenience build** — a paid listing (for example on Google Play) is planned; buying it is another way to donate, not a feature unlock.
+- **Other channels** — Ko-fi and Buy Me a Coffee can be enabled in [.github/FUNDING.yml](.github/FUNDING.yml)
+- **Store build** — a paid listing (for example on Google Play) is planned for users who prefer managed distribution; it contains the same features as the build published here.
 
 ## 📜 License
 
-SupaFile is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License, version 3** (`GPL-3.0-only`) as published by the Free Software Foundation. See [LICENSE](LICENSE) for the full terms.
+SupaFile is made available under the **GNU General Public License, version 3** (`GPL-3.0-only`). See [LICENSE](LICENSE) for the complete terms.
 
-Copyright (c) 2026 SupaFile contributors.
+Copyright © 2026 SupaFile. SupaFile and the SupaFile logo are project marks.
 
-SupaFile is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+SupaFile is provided "as is", without warranty of any kind, to the extent permitted by applicable law.
 
-If you distribute a modified build, the GPL requires you to make the modified source available under GPL-3.0 and keep the license notices. The SupaFile name and logo are not covered by the GPL, so forks should use their own name.
+For commercial licensing enquiries, contact the maintainer through GitHub.
 
-For a closed-source or commercial license, contact the maintainer through GitHub.
-
-**Third-party note:** the OCR feature uses Google's ML Kit from Google Play Services, which is proprietary. Distributing an APK that includes it alongside GPL-3.0 source has a compatibility wrinkle; replacing it with an open-source OCR engine is planned. Everything else is built from open-source libraries.
+**Third-party notice:** OCR uses Google's ML Kit from Google Play Services. A replacement OCR engine is planned; all other libraries are licensed under compatible terms.
