@@ -25,9 +25,9 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="14dp"
-            android:paddingTop="8dp"
+            android:paddingTop="1dp"
             android:paddingEnd="14dp"
-            android:paddingBottom="8dp">
+            android:paddingBottom="1dp">
 
             <TextView
                 android:id="@+id/remote_path_label"
@@ -37,19 +37,19 @@
                 android:ellipsize="start"
                 android:maxLines="1"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="13.5sp"
+                android:textSize="@dimen/text_body_sm"
                 android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_remote_action"
                 android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minHeight="34dp"
+                android:layout_height="48dp"
+                android:insetTop="7dp"
+                android:insetBottom="7dp"
+                android:minHeight="48dp"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
-                android:textSize="12.5sp"
+                android:textSize="@dimen/text_meta"
                 app:elevation="0dp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -81,31 +81,34 @@
             android:paddingBottom="96dp">
 
             <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_sheet_circle"
                 android:contentDescription="@null"
+                android:padding="18dp"
                 android:src="@drawable/ic_cloud"
-                app:tint="?attr/colorPrimary" />
+                app:tint="?attr/colorOnSecondaryContainer" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
                 android:gravity="center"
                 android:text="@string/remote_empty_title"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="17sp"
+                android:textSize="@dimen/text_title"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
                 android:gravity="center"
+                android:lineSpacingExtra="2dp"
                 android:maxWidth="290dp"
                 android:text="@string/remote_empty_body"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="13.5sp" />
+                android:textSize="@dimen/text_body_sm" />
         </LinearLayout>
 
         <com.google.android.material.progressindicator.CircularProgressIndicator

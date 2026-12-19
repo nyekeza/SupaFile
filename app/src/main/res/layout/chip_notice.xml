@@ -2,6 +2,7 @@
 <!-- Layout for chip notice. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.Supafile.Card"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
@@ -36,10 +37,10 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:maxWidth="284dp"
-            android:text="Done"
             android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/text_body_sm"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            tools:text="Done" />
 
         <TextView
             android:id="@+id/text_notice_action"

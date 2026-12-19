@@ -3,6 +3,7 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/item_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -52,10 +53,10 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:singleLine="true"
-                android:text="@string/label_images"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/text_body_md"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface" />
+                tools:text="@string/label_images" />
 
             <TextView
                 android:id="@+id/text_meta"
@@ -65,9 +66,9 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:singleLine="true"
-                android:text="0 items · 0 B"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="@dimen/text_meta"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                tools:text="0 items · 0 B" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
