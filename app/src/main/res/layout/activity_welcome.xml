@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Straightforward first-run gate: brand mark and one toggle per access the app
-     needs; the Continue button stays disabled until every switch is on. There is no
-     bypass by design. -->
+<!-- Access screen with two modes: on first run it is a storage-only gate whose
+     Continue button stays disabled until storage is granted; opened from Settings
+     it becomes the full permissions management page with no Continue gate. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/scroll_welcome"
@@ -39,7 +39,7 @@
                 android:layout_width="88dp"
                 android:layout_height="88dp"
                 android:layout_gravity="center"
-                android:contentDescription="@string/app_name"
+                android:contentDescription="@null"
                 android:src="@drawable/ic_supafile_logo" />
         </FrameLayout>
 
@@ -53,7 +53,7 @@
             android:letterSpacing="-0.01"
             android:text="@string/welcome_title"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="28sp" />
+            android:textSize="@dimen/text_results" />
 
         <TextView
             android:id="@+id/text_welcome_body"
@@ -82,6 +82,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="26dp"
+            android:clipToOutline="true"
             app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
             app:cardCornerRadius="20dp"
             app:cardElevation="0dp"
@@ -103,13 +104,14 @@
                     android:text="@string/welcome_setup_label"
                     android:textAllCaps="true"
                     android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="12.5sp" />
+                    android:textSize="@dimen/text_meta" />
 
                     <LinearLayout
                         android:id="@+id/row_storage"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:background="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -164,6 +166,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:background="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -218,6 +221,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:background="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -272,6 +276,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:background="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"

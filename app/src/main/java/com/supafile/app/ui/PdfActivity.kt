@@ -1164,7 +1164,7 @@ class PdfActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val titleTv = TextView(this).apply {
-            text = "Page ${pageIndex + 1} · Select text"
+            text = getString(R.string.pdf_select_text_title, pageIndex + 1)
             setTextColor(0xFF0F172A.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)

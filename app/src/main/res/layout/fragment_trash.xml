@@ -85,7 +85,7 @@
                 android:gravity="center"
                 android:lineSpacingExtra="2dp"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="@dimen/text_meta" />
+                android:textSize="@dimen/text_body_sm" />
         </LinearLayout>
     </FrameLayout>
 </LinearLayout>

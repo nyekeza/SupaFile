@@ -927,7 +927,8 @@ class BrowseFragment : Fragment(), ListHost {
         textEmpty.text = when {
             !hasAccess -> getString(R.string.msg_no_permission)
             pickerFilteredOutAll -> getString(R.string.picker_empty_filtered, act!!.pickerMimeSummaryLabel())
-            category != null && filtered.isEmpty() -> "Nothing in ${Repo.categoryTitle(category)} yet"
+            category != null && filtered.isEmpty() ->
+                getString(R.string.browse_empty_category, Repo.categoryTitle(category))
             else -> getString(R.string.msg_empty_folder)
         }
         val subText = when {
