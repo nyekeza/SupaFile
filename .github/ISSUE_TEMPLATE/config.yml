@@ -9,3 +9,6 @@ contact_links:
   - name: Download the latest release
     url: https://github.com/nyekeza/SupaFile/releases/latest
     about: Install instructions and release assets.
+  - name: Support SupaFile
+    url: https://github.com/sponsors/nyekeza
+    about: SupaFile is free software funded by donations. Sponsor the project if it helps you.

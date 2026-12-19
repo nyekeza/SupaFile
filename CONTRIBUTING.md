@@ -1,9 +1,10 @@
 # Contributing to SupaFile
 
-SupaFile is proprietary software. See [LICENSE](LICENSE) for the terms that
-govern use of this source. External contributions are accepted only when the
-copyright holder has agreed to them in advance, so open an issue describing the
-change before you write code.
+SupaFile is free and open source software licensed under the
+[GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`). Contributions are
+welcome. By opening a pull request you agree to the [CLA](CLA.md), which keeps
+your copyright with you and grants the maintainer the right to relicense your
+contribution so the project can also offer commercial licenses and paid builds.
 
 ## Before you start
 
@@ -74,6 +75,19 @@ issue blocks CI, fix it or record it in a `lint-baseline.xml`.
 - Keep user-facing strings in `app/src/main/res/values/strings.xml`; do not
   hardcode them in layouts or Kotlin.
 - New behaviour needs a unit test under `app/src/test/java/com/supafile/app/`.
+
+## Licensing of contributions
+
+Your contribution is published to everyone under GPL-3.0, and you keep the
+copyright in your work. The [CLA](CLA.md) additionally gives the maintainer
+permission to relicense contributions, which is what allows commercial licenses
+and paid convenience builds alongside the free GPL build. Check the CLA box in
+the pull request template to confirm you agree; the same terms cover later pull
+requests from you unless you say otherwise.
+
+Do not copy code from projects whose license is incompatible with GPL-3.0. If
+you want to include third-party code, mention its source and license in the pull
+request.
 
 ## Commits and pull requests
 

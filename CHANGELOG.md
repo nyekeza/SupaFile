@@ -4,6 +4,25 @@ All notable changes to SupaFile are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- SupaFile is now free and open source software under the GNU General Public
+  License v3.0 (`GPL-3.0-only`), with donations and optional paid convenience
+  builds as the funding model. Contributions are covered by a contributor
+  license agreement so the maintainer can also offer commercial licenses.
+- WebDAV over plain HTTP now connects on Android 10+ through a network security
+  config; previously the platform's cleartext block rejected `http://` servers.
+- WebDAV listings resolve relative and absolute PROPFIND `href` values correctly
+  and decode `+` literally in file names instead of turning it into a space.
+- FTPS fails the session when the server rejects `AUTH TLS` instead of silently
+  continuing in plaintext.
+
+### Added
+
+- Unit tests for WebDAV href resolution and URL path percent-decoding.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added

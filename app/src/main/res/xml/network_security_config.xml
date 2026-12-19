@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User-configured WebDAV servers may be plain HTTP on a trusted LAN
+     (profile "secure" off), and SupaBeam serves its HTTP portal locally.
+     Cleartext is permitted so HTTP WebDAV actually connects on API 28+;
+     trust anchors stay at the platform default. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

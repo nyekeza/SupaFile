@@ -263,6 +263,15 @@
                     android:text="@string/settings_version"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="@dimen/text_body_sm" />
+
+                <TextView
+                    android:id="@+id/text_about_license"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/settings_about_license"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="@dimen/text_body_sm" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
