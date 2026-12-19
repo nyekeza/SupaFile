@@ -14,7 +14,6 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
@@ -108,9 +107,9 @@ class VaultFragment : Fragment(), ListHost {
         val density = ctx.resources.displayMetrics.density
         fun dp(v: Float): Int = (v * density).roundToInt()
 
-        val colorPrimary = ThemeHelper.resolveColor(ctx, "colorPrimary")
         val colorOnSurface = ThemeHelper.resolveColor(ctx, "colorOnSurface")
         val colorMuted = ThemeHelper.resolveColor(ctx, "colorOnSurfaceVariant")
+        val colorOnSecondaryContainer = ThemeHelper.resolveColor(ctx, "colorOnSecondaryContainer")
 
         val root = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
@@ -175,31 +174,34 @@ class VaultFragment : Fragment(), ListHost {
             )
             addView(ImageView(ctx).apply {
                 setImageResource(R.drawable.ic_shield)
-                setColorFilter(ColorUtils.setAlphaComponent(colorPrimary, 150))
-                layoutParams = LinearLayout.LayoutParams(dp(54f), dp(54f))
+                setBackgroundResource(R.drawable.bg_sheet_circle)
+                setColorFilter(colorOnSecondaryContainer)
+                setPadding(dp(18f), dp(18f), dp(18f), dp(18f))
+                layoutParams = LinearLayout.LayoutParams(dp(64f), dp(64f))
             })
             emptyTitle = TextView(ctx).apply {
                 text = ctx.getString(R.string.vault_empty_title)
                 setTextColor(colorOnSurface)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
                 setTypeface(typeface, Typeface.BOLD)
                 gravity = Gravity.CENTER
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { topMargin = dp(12f) }
+                ).apply { topMargin = dp(16f) }
             }
             addView(emptyTitle)
             emptyBody = TextView(ctx).apply {
                 text = ctx.getString(R.string.vault_empty_body)
                 setTextColor(colorMuted)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                 gravity = Gravity.CENTER
-                maxWidth = dp(285f)
+                maxWidth = dp(280f)
+                setLineSpacing(dp(2f).toFloat(), 1f)
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { topMargin = dp(6f) }
+                ).apply { topMargin = dp(8f) }
             }
             addView(emptyBody)
         }
@@ -619,14 +621,17 @@ class VaultFragment : Fragment(), ListHost {
                 isSearching -> {
                     emptyTitle.text = getString(R.string.search_no_results_title)
                     emptyBody.text = ""
+                    emptyBody.visibility = View.GONE
                 }
                 currentVaultFolder.isNotEmpty() -> {
                     emptyTitle.text = getString(R.string.msg_empty_folder)
                     emptyBody.text = ""
+                    emptyBody.visibility = View.GONE
                 }
                 else -> {
                     emptyTitle.text = getString(R.string.vault_empty_title)
                     emptyBody.text = getString(R.string.vault_empty_body)
+                    emptyBody.visibility = View.VISIBLE
                 }
             }
         } else {

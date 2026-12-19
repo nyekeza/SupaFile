@@ -2,6 +2,7 @@
 <!-- Layout for item file grid. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/item_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -83,13 +84,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
+        android:breakStrategy="balanced"
         android:ellipsize="end"
         android:gravity="top|center_horizontal"
         android:lines="2"
         android:maxLines="2"
-        android:text="file.txt"
         android:textColor="?attr/colorOnSurface"
-        android:textSize="@dimen/text_body_sm" />
+        android:textSize="@dimen/text_body_sm"
+        tools:text="file.txt" />
 
     <TextView
         android:id="@+id/text_meta"
@@ -99,8 +101,8 @@
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="1"
-        android:text="1 KB"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="@dimen/text_label" />
+        android:textSize="@dimen/text_label"
+        tools:text="1 KB" />
 </LinearLayout>
 

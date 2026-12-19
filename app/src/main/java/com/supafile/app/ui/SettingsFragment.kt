@@ -1,5 +1,8 @@
 package com.supafile.app.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,7 +16,11 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.supafile.app.MainActivity
 import com.supafile.app.R
+import com.supafile.app.util.Notify
 import com.supafile.app.util.ThemeHelper
+
+private const val URL_SOURCE = "https://github.com/nyekeza/SupaFile"
+private const val URL_SPONSOR = "https://github.com/sponsors/nyekeza"
 
 /** Displays and updates the app’s user preferences. */
 class SettingsFragment : Fragment() {
@@ -89,7 +96,22 @@ class SettingsFragment : Fragment() {
             val ver = runCatching {
                 act.packageManager.getPackageInfo(act.packageName, 0).versionName
             }.getOrNull()?.takeIf { it.isNotBlank() }
-            if (ver != null) tv.text = "Version $ver"
+            if (ver != null) tv.text = getString(R.string.settings_version_value, ver)
+        }
+
+        view.findViewById<View>(R.id.row_about_source)?.setOnClickListener {
+            openLink(act, URL_SOURCE)
+        }
+        view.findViewById<View>(R.id.row_about_sponsor)?.setOnClickListener {
+            openLink(act, URL_SPONSOR)
+        }
+    }
+
+    private fun openLink(act: MainActivity, url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: ActivityNotFoundException) {
+            Notify.show(act, getString(R.string.settings_link_unavailable), error = true)
         }
     }
 }
