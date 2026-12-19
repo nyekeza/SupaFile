@@ -6,9 +6,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        SupaFile is proprietary software and external contributions are only
-        accepted when the copyright holder has agreed to them in advance, so
-        please open this issue before writing any code.
+        SupaFile is free and open source under GPL-3.0, and contributions are
+        welcome. Please open this issue to discuss the idea first. By opening a
+        pull request you agree to the [CLA](https://github.com/nyekeza/SupaFile/blob/master/CLA.md)
+        and [contributing guidelines](https://github.com/nyekeza/SupaFile/blob/master/CONTRIBUTING.md).
 
   - type: textarea
     id: problem
