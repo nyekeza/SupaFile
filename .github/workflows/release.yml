@@ -19,8 +19,10 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    # Secrets and an approval gate live on this environment, so publishing a
-    # signed APK needs a human decision rather than any tag push.
+    # Records every release against the "release" environment, which is where
+    # environment-scoped secrets and required-reviewer rules would be added. The
+    # signing secrets are repo-level, and this environment currently has no
+    # protection rules, so a tag push publishes without an approval prompt.
     environment: release
     permissions:
       contents: write
@@ -176,10 +178,21 @@ jobs:
           fi
           assets=("${apks[@]}" release/SHA256SUMS.txt)
           echo "Publishing: ${assets[*]}"
+          # Curated notes live in docs/release-notes/<tag>.md. Fall back to the
+          # generated PR list only if no file exists, so the page never silently
+          # reverts to auto-generated titles for a version that has real notes.
+          notes_file="docs/release-notes/${GITHUB_REF_NAME}.md"
+          notes_args=(--generate-notes)
+          if [[ -f "$notes_file" ]]; then
+            echo "Using curated release notes from $notes_file"
+            notes_args=(--notes-file "$notes_file")
+          else
+            echo "No $notes_file; falling back to generated notes."
+          fi
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             echo "Release $GITHUB_REF_NAME already exists; replacing its assets in place."
             gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
-            gh release edit "$GITHUB_REF_NAME" --draft=false --verify-tag
+            gh release edit "$GITHUB_REF_NAME" --draft=false --verify-tag "${notes_args[@]}"
             # Assets from the single-universal-APK era are now stale: the same
             # name no longer matches anything this workflow produces.
             while IFS= read -r old; do
@@ -190,6 +203,6 @@ jobs:
               | grep -E '^SupaFile-.*\.apk$' \
               | grep -vE '-(arm64-v8a|armeabi-v7a)\.apk$' || true)
           else
-            gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --generate-notes
+            gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag "${notes_args[@]}"
           fi
           gh release view "$GITHUB_REF_NAME" --json tagName,isDraft,isPrerelease,assets

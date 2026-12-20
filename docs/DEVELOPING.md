@@ -97,7 +97,7 @@ The Gradle dependency graph is submitted on every push by `.github/workflows/dep
 1. Add repository secrets under **Settings → Secrets and variables → Actions**. The names must match exactly, because the workflow reads them under these names:
    - `KEYSTORE_BASE64` — base64-encoded signing keystore (`base64 -w 0 release.keystore` on Linux). The decoded file must be PKCS12 or JKS.
    - `KEYSTORE_PASSWORD` — keystore password.
-   - `KEY_ALIAS` — signing key alias.
+   - `KEYSTORE_ALIAS` — signing key alias. (Not `KEY_ALIAS`: the workflow reads `secrets.KEYSTORE_ALIAS` and only names the variable `KEY_ALIAS` inside the step.)
    - `KEY_PASSWORD` — key password.
 2. Update `versionCode` and `versionName` in `app/build.gradle.kts`; increment `versionCode` for each update.
 3. Push a tag matching `versionName`, or run **Signed Android release** manually for an APK artifact.
@@ -109,5 +109,7 @@ A tag push publishes the release directly — the workflow attaches the APKs and
 Since 1.3.0 the workflow builds with `-PabiSplits` and publishes one APK per ABI, `<version>-arm64-v8a` and `<version>-armeabi-v7a` (tag `v1.3.0` uploads `SupaFile-v1.3.0-arm64-v8a.apk` and `SupaFile-v1.3.0-armeabi-v7a.apk`). Only ARM ABIs are built: `defaultConfig.ndk.abiFilters` drops x86 and x86_64 for every build type, because the bundled OCR model is roughly 11 MB of native code per ABI and no shipping device runs x86. `SHA256SUMS.txt` covers every APK, so `sha256sum -c` keeps working. A manual run off a tag takes the version from `versionName`.
 
 The workflow runs unit tests, builds, signs and verifies every APK, attests their provenance, and uploads the APKs, checksum and R8 mapping. Retain each mapping separately for crash analysis; workflow artifacts expire.
+
+The workflow runs on the `release` environment, which records each release in the deployment history and is where environment-scoped secrets or a required-reviewer rule would be added. Neither exists today: the four signing secrets above are repository-level, and the environment has no protection rules, so a tag push builds and publishes without an approval prompt. Adding required reviewers to that environment would pause every release before the build starts.
 
 Back up the signing key and passwords securely. Updates must use the same signing key; never commit signing material. Builds and release behavior should be verified on a device.
