@@ -13,6 +13,8 @@ if (keystorePropsFile.exists()) {
     keystoreProps.load(FileInputStream(keystorePropsFile))
 }
 
+val abiSplitsEnabled = providers.gradleProperty("abiSplits").isPresent
+
 val hasValidSigningProps = keystorePropsFile.exists().also { exists ->
     if (exists) {
         FileInputStream(keystorePropsFile).use { keystoreProps.load(it) }
@@ -62,9 +64,17 @@ android {
         // single libmlkit_google_ocr_pipeline.so per ABI - 11.1 MB for arm64-v8a and
         // 6.8 MB for armeabi-v7a, versus 23.2 MB for the two x86 ABIs that no target
         // device can load. None of it is compressible or shrinkable.
-        ndk {
-            abiFilters.clear()
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        //
+        // AGP rejects abiFilters and splits.abi together ("Conflicting configuration
+        // ... cannot be present when splits abi filters are set"), so the two are
+        // mutually exclusive by design: splits take over ABI selection when they are
+        // enabled, and the filter only carries the ARM restriction for the single-APK
+        // debug build. Both paths restrict output to the same two ABIs.
+        if (!abiSplitsEnabled) {
+            ndk {
+                abiFilters.clear()
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
         }
     }
 
@@ -73,7 +83,7 @@ android {
     // unambiguous artifact to install.
     splits {
         abi {
-            isEnable = providers.gradleProperty("abiSplits").isPresent
+            isEnable = abiSplitsEnabled
             reset()
             include("arm64-v8a", "armeabi-v7a")
             isUniversalApk = false
