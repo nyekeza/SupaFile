@@ -30,6 +30,7 @@ import com.supafile.app.MainActivity
 import com.supafile.app.R
 import com.supafile.app.engine.DocSearch
 import com.supafile.app.engine.FileOps
+import com.supafile.app.engine.RecentSearches
 import com.supafile.app.engine.Repo
 import com.supafile.app.model.Category
 import com.supafile.app.model.FileItem
@@ -47,6 +48,7 @@ object OmniSearch {
 
     private const val DEBOUNCE_MS = 35L
     private const val MAX_RESULTS = 200
+    private const val HISTORY_LIMIT = 5
 
     private var current: BottomSheetDialog? = null
     private var activeClearSelection: (() -> Unit)? = null
@@ -113,6 +115,10 @@ object OmniSearch {
         val textEmptyTitle = view.findViewById<TextView>(R.id.text_empty_title)
         val textEmptyBody = view.findViewById<TextView>(R.id.text_empty_body)
 
+        val sectionRecentSearches = view.findViewById<View>(R.id.section_recent_searches)
+        val chipsRecentSearches = view.findViewById<ChipGroup>(R.id.chips_recent_searches)
+        val btnClearRecentSearches = view.findViewById<View>(R.id.btn_clear_recent_searches)
+
         // Selection UI views inside sheet_omni.xml
         val headerSelection = view.findViewById<View>(R.id.header_omni_selection)
         val selectionChip = view.findViewById<MaterialCardView>(R.id.omni_selection_chip)
@@ -140,6 +146,62 @@ object OmniSearch {
         var hadSelectionBefore = false
 
         lateinit var adapter: SearchAdapter
+
+        val dpDensity = activity.resources.displayMetrics.density
+        fun dp(v: Float): Int = (v * dpDensity).toInt()
+
+        /**
+         * Records a search term only at a deliberate commit point. Typing never reaches
+         * this, so prefixes of the same query cannot pile up in the history.
+         */
+        fun commitQuery(query: String) {
+            val q = query.trim()
+            if (q.length < 2 || !activity.prefs.saveSearchHistory) return
+            RecentSearches.record(activity, q)
+        }
+
+        /** Paints the committed search terms above the type chips. */
+        fun renderIdle() {
+
+            // Recent searches — capped to the last few so the row never dominates
+            val queries = if (activity.prefs.saveSearchHistory) {
+                RecentSearches.queries(activity).take(HISTORY_LIMIT)
+            } else {
+                emptyList()
+            }
+            chipsRecentSearches.removeAllViews()
+            if (queries.isEmpty()) {
+                sectionRecentSearches.visibility = View.GONE
+            } else {
+                sectionRecentSearches.visibility = View.VISIBLE
+                for (q in queries) {
+                    val chip = Chip(activity).apply {
+                        text = q
+                        isCheckable = false
+                        isClickable = true
+                        setChipIconResource(R.drawable.ic_history)
+                        chipIconSize = dp(16f).toFloat()
+                        iconStartPadding = dp(4f).toFloat()
+                        setOnClickListener {
+                            edit.setText(q)
+                            edit.setSelection(q.length)
+                            edit.requestFocus()
+                        }
+                        setOnLongClickListener {
+                            RecentSearches.remove(activity, q)
+                            renderIdle()
+                            Notify.show(
+                                activity,
+                                activity.getString(R.string.search_recent_query_removed, q),
+                                iconRes = R.drawable.ic_history
+                            )
+                            true
+                        }
+                    }
+                    chipsRecentSearches.addView(chip)
+                }
+            }
+        }
 
         fun hideKeyboard() {
             val imm = activity.getSystemService(InputMethodManager::class.java)
@@ -344,6 +406,8 @@ object OmniSearch {
                 } else if (activity.isPickerMode && !item.isDirectory && !activity.pickerMatchesMime(item)) {
                     activity.notifyPickerMimeMismatch()
                 } else {
+                    // Opening a result proves the query worked — the best commit signal.
+                    commitQuery(edit.text?.toString().orEmpty())
                     sheet.dismiss()
                     open(activity, item)
                 }
@@ -598,11 +662,13 @@ object OmniSearch {
                 textSubtitle.visibility = View.GONE
                 layoutEmpty.visibility = View.GONE
                 paintChips(emptyList(), showCounts = false)
+                renderIdle()
                 return
             }
 
             val ctx: Context = activity.applicationContext
             val showHidden = activity.prefs.showHidden
+            sectionRecentSearches.visibility = View.GONE
             val wordsNow = queryWords(query).ifEmpty { listOf(query) }
             val filterNow = typeFilter
             val canSearchDocs = query.length >= 2 &&
@@ -763,7 +829,19 @@ object OmniSearch {
             val id = checkedIds.firstOrNull() ?: R.id.chip_type_all
             typeFilter = typeOf(id)
             handler.removeCallbacksAndMessages(null)
-            run(edit.text?.toString().orEmpty().trim())
+            val q = edit.text?.toString().orEmpty().trim()
+            if (q.isNotEmpty()) commitQuery(q)
+            run(q)
+        }
+
+        btnClearRecentSearches.setOnClickListener {
+            RecentSearches.clear(activity)
+            renderIdle()
+            Notify.show(
+                activity,
+                activity.getString(R.string.search_recent_queries_cleared),
+                iconRes = R.drawable.ic_history
+            )
         }
 
         edit.addTextChangedListener(object : TextWatcher {
@@ -792,6 +870,7 @@ object OmniSearch {
             ) {
                 val q = edit.text?.toString().orEmpty().trim()
                 if (q.isNotEmpty()) {
+                    commitQuery(q)
                     val desiredKey = "$q|${typeFilter?.name.orEmpty()}"
                     if (lastLaunchedKey != desiredKey) {
                         handler.removeCallbacksAndMessages(null)

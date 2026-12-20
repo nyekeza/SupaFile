@@ -1,6 +1,5 @@
 package com.supafile.app.ui
 
-import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -18,9 +17,10 @@ import android.widget.Space
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.shape.ShapeAppearanceModel
 import com.supafile.app.MainActivity
 import com.supafile.app.R
 import com.supafile.app.engine.DropBasket
@@ -56,9 +56,10 @@ class HomeFragment : Fragment() {
     }
 
     private lateinit var progressIndex: LinearProgressIndicator
-    private lateinit var sectionBasket: FrameLayout
     private lateinit var sectionStarred: View
     private lateinit var rowStarred: LinearLayout
+    private lateinit var sectionRecent: View
+    private lateinit var rowRecent: LinearLayout
     private lateinit var sectionVolumes: View
     private lateinit var rowVolumes: LinearLayout
     private lateinit var sectionPinned: View
@@ -73,8 +74,8 @@ class HomeFragment : Fragment() {
     private var renderedStrictPicker: Boolean? = null
     private var renderedPinnedSignature: String = ""
     private var renderedVolumesSignature: String = ""
-    private var renderedBasketSignature: String = ""
     private var renderedStarredSignature: String = ""
+    private var renderedRecentSignature: String = ""
 
     private var lastWarmedSummaryHash: Int = 0
     private var lastWarmedPinnedSig: String = ""
@@ -97,15 +98,17 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         progressIndex = view.findViewById(R.id.progress_index)
-        sectionBasket = view.findViewById(R.id.section_basket)
         sectionStarred = view.findViewById(R.id.section_starred)
         rowStarred = view.findViewById(R.id.row_starred)
+        sectionRecent = view.findViewById(R.id.section_recent)
+        rowRecent = view.findViewById(R.id.row_recent)
         sectionVolumes = view.findViewById(R.id.section_volumes)
         rowVolumes = view.findViewById(R.id.row_volumes)
         sectionPinned = view.findViewById(R.id.section_pinned)
         rowPinned = view.findViewById(R.id.row_pinned)
         gridCategories = view.findViewById(R.id.grid_categories)
         view.findViewById<ScrollView>(R.id.home_scroll)?.let { BottomChromeAutoHide.attach(this, it) }
+        view.findViewById<View>(R.id.action_clear_recent)?.setOnClickListener { clearRecent(requireActivity() as MainActivity) }
 
         categorySlots.clear()
         resetSignatures()
@@ -128,8 +131,8 @@ class HomeFragment : Fragment() {
         renderedStrictPicker = null
         renderedPinnedSignature = ""
         renderedVolumesSignature = ""
-        renderedBasketSignature = ""
         renderedStarredSignature = ""
+        renderedRecentSignature = ""
     }
 
     override fun onResume() {
@@ -297,9 +300,18 @@ class HomeFragment : Fragment() {
                     .filter { it.exists() && it.isDirectory && !it.name.startsWith(".trashed-", ignoreCase = true) }
                     .map { FileItem.fromFile(it) }
             }
-            val basketItems = if (!isPicker) DropBasket.items(ctx) else emptyList()
             val starredItems = if (hasAccess) {
                 val raw = ReadingHub.starredFiles(ctx, act.prefs)
+                if (isPicker && act.hasStrictPickerMimeFilter()) {
+                    raw.filter { act.pickerMatchesMime(it) }
+                } else {
+                    raw
+                }
+            } else {
+                emptyList()
+            }
+            val recentItems = if (hasAccess) {
+                val raw = ReadingHub.recentFiles(ctx, act.prefs, RECENT_ROW_LIMIT)
                 if (isPicker && act.hasStrictPickerMimeFilter()) {
                     raw.filter { act.pickerMatchesMime(it) }
                 } else {
@@ -311,8 +323,8 @@ class HomeFragment : Fragment() {
 
             act.runOnUiThread {
                 if (!isAdded || view == null || snapshot != generation) return@runOnUiThread
-                bindDropBasketBanner(act, basketItems)
                 bindStarred(act, starredItems)
+                bindRecent(act, recentItems)
                 bindRemovableVolumes(act, volumes)
                 if (validPinned.size != rawPinned.size) {
                     act.prefs.setPinnedFolders(validPinned.map { it.path })
@@ -335,92 +347,6 @@ class HomeFragment : Fragment() {
                 }
             }
         }
-    }
-
-    private fun bindDropBasketBanner(act: MainActivity, items: List<FileItem>) {
-        if (!::sectionBasket.isInitialized) return
-        val sig = items.joinToString("|") { "${it.path}:${it.size}" }
-        if (sig == renderedBasketSignature) return
-        renderedBasketSignature = sig
-
-        sectionBasket.removeAllViews()
-        if (items.isEmpty()) {
-            sectionBasket.visibility = View.GONE
-            return
-        }
-        sectionBasket.visibility = View.VISIBLE
-        val ctx = sectionBasket.context
-        val d = ctx.resources.displayMetrics.density
-        val fontScale = fontScaleFor(act.prefs.textScale)
-        fun dp(v: Float): Int = (v * d).roundToInt()
-
-        val colorBg = ThemeHelper.resolveColor(ctx, "colorSecondaryContainer")
-        val colorOnBg = ThemeHelper.resolveColor(ctx, "colorOnSecondaryContainer")
-        val colorPrimary = ThemeHelper.resolveColor(ctx, "colorPrimary")
-        val colorOnPrimary = ThemeHelper.resolveColor(ctx, "colorOnPrimary")
-
-        val card = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14f), dp(12f), dp(12f), dp(12f))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(20f).toFloat()
-                setColor(colorBg)
-            }
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { DropBasketSheet.show(act) }
-        }
-
-        val icon = ImageView(ctx).apply {
-            setImageResource(R.drawable.ic_basket)
-            imageTintList = ColorStateList.valueOf(colorOnBg)
-        }
-        card.addView(icon, LinearLayout.LayoutParams(dp(26f), dp(26f)).apply { marginEnd = dp(12f) })
-
-        val textCol = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        textCol.addView(TextView(ctx).apply {
-            text = getString(R.string.basket_title)
-            setTextColor(colorOnBg)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f * fontScale)
-            setTypeface(typeface, Typeface.BOLD)
-        })
-        textCol.addView(TextView(ctx).apply {
-            text = getString(R.string.basket_subtitle_count, items.size)
-            setTextColor(colorOnBg)
-            alpha = 0.85f
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f * fontScale)
-        })
-        card.addView(textCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-
-        val filledAttr = ThemeHelper.resolveAttrId(ctx, "materialButtonStyle")
-        val beamBtn = MaterialButton(ctx, null, filledAttr).apply {
-            text = getString(R.string.action_beam_all)
-            isAllCaps = false
-            setIconResource(R.drawable.ic_supabeam)
-            iconSize = dp(16f)
-            iconPadding = dp(5f)
-            backgroundTintList = ColorStateList.valueOf(colorPrimary)
-            setTextColor(colorOnPrimary)
-            iconTint = ColorStateList.valueOf(colorOnPrimary)
-            insetTop = 0
-            insetBottom = 0
-            minHeight = dp(36f)
-            minimumHeight = dp(36f)
-            setPadding(dp(12f), 0, dp(12f), 0)
-            setOnClickListener { WifiTransferSheet.show(act, items) }
-        }
-        card.addView(beamBtn)
-
-        sectionBasket.addView(
-            card,
-            FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(dp(4f), dp(2f), dp(4f), 0) }
-        )
     }
 
     private fun bindStarred(act: MainActivity, items: List<FileItem>) {
@@ -493,6 +419,168 @@ class HomeFragment : Fragment() {
                 ).apply { marginEnd = dp(8f) }
             )
         }
+    }
+
+    private fun bindRecent(act: MainActivity, items: List<FileItem>) {
+        if (!::sectionRecent.isInitialized || !::rowRecent.isInitialized) return
+        val fontScale = fontScaleFor(act.prefs.textScale)
+        val sig = buildString {
+            append(act.prefs.textScale).append('|')
+            for (f in items) append(f.path).append(':').append(f.lastModified).append(';')
+        }
+        if (sig == renderedRecentSignature) return
+        renderedRecentSignature = sig
+
+        rowRecent.removeAllViews()
+        if (items.isEmpty()) {
+            sectionRecent.visibility = View.GONE
+            return
+        }
+        sectionRecent.visibility = View.VISIBLE
+        val ctx = rowRecent.context
+        val d = ctx.resources.displayMetrics.density
+        fun dp(v: Float): Int = (v * d).roundToInt()
+
+        val colorCard = ThemeHelper.resolveColor(ctx, "colorSurfaceContainerLow")
+        val colorOnSurface = ThemeHelper.resolveColor(ctx, "colorOnSurface")
+        val colorMuted = ThemeHelper.resolveColor(ctx, "colorOnSurfaceVariant")
+        val colorThumbBg = ThemeHelper.resolveColor(ctx, "colorSurfaceContainerHigh")
+        val imageSiblings = items.filter { !it.isDirectory && FileUtils.categoryOf(it) == Category.IMAGES }
+
+        val boxPx = dp(84f)
+        val thumbTargetPx = (boxPx * 1.25f).roundToInt().coerceIn(160, 512)
+        val iconPx = dp(30f)
+        val cornerPx = dp(14f).toFloat()
+
+        for (item in items) {
+            val card = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(dp(6f), dp(6f), dp(6f), dp(8f))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(18f).toFloat()
+                    setColor(colorCard)
+                }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    act.onFileClicked(
+                        item,
+                        if (FileUtils.categoryOf(item) == Category.IMAGES) imageSiblings else null
+                    )
+                }
+                setOnLongClickListener {
+                    if (act.isPickerMode) {
+                        performClick()
+                    } else {
+                        showQuickItemActions(act, item, imageSiblings)
+                    }
+                    true
+                }
+            }
+
+            val box = FrameLayout(ctx).apply {
+                background = GradientDrawable().apply {
+                    cornerRadius = cornerPx
+                    setColor(colorThumbBg)
+                }
+            }
+            val icon = ImageView(ctx).apply {
+                setImageResource(FileIcons.iconFor(item))
+                layoutParams = FrameLayout.LayoutParams(iconPx, iconPx, Gravity.CENTER)
+            }
+            val thumb = ShapeableImageView(ctx).apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                visibility = View.GONE
+                contentDescription = null
+                setShapeAppearanceModel(
+                    ShapeAppearanceModel.builder().setAllCornerSizes(cornerPx).build()
+                )
+                layoutParams = FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+            }
+            box.addView(icon)
+            box.addView(thumb)
+            bindRecentThumb(item, thumb, icon, thumbTargetPx)
+            card.addView(box, LinearLayout.LayoutParams(boxPx, boxPx))
+
+            card.addView(TextView(ctx).apply {
+                text = item.name
+                setTextColor(colorOnSurface)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f * fontScale)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(boxPx, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    .apply { topMargin = dp(6f) }
+            })
+            card.addView(TextView(ctx).apply {
+                text = relativeTimeLabel(item.lastModified)
+                setTextColor(colorMuted)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f * fontScale)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(boxPx, ViewGroup.LayoutParams.WRAP_CONTENT)
+            })
+
+            rowRecent.addView(
+                card,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = dp(8f) }
+            )
+        }
+    }
+
+    /** Binds the best available preview (photo, video frame, PDF page, album art) for a recent item. */
+    private fun bindRecentThumb(
+        item: FileItem,
+        thumb: ShapeableImageView,
+        icon: ImageView,
+        targetPx: Int
+    ) {
+        if (item.isDirectory) {
+            thumb.visibility = View.GONE
+            ThumbLoader.release(thumb)
+            icon.visibility = View.VISIBLE
+            return
+        }
+        when (FileUtils.categoryOf(item)) {
+            Category.IMAGES -> ThumbLoader.load(thumb, item.path, targetPx, icon)
+            Category.VIDEOS -> ThumbLoader.loadVideo(thumb, item.path, targetPx, icon)
+            Category.AUDIO -> ThumbLoader.loadOverlay(thumb, item.path, targetPx, ThumbLoader.Kind.AUDIO_ART)
+            else -> if (item.extension.equals("pdf", ignoreCase = true)) {
+                ThumbLoader.loadOverlay(thumb, item.path, targetPx, ThumbLoader.Kind.PDF)
+            } else {
+                thumb.visibility = View.GONE
+                ThumbLoader.release(thumb)
+                icon.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun clearRecent(act: MainActivity) {
+        ReadingHub.clearRecent(act)
+        refresh()
+        act.showSnackbar(getString(R.string.msg_recent_cleared))
+    }
+
+    private fun relativeTimeLabel(timestamp: Long): String {
+        if (timestamp <= 0L) return ""
+        val diff = System.currentTimeMillis() - timestamp
+        if (diff < 60_000L) return getString(R.string.time_just_now)
+        val minutes = diff / 60_000L
+        if (minutes < 60L) return getString(R.string.time_minutes_ago, minutes)
+        val hours = minutes / 60L
+        if (hours < 24L) return getString(R.string.time_hours_ago, hours)
+        val days = hours / 24L
+        if (days < 7L) return getString(R.string.time_days_ago, days)
+        val fmt = java.text.SimpleDateFormat("d MMM", java.util.Locale.getDefault())
+        return fmt.format(java.util.Date(timestamp))
     }
 
     private fun showQuickItemActions(
@@ -710,6 +798,7 @@ class HomeFragment : Fragment() {
 
     companion object {
         private const val CATEGORY_SLOT_COUNT = 8
+        private const val RECENT_ROW_LIMIT = 12
     }
 }
 

@@ -1,6 +1,7 @@
 package com.supafile.app.ui
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.os.Handler
 import android.text.Editable
 import android.text.TextUtils
@@ -39,6 +40,7 @@ import com.supafile.app.model.FileUtils
 import com.supafile.app.ui.MainNavigationController.Screen
 import com.supafile.app.util.AppExecutors
 import com.supafile.app.util.Notify
+import com.supafile.app.util.ThemeHelper
 import java.io.File
 
 /**
@@ -96,13 +98,13 @@ internal class MainChromeController(
     private lateinit var textSelectionCount: TextView
 
     private lateinit var fabColumn: View
-    private lateinit var fabBasketWrap: View
-    private lateinit var fabBasket: FloatingActionButton
-    private lateinit var textBasketBadge: TextView
-    private lateinit var fabClipboardWrap: View
-    private lateinit var fabClipboard: FloatingActionButton
-    private lateinit var textClipboardBadge: TextView
+    private lateinit var fabTrayWrap: View
+    private lateinit var fabTray: FloatingActionButton
+    private lateinit var textTrayBadge: TextView
     private lateinit var fabMain: FloatingActionButton
+
+    /** Last tray state rendered, so the FAB icon/tint is only re-themed when the source changes. */
+    private var renderedTrayKind: TrayFab.Kind? = null
 
     private var topNoticeCard: MaterialCardView? = null
     private var hideTopNoticeRunnable: Runnable? = null
@@ -115,8 +117,8 @@ internal class MainChromeController(
             tabSearch = tabSearch,
             fabColumn = fabColumn,
             fabMain = fabMain,
-            fabClipboardWrap = fabClipboardWrap,
-            fabClipboard = fabClipboard
+            fabTrayWrap = fabTrayWrap,
+            fabTray = fabTray
         )
     }
 
@@ -159,12 +161,9 @@ internal class MainChromeController(
         textSelectionCount = activity.findViewById(R.id.text_selection_count)
 
         fabColumn = activity.findViewById(R.id.fab_column)
-        fabBasketWrap = activity.findViewById(R.id.fab_basket_wrap)
-        fabBasket = activity.findViewById(R.id.fab_basket)
-        textBasketBadge = activity.findViewById(R.id.text_basket_badge)
-        fabClipboardWrap = activity.findViewById(R.id.fab_clipboard_wrap)
-        fabClipboard = activity.findViewById(R.id.fab_clipboard)
-        textClipboardBadge = activity.findViewById(R.id.text_clipboard_badge)
+        fabTrayWrap = activity.findViewById(R.id.fab_tray_wrap)
+        fabTray = activity.findViewById(R.id.fab_tray)
+        textTrayBadge = activity.findViewById(R.id.text_tray_badge)
         fabMain = activity.findViewById(R.id.fab_main)
         defaultDrawerCd = btnDrawer.contentDescription
 
@@ -336,7 +335,6 @@ internal class MainChromeController(
             if (activity.hasActiveSelection()) activity.endSelection()
         }
 
-        val openClipboard = View.OnClickListener { MainDialogs.showClipboardDialog(activity) }
         val quickPasteOrBrowse = View.OnLongClickListener {
             val fb = activity.folderBrowse()
             if (activity.nav.currentScreen == Screen.BROWSE && fb != null &&
@@ -348,8 +346,20 @@ internal class MainChromeController(
             }
             true
         }
-        fabClipboard.setOnClickListener(openClipboard)
-        fabClipboard.setOnLongClickListener(quickPasteOrBrowse)
+        fabTray.setOnClickListener {
+            val kind = TrayFab.kindOf(FileOps.clipboard.size, DropBasket.count(activity)) ?: return@setOnClickListener
+            TrayFab.onClick(activity, kind)
+        }
+        fabTray.setOnLongClickListener {
+            val kind = TrayFab.kindOf(FileOps.clipboard.size, DropBasket.count(activity))
+            if (kind == TrayFab.Kind.BASKET) {
+                val items = DropBasket.items(activity)
+                if (items.isNotEmpty()) WifiTransferSheet.show(activity, items)
+            } else {
+                quickPasteOrBrowse.onLongClick(it)
+            }
+            true
+        }
         fabMain.setOnClickListener {
             if (activity.nav.currentScreen == Screen.VAULT) {
                 activity.onFabMainClicked()
@@ -772,11 +782,38 @@ internal class MainChromeController(
             )
         val clipCount = FileOps.clipboard.size
         val basketCount = DropBasket.count(activity)
-        val showClipboardFab = !activity.isPickerMode && !selecting && !showingSearchFlip &&
-            clipCount > 0 && (onHome || onFolderBrowse || onCategoryView)
-        fabBasketWrap.visibility = View.GONE
-        fabClipboardWrap.visibility = if (showClipboardFab) View.VISIBLE else View.GONE
-        textClipboardBadge.text = if (clipCount > 99) "99+" else clipCount.toString()
+        val trayKind = if (activity.isPickerMode || selecting || showingSearchFlip ||
+            !(onHome || onFolderBrowse || onCategoryView)
+        ) {
+            null
+        } else {
+            TrayFab.kindOf(clipCount, basketCount)
+        }
+        val showTrayFab = trayKind != null
+        fabTrayWrap.visibility = if (showTrayFab) View.VISIBLE else View.GONE
+        if (trayKind != null) {
+            val total = when (trayKind) {
+                TrayFab.Kind.CLIPBOARD -> clipCount
+                TrayFab.Kind.BASKET -> basketCount
+                TrayFab.Kind.BOTH -> clipCount + basketCount
+            }
+            val wantedIcon = TrayFab.iconFor(trayKind)
+            if (renderedTrayKind != trayKind) {
+                renderedTrayKind = trayKind
+                fabTray.setImageResource(wantedIcon)
+                val (containerAttr, onAttr) = TrayFab.colorAttrs(trayKind)
+                fabTray.backgroundTintList = ColorStateList.valueOf(
+                    ThemeHelper.resolveColor(activity, containerAttr)
+                )
+                fabTray.imageTintList = ColorStateList.valueOf(
+                    ThemeHelper.resolveColor(activity, onAttr)
+                )
+                fabTray.contentDescription = TrayFab.contentDescription(activity, trayKind)
+            }
+            textTrayBadge.text = if (total > 99) "99+" else total.toString()
+        } else {
+            renderedTrayKind = null
+        }
 
         fabMain.setImageResource(if (inArchive) R.drawable.ic_extract else R.drawable.ic_add)
         fabMain.contentDescription = when {
@@ -785,7 +822,11 @@ internal class MainChromeController(
             else -> activity.getString(R.string.action_more_actions)
         }
         (fabMain.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            val gap = if (showClipboardFab && showMainFab) (8 * activity.resources.displayMetrics.density).toInt() else 0
+            val gap = if (showTrayFab && showMainFab) {
+                (8 * activity.resources.displayMetrics.density).toInt()
+            } else {
+                0
+            }
             if (lp.topMargin != gap) {
                 lp.topMargin = gap
                 fabMain.layoutParams = lp
@@ -805,7 +846,7 @@ internal class MainChromeController(
         bottomAutoHide.syncFromChrome(
             contextKey = autoHideContextKey,
             showBottomBar = nextBottomMode == 1,
-            showAnyFab = showMainFab || showClipboardFab,
+            showAnyFab = showMainFab || showTrayFab,
             selecting = selecting
         )
         SupaBeamRadarBanner.syncVisibility(activity)

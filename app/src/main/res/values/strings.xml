@@ -110,6 +110,7 @@
     <string name="settings_show_hidden">Show hidden files</string>
     <string name="settings_show_extensions">Show file extensions</string>
     <string name="settings_confirm_delete">Confirm before delete</string>
+    <string name="settings_save_search_history">Save search history</string>
     <string name="settings_about">About SupaFile</string>
     <string name="settings_version">Version 1.0</string>
     <string name="settings_version_value">Version %1$s</string>
@@ -322,6 +323,10 @@
     <string name="search_no_results_body">No matches for “%1$s”. Some document contents may not be indexed.</string>
     <string name="search_no_filter_results">No %1$s in these results. Tap All to widen it.</string>
     <string name="search_content_scanning">Scanning inside documents…</string>
+    <string name="search_recent_queries">Recent searches</string>
+    <string name="search_recent_queries_cleared">Recent searches cleared</string>
+    <string name="search_recent_query_removed">Removed “%1$s” from recent searches</string>
+    <string name="action_clear">Clear</string>
     <string name="search_clear">Clear search</string>
     <string name="search_chip_count">%1$s %2$d</string>
     <plurals name="search_results">
@@ -518,6 +523,13 @@
 
     <!-- Everyday productivity: Home hub, Reading progress, Starred & Drop Basket -->
     <string name="section_starred">Quick access</string>
+    <string name="section_recent">Recently opened</string>
+    <string name="action_clear_recent">Clear</string>
+    <string name="msg_recent_cleared">Recently opened cleared</string>
+    <string name="time_just_now">Just now</string>
+    <string name="time_minutes_ago">%1$d min ago</string>
+    <string name="time_hours_ago">%1$d h ago</string>
+    <string name="time_days_ago">%1$d d ago</string>
     <string name="date_section_today">Today</string>
     <string name="date_section_yesterday">Yesterday</string>
     <string name="date_section_this_week">Earlier this week</string>
@@ -530,7 +542,9 @@
     <string name="msg_resumed_page">Resumed at page %1$d</string>
 
     <string name="basket_title">Drop Basket</string>
-    <string name="basket_subtitle_count">%1$d file(s) ready to Beam, Vault, or share</string>
+    <string name="tray_title">Pending items</string>
+    <string name="tray_clipboard_row">Clipboard · %1$d item(s)</string>
+    <string name="tray_basket_row">Drop Basket · %1$d item(s)</string>
     <string name="action_add_to_basket">Add to Drop Basket</string>
     <string name="action_remove_from_basket">Remove from Drop Basket</string>
     <string name="action_clear_basket">Clear</string>
