@@ -4,8 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.graphics.RectF
-import com.google.android.gms.common.moduleinstall.ModuleInstall
-import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
@@ -20,8 +18,19 @@ import kotlin.math.roundToInt
 /**
  * On-device OCR helper for embedding invisible searchable PDF text layers (`3 Tr`) when saving
  * photos/scans to PDF and for searching legacy image-only PDFs inside `PdfActivity`.
+ *
+ * The bundled ML Kit model is linked into the APK, so recognition needs neither Google Play
+ * Services nor a first-run model download and therefore works on Huawei, Fire OS and other
+ * de-Googled devices.
+ *
+ * Callers that persist results (the document index) must distinguish "the engine could not run"
+ * from "the page genuinely has no text", or a single transient failure would be cached as an
+ * empty document forever. [recognize] returns that distinction explicitly.
  */
 object PdfOcrEngine {
+
+    /** Hard ceiling for a single page, so a wedged recognizer can never stall an index run. */
+    private const val OCR_TIMEOUT_SECONDS = 15L
 
     /** Normalized `[0..1]` top-down text run on a page image. */
     data class PdfTextRun(
@@ -32,39 +41,46 @@ object PdfOcrEngine {
         val normBottom: Float
     )
 
-    private val warmUpRequested = AtomicBoolean(false)
-    private val moduleReady = AtomicBoolean(false)
+    /** Outcome of reading a page: either text runs, or a reason the engine produced nothing. */
+    sealed interface OcrResult {
+        /** The engine ran and read [runs] (possibly empty for a blank page). */
+        data class Read(val runs: List<PdfTextRun>) : OcrResult
 
-    /** Requests Google Play Services to ensure the on-device OCR module is ready (including sideloaded APKs). */
+        /**
+         * The engine never ran — cancelled, unusable bitmap, or an unexpected failure. Nothing may
+         * be cached for this page, because a retry could still yield text.
+         */
+        data object Unavailable : OcrResult
+    }
+
+    private val warmUpRequested = AtomicBoolean(false)
+
+    /**
+     * Validates that the bundled recognizer can be constructed. Cheap and offline — kept so
+     * call sites stay unchanged, but there is no module to download any more.
+     */
     fun warmUp(context: Context) {
         if (!warmUpRequested.compareAndSet(false, true)) return
-        val appCtx = context.applicationContext
         AppExecutors.io {
-            val ready = runCatching {
-                val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-                try {
-                    val req = ModuleInstallRequest.newBuilder().addApi(recognizer).build()
-                    Tasks.await(ModuleInstall.getClient(appCtx).installModules(req), 6L, TimeUnit.SECONDS)
-                    true
-                } finally {
-                    recognizer.close()
-                }
-            }.getOrDefault(false)
-            if (ready) moduleReady.set(true) else warmUpRequested.set(false)
+            runCatching {
+                TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).close()
+            }.onFailure { warmUpRequested.set(false) }
         }
     }
 
     /**
      * Recognizes positioned text runs on [bitmap] on a background thread.
-     * Degrades cleanly to `emptyList()` if Play Services OCR is unavailable or [cancelled].
+     *
+     * Returns [OcrResult.Unavailable] when the engine could not run, so an empty list always means
+     * "this page has no text" rather than "something went wrong". [recognizeTextRuns] is the
+     * lenient wrapper for callers that only need the runs.
      */
-    fun recognizeTextRuns(
-        context: Context?,
+    fun recognize(
         bitmap: Bitmap,
         cancelled: AtomicBoolean = AtomicBoolean(false)
-    ): List<PdfTextRun> {
+    ): OcrResult {
         if (cancelled.get() || bitmap.isRecycled || bitmap.width < 8 || bitmap.height < 8) {
-            return emptyList()
+            return OcrResult.Unavailable
         }
         var scaled: Bitmap? = null
         return try {
@@ -82,43 +98,39 @@ object PdfOcrEngine {
             }
 
             val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-            try {
-                if (context != null && !moduleReady.get()) {
-                    runCatching {
-                        val req = ModuleInstallRequest.newBuilder().addApi(recognizer).build()
-                        Tasks.await(
-                            ModuleInstall.getClient(context.applicationContext).installModules(req),
-                            4L,
-                            TimeUnit.SECONDS
-                        )
-                        moduleReady.set(true)
-                    }
-                }
-                val input = InputImage.fromBitmap(target, 0)
-                val visionText = try {
-                    Tasks.await(recognizer.process(input), 8L, TimeUnit.SECONDS)
-                } catch (firstErr: Throwable) {
-                    if (cancelled.get()) return emptyList()
-                    val msg = firstErr.message.orEmpty() + " " + (firstErr.cause?.message.orEmpty())
-                    if (msg.contains("Waiting for the text optional module", ignoreCase = true) ||
-                        msg.contains("module", ignoreCase = true)
-                    ) {
-                        Thread.sleep(900L)
-                        Tasks.await(recognizer.process(input), 8L, TimeUnit.SECONDS)
-                    } else {
-                        throw firstErr
-                    }
-                }
-                if (cancelled.get() || visionText == null) return emptyList()
-                extractRunsFromVisionText(visionText, target.width, target.height)
+            val visionText = try {
+                Tasks.await(
+                    recognizer.process(InputImage.fromBitmap(target, 0)),
+                    OCR_TIMEOUT_SECONDS,
+                    TimeUnit.SECONDS
+                )
+            } catch (_: Throwable) {
+                return OcrResult.Unavailable
             } finally {
                 runCatching { recognizer.close() }
             }
+            if (cancelled.get() || visionText == null) return OcrResult.Unavailable
+            OcrResult.Read(extractRunsFromVisionText(visionText, target.width, target.height))
         } catch (_: Throwable) {
-            emptyList()
+            OcrResult.Unavailable
         } finally {
             scaled?.recycle()
         }
+    }
+
+    /**
+     * Recognizes positioned text runs on [bitmap] on a background thread.
+     * Degrades cleanly to `emptyList()` when the engine is unavailable or [cancelled].
+     *
+     * Prefer [recognize] wherever the result is persisted.
+     */
+    fun recognizeTextRuns(
+        context: Context?,
+        bitmap: Bitmap,
+        cancelled: AtomicBoolean = AtomicBoolean(false)
+    ): List<PdfTextRun> = when (val r = recognize(bitmap, cancelled)) {
+        is OcrResult.Read -> r.runs
+        OcrResult.Unavailable -> emptyList()
     }
 
     private fun extractRunsFromVisionText(
@@ -258,4 +270,3 @@ object PdfOcrEngine {
     fun findRunMatches(runs: List<PdfTextRun>, needle: String): List<RectF> =
         findRunMatchBoxes(runs, needle).map { RectF(it[0], it[1], it[2], it[3]) }
 }
-

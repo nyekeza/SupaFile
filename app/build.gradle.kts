@@ -47,11 +47,36 @@ android {
         applicationId = "com.supafile.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.3.0"
 
         vectorDrawables {
             useSupportLibrary = true
+        }
+
+        // ARM only, for every build type. No shipping phone or tablet is x86, and
+        // emulators are not a supported install path, so x86 and x86_64 are dropped
+        // here rather than in each consuming task.
+        //
+        // This filter must apply to debug too: the bundled ML Kit OCR payload is a
+        // single libmlkit_google_ocr_pipeline.so per ABI - 11.1 MB for arm64-v8a and
+        // 6.8 MB for armeabi-v7a, versus 23.2 MB for the two x86 ABIs that no target
+        // device can load. None of it is compressible or shrinkable.
+        ndk {
+            abiFilters.clear()
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
+    }
+
+    // Per-ABI release APKs, built only when -PabiSplits is passed, which the
+    // release workflow does. Debug stays a single APK so the IDE has one
+    // unambiguous artifact to install.
+    splits {
+        abi {
+            isEnable = providers.gradleProperty("abiSplits").isPresent
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
         }
     }
 

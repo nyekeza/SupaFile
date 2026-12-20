@@ -62,7 +62,7 @@ jobs:
           echo "slug=$slug" >> "$GITHUB_OUTPUT"
           echo "Release version: $version (asset name uses $slug)"
       - name: Build optimized release and run unit tests
-        run: chmod +x gradlew && ./gradlew --no-daemon :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
+        run: chmod +x gradlew && ./gradlew --no-daemon :app:testDebugUnitTest :app:lintRelease :app:assembleRelease -PabiSplits
       - name: Sign and verify APK
         env:
           VERSION: ${{ steps.version.outputs.slug }}
@@ -113,16 +113,41 @@ jobs:
           esac
           tools="$ANDROID_HOME/build-tools/36.0.0"
           mkdir -p release
-          "$tools/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$tools/apksigner" sign --ks "$RUNNER_TEMP/supafile-release.keystore" \
-            --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
-            --out "release/SupaFile-$VERSION.apk" "$RUNNER_TEMP/aligned.apk"
-          "$tools/apksigner" verify --verbose --print-certs "release/SupaFile-$VERSION.apk"
-          (cd release && sha256sum "SupaFile-$VERSION.apk" > SHA256SUMS.txt)
+          shopt -s nullglob
+          unsplit=(app/build/outputs/apk/release/app-release-unsigned.apk)
+          split=(app/build/outputs/apk/release/app-*-release-unsigned.apk)
+          if (( ${#split[@]} > 0 )); then
+            targets=("${split[@]}")
+          elif (( ${#unsplit[@]} > 0 )); then
+            # Splits disabled: fall back to the single universal APK.
+            targets=("${unsplit[@]}")
+          else
+            echo "No release APK produced under app/build/outputs/apk/release/." >&2
+            exit 1
+          fi
+          for apk in "${targets[@]}"; do
+            abi=""
+            if [[ "$(basename "$apk")" =~ ^app-([a-z0-9_-]+)-release-unsigned\.apk$ ]]; then
+              abi="${BASH_REMATCH[1]}"
+            fi
+            if [[ -n "$abi" ]]; then
+              out="SupaFile-$VERSION-$abi.apk"
+            else
+              out="SupaFile-$VERSION.apk"
+            fi
+            echo "Signing $(basename "$apk") -> $out"
+            "$tools/zipalign" -f -P 16 4 "$apk" "$RUNNER_TEMP/aligned.apk"
+            "$tools/apksigner" sign --ks "$RUNNER_TEMP/supafile-release.keystore" \
+              --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+              --out "release/$out" "$RUNNER_TEMP/aligned.apk"
+            "$tools/apksigner" verify --verbose --print-certs "release/$out" >/dev/null
+          done
+          (cd release && sha256sum SupaFile-*.apk > SHA256SUMS.txt)
+          ls -l release
       - name: Attest build provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: release/SupaFile-${{ steps.version.outputs.slug }}.apk
+          subject-path: release/SupaFile-*.apk
       - name: Upload signed APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -143,15 +168,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          assets=("release/SupaFile-${{ steps.version.outputs.slug }}.apk" release/SHA256SUMS.txt)
+          shopt -s nullglob
+          apks=(release/SupaFile-*.apk)
+          if (( ${#apks[@]} == 0 )); then
+            echo "No signed APKs found in release/." >&2
+            exit 1
+          fi
+          assets=("${apks[@]}" release/SHA256SUMS.txt)
+          echo "Publishing: ${assets[*]}"
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             echo "Release $GITHUB_REF_NAME already exists; replacing its assets in place."
             gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
             gh release edit "$GITHUB_REF_NAME" --draft=false --verify-tag
-            if gh release view "$GITHUB_REF_NAME" --json assets -q '.assets[].name' | grep -qx 'SupaFile-release.apk'; then
-              echo "Removing SupaFile-release.apk, left behind by the pre-versioned naming scheme."
-              gh release delete-asset "$GITHUB_REF_NAME" SupaFile-release.apk -y
-            fi
+            # Assets from the single-universal-APK era are now stale: the same
+            # name no longer matches anything this workflow produces.
+            while IFS= read -r old; do
+              [[ -z "$old" ]] && continue
+              echo "Removing stale asset $old"
+              gh release delete-asset "$GITHUB_REF_NAME" "$old" -y
+            done < <(gh release view "$GITHUB_REF_NAME" --json assets -q '.assets[].name' \
+              | grep -E '^SupaFile-.*\.apk$' \
+              | grep -vE '-(arm64-v8a|armeabi-v7a)\.apk$' || true)
           else
             gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --generate-notes
           fi

@@ -12,7 +12,7 @@ transition = "1.6.0"
 startupRuntime = "1.1.1"
 interpolator = "1.0.0"
 libarchive = "1.1.7"
-mlkitTextRecognition = "19.0.1"
+mlkitTextRecognition = "16.0.1"
 junit = "4.13.2"
 
 [libraries]
@@ -26,7 +26,7 @@ androidx-transition = { group = "androidx.transition", name = "transition", vers
 androidx-startup-runtime = { group = "androidx.startup", name = "startup-runtime", version.ref = "startupRuntime" }
 androidx-interpolator = { group = "androidx.interpolator", name = "interpolator", version.ref = "interpolator" }
 libarchive = { group = "me.zhanghai.android.libarchive", name = "library", version.ref = "libarchive" }
-mlkit-text-recognition = { group = "com.google.android.gms", name = "play-services-mlkit-text-recognition", version.ref = "mlkitTextRecognition" }
+mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitTextRecognition" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

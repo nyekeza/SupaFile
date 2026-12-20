@@ -104,8 +104,10 @@ The Gradle dependency graph is submitted on every push by `.github/workflows/dep
 
 The tag must match `versionName`: `versionName = "1.1"` accepts the tag `v1.1` or `v1.1.0`, and any other tag fails the run before the build starts. Without that check a stray tag would label an APK with a version it does not contain.
 
-A tag push publishes the release directly — the workflow attaches the APK and checksum and publishes it, so there is no draft to review and nothing to publish by hand. If a release for that tag already exists, the workflow replaces its assets in place instead of creating a second release. The APK is named after the version, so tag `v1.2.0` uploads `SupaFile-v1.2.0.apk`; a manual run off a tag takes the version from `versionName`. `SHA256SUMS.txt` names the same file, so `sha256sum -c` keeps working.
+A tag push publishes the release directly — the workflow attaches the APKs and checksum and publishes it, so there is no draft to review and nothing to publish by hand. If a release for that tag already exists, the workflow replaces its assets in place instead of creating a second release.
 
-The workflow runs unit tests, builds, signs and verifies the APK, attests its provenance, and uploads the APK, checksum and R8 mapping. Retain each mapping separately for crash analysis; workflow artifacts expire.
+Since 1.3.0 the workflow builds with `-PabiSplits` and publishes one APK per ABI, `<version>-arm64-v8a` and `<version>-armeabi-v7a` (tag `v1.3.0` uploads `SupaFile-v1.3.0-arm64-v8a.apk` and `SupaFile-v1.3.0-armeabi-v7a.apk`). Only ARM ABIs are built: `defaultConfig.ndk.abiFilters` drops x86 and x86_64 for every build type, because the bundled OCR model is roughly 11 MB of native code per ABI and no shipping device runs x86. `SHA256SUMS.txt` covers every APK, so `sha256sum -c` keeps working. A manual run off a tag takes the version from `versionName`.
+
+The workflow runs unit tests, builds, signs and verifies every APK, attests their provenance, and uploads the APKs, checksum and R8 mapping. Retain each mapping separately for crash analysis; workflow artifacts expire.
 
 Back up the signing key and passwords securely. Updates must use the same signing key; never commit signing material. Builds and release behavior should be verified on a device.
