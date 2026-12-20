@@ -55,6 +55,23 @@ android {
         }
     }
 
+    // Per-ABI APKs are built only when -PabiSplits is passed, which the release
+    // workflow does. On-device debug builds stay a single APK so the IDE keeps
+    // one unambiguous artifact to install.
+    //
+    // ARM only. No shipping phone or tablet is x86, and emulators are not a
+    // supported install path, so both x86 and x86_64 are excluded. Native
+    // libraries here (libarchive, the bundled ML Kit OCR model) are not
+    // compressed or shrunk, so every ABI included costs real download size.
+    splits {
+        abi {
+            isEnable = providers.gradleProperty("abiSplits").isPresent
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
