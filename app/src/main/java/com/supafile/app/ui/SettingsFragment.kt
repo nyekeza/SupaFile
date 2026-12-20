@@ -16,6 +16,7 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.supafile.app.MainActivity
 import com.supafile.app.R
+import com.supafile.app.engine.RecentSearches
 import com.supafile.app.util.Notify
 import com.supafile.app.util.ThemeHelper
 
@@ -86,6 +87,13 @@ class SettingsFragment : Fragment() {
         switchConfirm.isChecked = prefs.confirmDelete
         switchConfirm.setOnCheckedChangeListener { _, checked ->
             prefs.confirmDelete = checked
+        }
+
+        val switchSearchHistory: MaterialSwitch = view.findViewById(R.id.switch_search_history)
+        switchSearchHistory.isChecked = prefs.saveSearchHistory
+        switchSearchHistory.setOnCheckedChangeListener { _, checked ->
+            prefs.saveSearchHistory = checked
+            if (!checked) RecentSearches.clear(requireContext())
         }
 
         view.findViewById<View>(R.id.row_settings_permissions)?.setOnClickListener {

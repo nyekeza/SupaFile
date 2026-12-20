@@ -454,6 +454,15 @@ object ReadingHub {
         notifyChanged()
     }
 
+    /** Empties the "Recently opened" feed without touching stars or reading progress. */
+    @Synchronized
+    fun clearRecent(context: Context) {
+        val app = context.applicationContext
+        if (readRecentPaths(app).isEmpty()) return
+        writeRecentPaths(app, emptyList())
+        notifyChanged()
+    }
+
     fun recentFiles(context: Context, prefs: AppPrefs, limit: Int = 12): List<FileItem> {
         val paths = synchronized(this) { readRecentPaths(context) }
         if (paths.isEmpty()) return emptyList()

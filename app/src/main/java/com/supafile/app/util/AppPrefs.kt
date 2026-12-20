@@ -35,6 +35,11 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_CONFIRM, true)
         set(v) = prefs.edit().putBoolean(KEY_CONFIRM, v).apply()
 
+    /** When true, committed search terms are remembered for the search empty state. */
+    var saveSearchHistory: Boolean
+        get() = prefs.getBoolean(KEY_SEARCH_HISTORY, true)
+        set(v) = prefs.edit().putBoolean(KEY_SEARCH_HISTORY, v).apply()
+
     /** LIST · GRID */
     var viewMode: String
         get() = prefs.getString(KEY_VIEW, "LIST") ?: "LIST"
@@ -313,6 +318,7 @@ class AppPrefs(context: Context) {
         private const val KEY_HIDDEN = "show_hidden"
         private const val KEY_EXT = "show_ext"
         private const val KEY_CONFIRM = "confirm_delete"
+        private const val KEY_SEARCH_HISTORY = "save_search_history"
         private const val KEY_VIEW = "view_mode"
         private const val KEY_TEXT_SCALE = "text_scale"
         private const val KEY_COLUMNS = "grid_columns"

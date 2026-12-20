@@ -22,8 +22,8 @@ internal class BottomChromeAutoHide(
     private val tabSearch: View,
     private val fabColumn: View,
     private val fabMain: View,
-    private val fabClipboardWrap: View,
-    private val fabClipboard: View
+    private val fabTrayWrap: View,
+    private val fabTray: View
 ) {
 
     var isHidden: Boolean = false
@@ -217,9 +217,9 @@ internal class BottomChromeAutoHide(
         tabBrowse.isClickable = enabled
         tabSearch.isClickable = enabled
         fabMain.isClickable = enabled
-        fabClipboard.isClickable = enabled
-        fabClipboardWrap.isClickable = enabled
-        fabClipboardWrap.isLongClickable = enabled
+        fabTray.isClickable = enabled
+        fabTrayWrap.isClickable = enabled
+        fabTrayWrap.isLongClickable = enabled
     }
 
     companion object {

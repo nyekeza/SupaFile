@@ -24,6 +24,28 @@ All notable changes to SupaFile are recorded here. The format follows
 
 ### Added
 
+- The clipboard and Drop Basket Floating Action Buttons are now a single contextual
+  "pending items" FAB, so the bottom-right stack stays at two buttons. It shows the
+  clipboard icon when only the clipboard has items, the basket icon when only the
+  basket does, and a combined icon/badge when both are populated (tap then offers
+  one row per source with its own count). Long-press keeps "paste here" for the
+  clipboard and starts a SupaBeam send of the batch for the basket. With the FAB
+  available on both Home and Browse, the Drop Basket banner card on Home is gone.
+- The Drop Basket icon is now a filled Material Symbols shopping basket, replacing
+  the old box-with-arrow glyph that read as "archive" or "download".
+- Search now reminds you what you looked for last: your last five committed search
+  terms appear as a "Recent searches" chip row pinned directly above the type
+  chips, and disappear the moment you type. Queries are only remembered at a
+  deliberate commit (opening a result, pressing the keyboard search key, or
+  switching a type chip), so typing a word never leaves its prefixes behind.
+  Individual terms can be dropped with a long-press, there is a Clear action, and
+  a new "Save search history" switch in Settings turns the whole feature off and
+  wipes what was stored.
+- Home now shows a "Recently opened" row (up to 12 cards, most recent first)
+  with real previews — photo thumbnails, video frames, PDF first pages and audio
+  album art — plus a one-tap Clear action. It draws from the existing
+  recent-files history, respects hidden/locked-folder settings, and filters to
+  the active MIME type in the system file picker.
 - Unit tests for WebDAV href resolution and URL path percent-decoding.
 
 ### Fixed
