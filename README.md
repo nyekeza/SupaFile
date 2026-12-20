@@ -22,9 +22,11 @@ SupaFile replaces the pile of apps you installed to deal with files: **SupaBeam*
 ## ⬇️ Download
 
 1. Open the [latest release](https://github.com/nyekeza/SupaFile/releases/latest).
-2. Under **Assets**, download the `.apk` file. Releases are named `SupaFile-v<version>.apk`; releases published before 1.1 used `SupaFile-release.apk`.
+2. Under **Assets**, download the `.apk` that matches your phone's CPU: `SupaFile-v<version>-arm64-v8a.apk` for any phone made since roughly 2016, `SupaFile-v<version>-armeabi-v7a.apk` for older 32-bit devices. Releases published before 1.3 shipped a single `SupaFile-v<version>.apk`, and releases before 1.1 used `SupaFile-release.apk`.
 3. Allow installation from your browser or file manager when Android asks.
 4. Open SupaFile and grant storage access when prompted.
+
+If you install the wrong variant Android reports an ABI mismatch, so there is no risk of a broken install — just download the other file. Only ARM builds are published; x86 phones and emulators are not supported.
 
 Requires Android 10 (API 29) or newer.
 
@@ -37,7 +39,7 @@ sha256sum -c SHA256SUMS.txt
 The APK is signed with the project's release key, so updates must come from this repository — a build signed with another key cannot install over it. Each release also carries a signed build-provenance attestation linking the APK digest to the commit and workflow run that produced it:
 
 ```sh
-gh attestation verify SupaFile-v1.1.0.apk --repo nyekeza/SupaFile
+gh attestation verify SupaFile-v1.3.0-arm64-v8a.apk --repo nyekeza/SupaFile
 ```
 
 ## ✨ Features
@@ -109,7 +111,7 @@ Your phone already holds the files. SupaBeam turns it into its own Wi-Fi hotspot
 ## ⚠️ Known limitations
 
 - The SupaBeam browser portal serves over unencrypted HTTP on the local network. Use it only on a trusted network.
-- OCR uses Google Play Services and may need an initial model download before it works.
+- OCR is fully on-device and needs neither Google Play Services nor an internet connection, so it works on Huawei and other devices without Google apps.
 
 ## 🐞 Reporting problems
 
@@ -139,4 +141,4 @@ SupaFile is provided "as is", without warranty of any kind, to the extent permit
 
 For commercial licensing enquiries, contact the maintainer through GitHub.
 
-**Third-party notice:** OCR uses Google's ML Kit from Google Play Services. A replacement OCR engine is planned; all other libraries are licensed under compatible terms.
+**Third-party notice:** OCR uses Google's ML Kit text recognition, with the model bundled into the APK. All libraries are licensed under compatible terms.

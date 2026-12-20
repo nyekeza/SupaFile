@@ -375,11 +375,6 @@
             android:name=".engine.FileTaskService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
-
-        <!-- Pre-provision on-device ML Kit OCR so Save-as-PDF embeds searchable text layers -->
-        <meta-data
-            android:name="com.google.mlkit.vision.DEPENDENCIES"
-            android:value="ocr" />
     </application>
 </manifest>
 

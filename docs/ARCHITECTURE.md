@@ -36,7 +36,7 @@ A file-by-file reference for the SupaFile source tree. For an overview and insta
 #### Document Search, PDF Toolkit & OCR
 - **`DocSearch.kt`** — Offline document content search engine coordinating `doc_fts` indexing, instant single-file indexing on save, and snippet generation.
 - **`PdfTextExtractor.kt`** — Zero-dependency PDF stream parser supporting Flate compression, PNG predictors, `/ObjStm`, `/ToUnicode` CMaps, and `BT..ET` operators.
-- **`PdfOcrEngine.kt`** — On-device ML Kit OCR wrapper (with `ModuleInstall` provisioning for sideloaded APKs) producing normalized `[0..1]` text runs and search highlight boxes.
+- **`PdfOcrEngine.kt`** — On-device ML Kit OCR wrapper. The model is bundled into the APK, so recognition needs no Play Services and no first-run download. Produces normalized `[0..1]` text runs and search highlight boxes, and reports `OcrResult.Unavailable` separately from a genuinely empty page so callers that persist results never cache a transient failure.
 - **`DocumentTools.kt`** — Creates/combines PDFs with `/DCTDecode` JPEGs and front-loaded `3 Tr` searchable text layers, runs 8-DOF perspective quad warping and auto-edge detection, whitens photographed paper, signs/extracts PDFs, and converts images to `.jpg`.
 - **`OfficeDocParser.kt`** — Extracts structured prose, tables, and slides from `.docx`, `.xlsx`, `.pptx`, `.odt`, `.ods`, `.odp`, `.epub`, `.rtf`, legacy binary Office, and plain text.
 - **`SmartFileNamer.kt`** — Generates human-readable rename suggestions from document headings/text when renaming cryptic files like `DOC-20261206-WA0019.pdf`.

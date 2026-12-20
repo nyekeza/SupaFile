@@ -6,6 +6,8 @@ All notable changes to SupaFile are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-20
+
 ### Changed
 
 - SupaFile is now licensed under the GNU General Public License v3.0
@@ -33,6 +35,12 @@ All notable changes to SupaFile are recorded here. The format follows
   available on both Home and Browse, the Drop Basket banner card on Home is gone.
 - The Drop Basket icon is now a filled Material Symbols shopping basket, replacing
   the old box-with-arrow glyph that read as "archive" or "download".
+- OCR now runs on a model bundled inside the APK instead of one downloaded through
+  Google Play Services, so recognition works on Huawei, Fire OS and other devices
+  without Google apps, with no first-run download and no online round trip.
+- Releases now ship per-ABI APKs (`arm64-v8a`, `armeabi-v7a`) instead of
+  one universal build. A phone downloads only the native libraries it can run,
+  which keeps the download close to its previous size despite the bundled OCR model.
 - Search now reminds you what you looked for last: your last five committed search
   terms appear as a "Recent searches" chip row pinned directly above the type
   chips, and disappear the moment you type. Queries are only remembered at a
