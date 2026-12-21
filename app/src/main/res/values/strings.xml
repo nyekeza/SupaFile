@@ -173,6 +173,7 @@
     <string name="view_medium">Medium</string>
     <string name="view_large">Large</string>
     <string name="view_show_sizes">Show file &amp; folder size</string>
+    <string name="view_group_dates">Group by date when sorted by date</string>
     <string name="action_more">More options</string>
     <string name="action_more_actions">Actions</string>
     <string name="media_previous">Previous file</string>

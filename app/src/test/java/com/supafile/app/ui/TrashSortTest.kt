@@ -2,6 +2,7 @@ package com.supafile.app.ui
 
 import com.supafile.app.model.FileItem
 import com.supafile.app.model.SortMode
+import com.supafile.app.model.SortState
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -16,7 +17,7 @@ class TrashSortTest {
         )
         val sizes = mapOf("/d" to 200L, "/d2" to 2L)
         fun names(mode: SortMode, ascending: Boolean) =
-            DirSnapshotCache.sortItems(items, sizes, mode, ascending).map { it.name }
+            DirSnapshotCache.sortItems(items, sizes, SortState(mode, ascending)).map { it.name }
         assertEquals(listOf("folder", "folder2", "alpha", "zeta"), names(SortMode.NAME, true))
         assertEquals(listOf("folder2", "folder", "zeta", "alpha"), names(SortMode.NAME, false))
         assertEquals(listOf("folder2", "folder", "alpha", "zeta"), names(SortMode.DATE, true))

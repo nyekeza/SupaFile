@@ -39,7 +39,6 @@ import com.supafile.app.engine.VaultManager
 import com.supafile.app.model.Category
 import com.supafile.app.model.FileItem
 import com.supafile.app.model.FileUtils
-import com.supafile.app.model.SortMode
 import com.supafile.app.util.AppExecutors
 import com.supafile.app.util.AppPrefs
 import com.supafile.app.util.BiometricAuth
@@ -486,16 +485,8 @@ class ViewerChrome private constructor(
             val includeHidden = prefs.showHidden || targetFile.name.startsWith(".")
             val filtered = FileUtils.listChildren(folder, showHidden = includeHidden)
                 .filter { !it.isDirectory && FileUtils.categoryOf(it) == category }
-            val (modeName, asc) = if (
-                !prefs.hasExplicitSortFor(folder) &&
-                (category == Category.IMAGES || category == Category.VIDEOS)
-            ) {
-                prefs.sortForCategory(category.name)
-            } else {
-                prefs.sortFor(folder)
-            }
-            val mode = runCatching { SortMode.valueOf(modeName) }.getOrDefault(SortMode.NAME)
-            val sorted = FileUtils.sortItems(filtered, mode, asc)
+            val sortState = prefs.sort
+            val sorted = FileUtils.sortItems(filtered, sortState.mode, sortState.ascending)
             return if (sorted.any { it.path == targetFile.absolutePath } || !targetFile.isFile) {
                 sorted
             } else {

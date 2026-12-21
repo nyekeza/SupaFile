@@ -29,6 +29,9 @@ import com.supafile.app.model.Category
 import com.supafile.app.model.FileItem
 import com.supafile.app.model.FileUtils
 import com.supafile.app.model.SortMode
+import com.supafile.app.model.SortKey
+import com.supafile.app.model.SortOrder
+import com.supafile.app.model.SortState
 import com.supafile.app.model.ViewMode
 import com.supafile.app.util.AppExecutors
 import com.supafile.app.util.BiometricAuth
@@ -72,9 +75,9 @@ class VaultFragment : Fragment(), ListHost {
 
     private var currentVaultFolder: String = ""
     private var searchQuery: String = ""
-    private var sortMode: SortMode = SortMode.DATE
-    private var sortAscending: Boolean = false
-    private var viewMode: ViewMode = ViewMode.GRID
+    private var sortMode: SortMode = SortState.DEFAULT.mode
+    private var sortAscending: Boolean = SortState.DEFAULT.ascending
+    private var viewMode: ViewMode = ViewMode.LIST
 
     private var loadGeneration: Int = 0
     private var hasLoadedOnce: Boolean = false
@@ -85,11 +88,9 @@ class VaultFragment : Fragment(), ListHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val sp = requireContext().getSharedPreferences(VAULT_UI_PREFS, Context.MODE_PRIVATE)
-        sortMode = runCatching {
-            SortMode.valueOf(sp.getString("vault_sort_mode", SortMode.DATE.name).orEmpty())
-        }.getOrDefault(SortMode.DATE)
-        sortAscending = sp.getBoolean("vault_sort_asc", false)
+        val sharedSort = (activity as? MainActivity)?.prefs?.sort ?: SortState.DEFAULT
+        sortMode = sharedSort.mode
+        sortAscending = sharedSort.ascending
         currentVaultFolder = savedInstanceState?.getString("vault_folder").orEmpty()
     }
 
@@ -244,6 +245,7 @@ class VaultFragment : Fragment(), ListHost {
     override fun onResume() {
         super.onResume()
         VaultManager.launchingInternalVaultViewer = false
+        syncSortFromPrefs()
         if (firstResume) {
             firstResume = false
             return
@@ -307,14 +309,22 @@ class VaultFragment : Fragment(), ListHost {
 
     fun currentSortState(): Pair<SortMode, Boolean> = sortMode to sortAscending
 
+    /**
+     * Picks up a sort change made on another screen. The sheet writes the app-wide setting, but
+     * the value is only read here on resume, so returning from Browse to Vault applies it.
+     */
+    private fun syncSortFromPrefs() {
+        val shared = (activity as? MainActivity)?.prefs?.sort ?: return
+        if (shared.mode == sortMode && shared.ascending == sortAscending) return
+        sortMode = shared.mode
+        sortAscending = shared.ascending
+        if (viewReady) renderVisibleItems()
+    }
+
     fun applySortFromSheet(mode: SortMode, ascending: Boolean) {
         sortMode = mode
         sortAscending = ascending
-        context?.getSharedPreferences(VAULT_UI_PREFS, Context.MODE_PRIVATE)
-            ?.edit()
-            ?.putString("vault_sort_mode", sortMode.name)
-            ?.putBoolean("vault_sort_asc", sortAscending)
-            ?.apply()
+        (activity as? MainActivity)?.prefs?.sort = SortState(mode, ascending)
         renderVisibleItems()
     }
 
@@ -449,7 +459,7 @@ class VaultFragment : Fragment(), ListHost {
     private fun syncAdapterPrefs() {
         val act = activity as? MainActivity ?: return
         val prefs = act.prefs
-        viewMode = runCatching { ViewMode.valueOf(prefs.viewMode) }.getOrDefault(ViewMode.GRID)
+        viewMode = runCatching { ViewMode.valueOf(prefs.viewMode) }.getOrDefault(ViewMode.LIST)
         adapter.viewMode = viewMode
         adapter.gridColumns = prefs.gridColumns
         adapter.textScale = prefs.textScale
@@ -528,25 +538,17 @@ class VaultFragment : Fragment(), ListHost {
             rawFiles = files
         }
 
-        val folderComparator = Comparator<VaultManager.VirtualFolder> { a, b ->
-            val cmp = when (sortMode) {
-                SortMode.NAME -> a.name.lowercase(Locale.ROOT).compareTo(b.name.lowercase(Locale.ROOT))
-                SortMode.SIZE -> a.totalBytes.compareTo(b.totalBytes)
-                SortMode.DATE -> a.latestAddedAt.compareTo(b.latestAddedAt)
-            }
-            if (cmp != 0) (if (sortAscending) cmp else -cmp)
-            else a.name.lowercase(Locale.ROOT).compareTo(b.name.lowercase(Locale.ROOT))
-        }
-
-        val fileComparator = Comparator<VaultManager.Entry> { a, b ->
-            val cmp = when (sortMode) {
-                SortMode.NAME -> a.originalName.lowercase(Locale.ROOT).compareTo(b.originalName.lowercase(Locale.ROOT))
-                SortMode.SIZE -> a.size.compareTo(b.size)
-                SortMode.DATE -> a.addedAt.compareTo(b.addedAt)
-            }
-            if (cmp != 0) (if (sortAscending) cmp else -cmp)
-            else a.originalName.lowercase(Locale.ROOT).compareTo(b.originalName.lowercase(Locale.ROOT))
-        }
+        val state = SortState(sortMode, sortAscending)
+        val folderComparator = SortOrder.comparator<VaultManager.VirtualFolder>(
+            state = state,
+            keyOf = { SortKey(it.name, it.totalBytes, it.latestAddedAt) },
+            isFolder = { true }
+        )
+        val fileComparator = SortOrder.comparator<VaultManager.Entry>(
+            state = state,
+            keyOf = { SortKey(it.originalName, it.size, it.addedAt) },
+            isFolder = { it.isFolderMarker }
+        )
 
         val sortedFolders = rawFolders.sortedWith(folderComparator)
         val sortedFiles = rawFiles.sortedWith(fileComparator)
@@ -908,9 +910,4 @@ class VaultFragment : Fragment(), ListHost {
             }
         }
     }
-
-    companion object {
-        private const val VAULT_UI_PREFS = "supafile_vault_ui"
-    }
 }
-

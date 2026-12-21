@@ -17,7 +17,7 @@ import com.supafile.app.R
 import com.supafile.app.engine.FileOps
 import com.supafile.app.model.FileItem
 import com.supafile.app.model.FileUtils
-import com.supafile.app.model.SortMode
+import com.supafile.app.model.SortState
 import com.supafile.app.model.ViewMode
 import com.supafile.app.util.AppExecutors
 import com.supafile.app.util.AppPrefs
@@ -103,6 +103,19 @@ class TrashFragment : Fragment(), ListHost {
 
     fun hasEntries(): Boolean = entries.isNotEmpty()
     fun isInsideFolder(): Boolean = currentDirectory != null
+
+    /** Sort/View sheet entry point, mirroring `BrowseFragment.openSortMenu`. */
+    fun openSortMenu(@Suppress("UNUSED_PARAMETER") anchor: View) {
+        val act = activity as? MainActivity ?: return
+        ViewOptionsSheet.showSortMenuForTrash(act, this)
+    }
+
+    /** Re-reads the shared sort and view settings and repaints. */
+    fun applySortFromSheet() = applyFilter()
+
+    fun currentViewMode(): ViewMode =
+        runCatching { ViewMode.valueOf((activity as? MainActivity)?.prefs?.viewMode ?: "LIST") }
+            .getOrDefault(ViewMode.LIST)
 
     fun stepBack(): Boolean {
         val dir = currentDirectory ?: return false
@@ -192,6 +205,12 @@ class TrashFragment : Fragment(), ListHost {
         refresh()
     }
 
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        // The tabs use hide()/show(), so this is where a view change made elsewhere arrives.
+        if (!hidden && viewReady) syncViewPrefs()
+    }
+
     fun bytesOf(path: String): Long = byPath[path]?.bytes ?: 0L
 
     private fun bindLoadedEntries(loaded: List<FileOps.Trashed>) {
@@ -232,21 +251,29 @@ class TrashFragment : Fragment(), ListHost {
         }
     }
 
+    /** Applies the shared view settings to the list without rebuilding it. */
+    private fun syncViewPrefs() {
+        val prefs = (activity as? MainActivity)?.prefs ?: return
+        val mode = runCatching { ViewMode.valueOf(prefs.viewMode) }.getOrDefault(ViewMode.LIST)
+        val columns = prefs.gridColumns
+        val layoutChanged = adapter.viewMode != mode ||
+            (mode == ViewMode.GRID && adapter.gridColumns != columns)
+        adapter.viewMode = mode
+        adapter.gridColumns = columns
+        if (layoutChanged || recyclerTrash.layoutManager == null) applyLayoutManager(mode, columns)
+        adapter.showExtensions = prefs.showExtensions
+        adapter.textScale = prefs.textScale
+        adapter.itemScalePercent = prefs.itemScalePercent
+        adapter.showSizes = prefs.showSizes
+    }
+
     private fun applyFilter() {
         if (!viewReady) return
         val prefs = (activity as? MainActivity)?.prefs
         val days = AppPrefs.TRASH_RETENTION_DAYS
         val keepLabel = getString(R.string.trash_keep_30d)
 
-        val viewMode = runCatching { ViewMode.valueOf(prefs?.viewMode ?: "LIST") }.getOrDefault(ViewMode.LIST)
-        val columns = prefs?.gridColumns ?: 3
-        adapter.viewMode = viewMode
-        adapter.gridColumns = columns
-        applyLayoutManager(viewMode, columns)
-        adapter.showExtensions = prefs?.showExtensions ?: true
-        adapter.textScale = prefs?.textScale ?: 1
-        adapter.itemScalePercent = prefs?.itemScalePercent ?: 100
-        adapter.showSizes = prefs?.showSizes ?: true
+        syncViewPrefs()
         adapter.folderSizes = if (currentDirectory != null) nestedFolderSizes else entries
             .filter { it.item.isDirectory }
             .associate { it.item.path to it.bytes }
@@ -256,20 +283,13 @@ class TrashFragment : Fragment(), ListHost {
         adapter.trailHints = entries.mapNotNull { entry ->
             ageLabel(entry.deletedAt, days)?.let { entry.item.path to it }
         }.toMap()
-        val sortMode = runCatching { SortMode.valueOf(prefs?.sortMode ?: "NAME") }.getOrDefault(SortMode.NAME)
-        adapter.groupByDateSections = sortMode == SortMode.DATE
-        if (adapter.groupByDateSections) {
-            adapter.dateLabels = FileUtils.DateLabels(
-                today = getString(R.string.date_section_today),
-                yesterday = getString(R.string.date_section_yesterday),
-                thisWeek = getString(R.string.date_section_this_week),
-                thisMonth = getString(R.string.date_section_this_month),
-                older = getString(R.string.date_section_older)
-            )
-        }
+        val sortState = prefs?.sort ?: SortState.DEFAULT
+        // Date bands belong to the Categories view, where unrelated files share one flat list.
+        // Trash is a flat list of deleted entries and its rows already say "deleted N ago".
+        adapter.groupByDateSections = false
         adapter.selectionMode = selectedPaths.isNotEmpty()
         adapter.selectedPaths = selectedPaths.toSet()
-        adapter.submit(DirSnapshotCache.sortItems(allItems, adapter.folderSizes, sortMode, prefs?.sortAsc ?: true))
+        adapter.submit(DirSnapshotCache.sortItems(allItems, adapter.folderSizes, sortState))
 
         val empty = if (currentDirectory == null) entries.isEmpty() else allItems.isEmpty()
         val selecting = selectedPaths.isNotEmpty()

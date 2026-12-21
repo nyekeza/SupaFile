@@ -268,23 +268,8 @@ object FileUtils {
         return a.compareTo(b)
     }
 
-    fun sortItems(items: List<FileItem>, mode: SortMode, ascending: Boolean): List<FileItem> {
-        val ordered: Comparator<FileItem> = when (mode) {
-            SortMode.NAME -> {
-                val base = compareBy<FileItem, String>(NATURAL_NAME_ORDER) { it.name }
-                if (ascending) base else base.reversed()
-            }
-            SortMode.SIZE -> {
-                val base = compareBy<FileItem> { it.size }
-                (if (ascending) base else base.reversed()).thenBy(NATURAL_NAME_ORDER) { it.name }
-            }
-            SortMode.DATE -> {
-                val base = compareBy<FileItem> { it.lastModified }
-                (if (ascending) base else base.reversed()).thenBy(NATURAL_NAME_ORDER) { it.name }
-            }
-        }
-        return items.sortedWith(compareBy<FileItem> { !it.isDirectory }.then(ordered))
-    }
+    fun sortItems(items: List<FileItem>, mode: SortMode, ascending: Boolean): List<FileItem> =
+        SortOrder.sortFileItems(items, emptyMap(), SortState(mode, ascending))
 
     data class DateSection(val id: String, val label: String)
 

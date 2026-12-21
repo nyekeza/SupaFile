@@ -309,14 +309,43 @@ object ReadingHub {
         val diff = (nowMs - mtimeMs).coerceAtLeast(0L)
         val mins = diff / 60_000L
         val hours = diff / 3_600_000L
-        val days = diff / 86_400_000L
         return when {
             mins < 1L -> "Just now"
             mins < 60L -> "${mins}m ago"
             hours < 24L -> "${hours}h ago"
+            else -> dayAgoLabel(mtimeMs, nowMs)
+        }
+    }
+
+    /** Localised variant of [relativeTime] for UI code that has string resources to hand. */
+    fun relativeTime(
+        context: Context,
+        mtimeMs: Long,
+        nowMs: Long = System.currentTimeMillis()
+    ): String {
+        if (mtimeMs <= 0L) return ""
+        val diff = (nowMs - mtimeMs).coerceAtLeast(0L)
+        val mins = diff / 60_000L
+        val hours = diff / 3_600_000L
+        return when {
+            mins < 1L -> context.getString(com.supafile.app.R.string.time_just_now)
+            mins < 60L -> context.getString(com.supafile.app.R.string.time_minutes_ago, mins.toInt())
+            hours < 24L -> context.getString(com.supafile.app.R.string.time_hours_ago, hours.toInt())
+            else -> dayAgoLabel(mtimeMs, nowMs)
+        }
+    }
+
+    /**
+     * Whole days after the first 24 hours, floored rather than rounded so a file can never claim
+     * to be older than it is. One day reads `Yesterday`; beyond a week an absolute date is more
+     * useful than "23d ago".
+     */
+    private fun dayAgoLabel(mtimeMs: Long, nowMs: Long): String {
+        val days = ((nowMs - mtimeMs).coerceAtLeast(0L)) / 86_400_000L
+        return when {
             days == 1L -> "Yesterday"
             days < 7L -> "${days}d ago"
-            else -> SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(mtimeMs))
+            else -> SimpleDateFormat("d MMM", Locale.getDefault()).format(Date(mtimeMs))
         }
     }
 

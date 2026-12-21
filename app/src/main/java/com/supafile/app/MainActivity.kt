@@ -264,6 +264,8 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = AppPrefs(this)
+        // 1.4 replaced per-folder/per-category sort memory with one app-wide setting.
+        prefs.clearLegacySortMemory()
         ThemeHelper.applyTheme(this, prefs)
         super.onCreate(savedInstanceState)
         ThemeHelper.syncSplashTheme(this, prefs)

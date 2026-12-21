@@ -311,8 +311,9 @@ internal class MainChromeController(
 
         btnTopSort.setOnClickListener {
             when (activity.nav.currentScreen) {
-                Screen.APPS -> (activity.currentFragment() as? AppsFragment)?.openSortMenu(btnTopSort)
+                Screen.APPS -> Unit
                 Screen.VAULT -> (activity.currentFragment() as? VaultFragment)?.openSortMenu()
+                Screen.TRASH -> (activity.currentFragment() as? TrashFragment)?.openSortMenu(btnTopSort)
                 else -> activity.nav.browse()?.openSortMenu(btnTopSort)
             }
         }
@@ -763,7 +764,7 @@ internal class MainChromeController(
         if (!selecting && !showingSearchFlip) {
             btnTopSearch.visibility = if (onVault || onApps) View.VISIBLE else View.GONE
             btnTopSort.visibility =
-                if (((onFolderBrowse || onCategoryView) && b != null) || onApps || vault != null) {
+                if (((onFolderBrowse || onCategoryView) && b != null) || onTrash || vault != null) {
                     View.VISIBLE
                 } else {
                     View.GONE

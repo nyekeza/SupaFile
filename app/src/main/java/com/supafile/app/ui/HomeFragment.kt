@@ -569,19 +569,8 @@ class HomeFragment : Fragment() {
         act.showSnackbar(getString(R.string.msg_recent_cleared))
     }
 
-    private fun relativeTimeLabel(timestamp: Long): String {
-        if (timestamp <= 0L) return ""
-        val diff = System.currentTimeMillis() - timestamp
-        if (diff < 60_000L) return getString(R.string.time_just_now)
-        val minutes = diff / 60_000L
-        if (minutes < 60L) return getString(R.string.time_minutes_ago, minutes)
-        val hours = minutes / 60L
-        if (hours < 24L) return getString(R.string.time_hours_ago, hours)
-        val days = hours / 24L
-        if (days < 7L) return getString(R.string.time_days_ago, days)
-        val fmt = java.text.SimpleDateFormat("d MMM", java.util.Locale.getDefault())
-        return fmt.format(java.util.Date(timestamp))
-    }
+    private fun relativeTimeLabel(timestamp: Long): String =
+        ReadingHub.relativeTime(requireContext(), timestamp)
 
     private fun showQuickItemActions(
         act: MainActivity,
