@@ -1,12 +1,15 @@
 # Static analysis of the Kotlin sources with CodeQL.
 # Kotlin is a compiled language to CodeQL, so it needs a build it can observe.
 # Android Gradle projects do not autobuild reliably, hence build-mode: manual.
+#
+# Runs after the merge rather than on pull requests. A pull request that is
+# opened, revised and pushed five times would otherwise pay for this analysis
+# five times over identical code. Nothing reaches a release without passing it,
+# because release.yml does not run until a tag is pushed onto master.
 name: CodeQL
 
 on:
   push:
-    branches: [main, master]
-  pull_request:
     branches: [main, master]
   schedule:
     - cron: '0 6 * * 1'
