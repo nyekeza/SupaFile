@@ -39,21 +39,39 @@ of them is not merged.
 Android Lint is deliberately **not** in that list. `:app:lintDebug` does not
 finish in a reasonable time on a phone or tablet — it stalls in the analysis
 tasks and produces no report — so lint runs in CI only. The `Android CI`
-workflow runs `:app:lintDebug` in the `verify` job, which runs on pull requests,
+workflow runs `:app:lintDebug` in the `lint` job, which runs on pull requests,
 the weekly schedule and manual dispatch, and uploads the HTML report as the
 `lint-reports` artifact with `if: always()`, so the report is there even when
 the run fails. Read findings from the workflow run rather than waiting on a
 local lint task.
 
-The `verify` job does not run on a plain push to `master`, because a push there
-is already a merged pull request that passed lint. The required `build` check
-covers the push path with the debug build and the unit tests.
+`lint` and `release` do not run on a plain push to `master`, because a push
+there is already a merged pull request that passed them. The required `build`
+check covers the push path with the debug build and the unit tests.
 
 `assembleRelease` is not run locally either. It belongs to CI for two reasons:
 R8 minification and resource shrinking can break code that builds and tests fine
 in debug, and the release build runs lint as part of itself (see below). It
 produces an unsigned APK unless `release.properties` supplies signing details;
 never commit that file.
+
+## What gates a merge
+
+Lint takes roughly 19 minutes; a debug build and unit test run take under two. So
+they are separate parallel jobs and the merge gate is the fast pair:
+
+- **`build`** — required on `master`. Compiles the app and runs the unit tests.
+  A compile error or a failing test stops a pull request here, in about two
+  minutes.
+- **`Analyze Kotlin`** — CodeQL, around four minutes.
+- **`lint`** and **`release`** — run on every pull request in parallel with the
+  above, and are expected to be green before a release is tagged. They are not
+  part of the merge gate, because a merge does not ship a build.
+
+Do not reintroduce a single combined "verify" job. When lint shared a job with
+the release build, every failure behind it waited out the full lint run, and a
+broken shrinker — the one thing `build` cannot see — took twenty minutes to
+report instead of three.
 
 ## Lint on release builds
 

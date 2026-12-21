@@ -6,6 +6,8 @@ All notable changes to SupaFile are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-21
+
 ### Changed
 
 - Sort is now a per-screen concern instead of one app-wide setting. Browse (and

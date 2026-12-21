@@ -77,12 +77,13 @@ SupaFile/
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` has two jobs:
+`.github/workflows/ci.yml` has three jobs:
 
 - `build` — the required status check. Runs on every push to `master` and every pull request, and does only `:app:assembleDebug` and `:app:testDebugUnitTest`. It is kept to the fast checks so a push is not blocked behind lint analysis.
-- `verify` — Android lint and `:app:assembleRelease`. Runs on pull requests, the weekly schedule and manual dispatch, but not on a plain push to `master`, because a push there is already a merged pull request that passed. The release build is here so R8 and resource-shrinking breakage surfaces on a pull request rather than on a tag.
+- `lint` — Android lint. Runs on pull requests, the weekly schedule and manual dispatch, but not on a plain push to `master`, because a push there is already a merged pull request that passed.
+- `release` — `:app:assembleRelease`. Runs on the same triggers as `lint`, in parallel with it, so R8 and resource-shrinking breakage surfaces on a pull request rather than on a tag, and shows up in about three minutes instead of waiting out lint.
 
-Test and lint reports are uploaded as workflow artifacts. Lint analysis is the slowest part of the pipeline, which is why it sits in the gated job rather than in `build`.
+Test and lint reports are uploaded as workflow artifacts. Lint analysis is the slowest part of the pipeline at roughly 19 minutes, so it sits in its own job rather than sharing one with the release build — a shared job meant any failure behind it waited the full lint run.
 
 The Gradle dependency graph is submitted on every push by `.github/workflows/dependency-submission.yml`; without it Dependabot cannot raise alerts for vulnerable transitive dependencies. `.github/dependabot.yml` opens weekly grouped pull requests for Gradle dependencies, Gradle plugins and the pinned workflow actions.
 
