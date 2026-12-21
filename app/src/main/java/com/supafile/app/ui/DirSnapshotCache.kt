@@ -7,6 +7,8 @@ import com.supafile.app.engine.Repo
 import com.supafile.app.model.FileItem
 import com.supafile.app.model.FileUtils
 import com.supafile.app.model.SortMode
+import com.supafile.app.model.SortOrder
+import com.supafile.app.model.SortState
 import com.supafile.app.util.AppPrefs
 import java.io.File
 import java.nio.file.Files
@@ -27,8 +29,7 @@ internal object DirSnapshotCache {
 
     private data class WarmRootEntry(
         val showHidden: Boolean,
-        val mode: SortMode,
-        val asc: Boolean,
+        val state: SortState,
         val snapshot: Snapshot
     )
 
@@ -37,27 +38,23 @@ internal object DirSnapshotCache {
     @Volatile
     private var warmRoot: WarmRootEntry? = null
 
-    private fun key(path: String, showHidden: Boolean, mode: SortMode, asc: Boolean): String =
-        "$path|$showHidden|${mode.name}|$asc"
+    private fun key(path: String, showHidden: Boolean, state: SortState): String =
+        "$path|$showHidden|${state.mode.name}|${state.ascending}"
 
-    fun get(path: String, showHidden: Boolean, mode: SortMode, asc: Boolean): Snapshot? =
-        lru.get(key(path, showHidden, mode, asc))
+    fun get(path: String, showHidden: Boolean, state: SortState): Snapshot? =
+        lru.get(key(path, showHidden, state))
 
-    fun getWarmRoot(showHidden: Boolean, mode: SortMode, asc: Boolean): Snapshot? =
+    fun getWarmRoot(showHidden: Boolean, state: SortState): Snapshot? =
         warmRoot?.takeIf {
-            it.showHidden == showHidden && it.mode == mode && it.asc == asc && it.snapshot.items.isNotEmpty()
+            it.showHidden == showHidden &&
+                it.state == state &&
+                it.snapshot.items.isNotEmpty()
         }?.snapshot
 
-    fun put(
-        path: String,
-        showHidden: Boolean,
-        mode: SortMode,
-        asc: Boolean,
-        snapshot: Snapshot
-    ) {
-        lru.put(key(path, showHidden, mode, asc), snapshot)
+    fun put(path: String, showHidden: Boolean, state: SortState, snapshot: Snapshot) {
+        lru.put(key(path, showHidden, state), snapshot)
         if (path == FileUtils.internalRoot().absolutePath) {
-            warmRoot = WarmRootEntry(showHidden, mode, asc, snapshot)
+            warmRoot = WarmRootEntry(showHidden, state, snapshot)
         }
     }
 
@@ -91,25 +88,8 @@ internal object DirSnapshotCache {
     fun sortItems(
         items: List<FileItem>,
         sizes: Map<String, Long>,
-        mode: SortMode,
-        ascending: Boolean
-    ): List<FileItem> {
-        val ordered: Comparator<FileItem> = when (mode) {
-            SortMode.NAME -> {
-                val base = compareBy<FileItem, String>(FileUtils.NATURAL_NAME_ORDER) { it.name }
-                if (ascending) base else base.reversed()
-            }
-            SortMode.SIZE -> {
-                val base = compareBy<FileItem> { if (it.isDirectory) (sizes[it.path] ?: 0L) else it.size }
-                (if (ascending) base else base.reversed()).thenBy(FileUtils.NATURAL_NAME_ORDER) { it.name }
-            }
-            SortMode.DATE -> {
-                val base = compareBy<FileItem> { it.lastModified }
-                (if (ascending) base else base.reversed()).thenBy(FileUtils.NATURAL_NAME_ORDER) { it.name }
-            }
-        }
-        return items.sortedWith(compareBy<FileItem> { !it.isDirectory }.then(ordered))
-    }
+        state: SortState
+    ): List<FileItem> = SortOrder.sortFileItems(items, sizes, state)
 
     /**
      * Canonical folder snapshot builder (subfolder counts, sizes, covers, sort, and hidden count)
@@ -120,8 +100,7 @@ internal object DirSnapshotCache {
         dir: File,
         rawChildren: List<FileItem>,
         showHidden: Boolean,
-        mode: SortMode,
-        asc: Boolean,
+        state: SortState,
         lockedRoots: Set<String>,
         preSortedNonSize: List<FileItem>? = null,
         precomputedHiddenCount: Int? = null,
@@ -145,10 +124,10 @@ internal object DirSnapshotCache {
                 countImmediateEntriesFast(child.path, showHidden)?.let { countMap[child.path] = it }
             }
         }
-        val sorted = if (preSortedNonSize != null && mode != SortMode.SIZE) {
+        val sorted = if (preSortedNonSize != null && state.mode != SortMode.SIZE) {
             preSortedNonSize
         } else {
-            sortItems(rawChildren, sizes, mode, asc)
+            sortItems(rawChildren, sizes, state)
         }
         val hiddenCount = precomputedHiddenCount ?: if (sorted.isEmpty() && !showHidden) {
             countImmediateEntriesFast(dir.absolutePath, showHidden = true)?.coerceAtLeast(0) ?: 0
@@ -156,7 +135,7 @@ internal object DirSnapshotCache {
             0
         }
         val snap = Snapshot(sorted, sizes, countMap, hiddenCount)
-        put(dir.absolutePath, showHidden, mode, asc, snap)
+        put(dir.absolutePath, showHidden, state, snap)
         return snap
     }
 
@@ -165,17 +144,15 @@ internal object DirSnapshotCache {
         val prefs = AppPrefs(app)
         val showHidden = prefs.showHidden
         val root = FileUtils.internalRoot()
-        val (sortName, sortAsc) = prefs.sortFor(root)
-        val mode = runCatching { SortMode.valueOf(sortName) }.getOrDefault(SortMode.NAME)
-        if (getWarmRoot(showHidden, mode, sortAsc) != null) return
+        val state = prefs.sort
+        if (getWarmRoot(showHidden, state) != null) return
         val rawChildren = Repo.children(app, root, showHidden)
         buildAndCacheSnapshot(
             context = app,
             dir = root,
             rawChildren = rawChildren,
             showHidden = showHidden,
-            mode = mode,
-            asc = sortAsc,
+            state = state,
             lockedRoots = prefs.lockedFoldersSet()
         )
     }
@@ -187,20 +164,18 @@ internal object DirSnapshotCache {
         if (pinned.isEmpty()) return
         val showHidden = prefs.showHidden
         val lockedRoots = prefs.lockedFoldersSet()
+        val state = prefs.sort
         for (path in pinned) {
             val dir = File(path)
             if (!dir.exists() || !dir.isDirectory) continue
-            val (sortName, sortAsc) = prefs.sortFor(dir)
-            val mode = runCatching { SortMode.valueOf(sortName) }.getOrDefault(SortMode.NAME)
-            if (get(dir.absolutePath, showHidden, mode, sortAsc) != null) continue
+            if (get(dir.absolutePath, showHidden, state) != null) continue
             val rawChildren = Repo.children(app, dir, showHidden)
             buildAndCacheSnapshot(
                 context = app,
                 dir = dir,
                 rawChildren = rawChildren,
                 showHidden = showHidden,
-                mode = mode,
-                asc = sortAsc,
+                state = state,
                 lockedRoots = lockedRoots
             )
         }

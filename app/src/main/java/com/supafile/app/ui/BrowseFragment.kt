@@ -21,6 +21,9 @@ import com.supafile.app.model.Category
 import com.supafile.app.model.FileItem
 import com.supafile.app.model.FileUtils
 import com.supafile.app.model.SortMode
+import com.supafile.app.model.SortKey
+import com.supafile.app.model.SortOrder
+import com.supafile.app.model.SortState
 import com.supafile.app.model.ViewMode
 import java.io.File
 
@@ -268,7 +271,7 @@ class BrowseFragment : Fragment(), ListHost {
             val showHiddenNow = act.prefs.showHidden
             if (cat != null) {
                 Repo.peekCategoryFiles(cat, showHiddenNow)?.let { warmCat ->
-                    allItems = sortItems(warmCat, emptyMap(), sortMode(), sortAscending())
+                    allItems = sortItems(warmCat, emptyMap(), sortState())
                     hiddenInCurrentDir = 0
                     adapter.folderSizes = emptyMap()
                     adapter.folderCounts = emptyMap()
@@ -276,7 +279,7 @@ class BrowseFragment : Fragment(), ListHost {
                     applyFilter()
                 }
             } else if (albumOrigin == null) {
-                DirSnapshotCache.get(currentDir.absolutePath, showHiddenNow, sortMode(), sortAscending())?.let { snap ->
+                DirSnapshotCache.get(currentDir.absolutePath, showHiddenNow, sortState())?.let { snap ->
                     allItems = snap.items
                     hiddenInCurrentDir = snap.hiddenCount
                     adapter.folderSizes = snap.sizes
@@ -301,6 +304,9 @@ class BrowseFragment : Fragment(), ListHost {
             if (act != null && !isCategoryInstance && categoryFilter == null && albumOrigin == null && archiveFile == null) {
                 currentDir = act.browseDir
             }
+            // A view/sort change made on another screen only lands here when this fragment is
+            // re-shown (the tabs use hide()/show(), so onResume never fires again).
+            applyViewSettings()
             renderPath()
             startWatching()
             val now = android.os.SystemClock.uptimeMillis()
@@ -395,7 +401,7 @@ class BrowseFragment : Fragment(), ListHost {
         if (changed) {
             val showHiddenNow = act?.prefs?.showHidden ?: false
             val snap = if (albumOrigin == null) {
-                DirSnapshotCache.get(dir.absolutePath, showHiddenNow, sortMode(), sortAscending())
+                DirSnapshotCache.get(dir.absolutePath, showHiddenNow, sortState())
             } else null
             if (snap != null && viewReady) {
                 // Paint warm folder snapshot in 0 ms on the UI thread without any thread hop!
@@ -450,8 +456,7 @@ class BrowseFragment : Fragment(), ListHost {
         val activeZip = archiveFile
         val activeZipPrefix = archivePrefix
         val cachedZipSummary = archiveSummary
-        val mode = sortMode()
-        val asc = sortAscending()
+        val sortState = sortState()
 
         // Only arm the delayed spinner when inspecting a cold archive from disk;
         // normal folders & categories paint in < 5 ms via Stage 1 on AppExecutors.nav!
@@ -528,7 +533,7 @@ class BrowseFragment : Fragment(), ListHost {
                                 zipCounts[vpath] = node.childCount
                             }
                         }
-                        val sortedZip = sortItems(built, zipSizes, mode, asc)
+                        val sortedZip = sortItems(built, zipSizes, sortState)
                         act.runOnUiThread {
                             if (!viewReady || generationSnapshot != generation) return@runOnUiThread
                             hideSpinner()
@@ -577,14 +582,14 @@ class BrowseFragment : Fragment(), ListHost {
                         catSizes = sizeMap
                         catCounts = countMap
                     }
-                    sortItems(rawCat, catSizes, mode, asc)
+                    sortItems(rawCat, catSizes, sortState)
                 } else {
                     val albumItems = Repo.children(ctx, dir, showHidden)
                         .filter {
                             FileUtils.matchesCategory(it, origin!!) &&
                                 !act.prefs.isPathInsideLockedFolder(it.path)
                         }
-                    sortItems(albumItems, emptyMap(), mode, asc)
+                    sortItems(albumItems, emptyMap(), sortState)
                 }
                 act.runOnUiThread {
                     if (!viewReady || generationSnapshot != generation) return@runOnUiThread
@@ -643,7 +648,7 @@ class BrowseFragment : Fragment(), ListHost {
             if (needsStage2) {
                 // Preserve a warm subtitle while fresh stats load; on a cold load reserve
                 // its line instead of flashing "Folder" before the count is ready.
-                val cached = DirSnapshotCache.get(dir.absolutePath, showHidden, mode, asc)
+                val cached = DirSnapshotCache.get(dir.absolutePath, showHidden, sortState)
                 val counts = stage1Counts.toMutableMap()
                 val sizes = stage1Sizes.toMutableMap()
                 for (child in rawChildren) {
@@ -661,7 +666,7 @@ class BrowseFragment : Fragment(), ListHost {
                 stage1Sizes = sizes
             }
 
-            val stage1Items = sortItems(rawChildren, stage1Sizes, mode, asc)
+            val stage1Items = sortItems(rawChildren, stage1Sizes, sortState)
             val hiddenCount = if (stage1Items.isEmpty() && !showHidden) {
                 DirSnapshotCache.countImmediateEntriesFast(dir.absolutePath, showHidden = true) ?: 0
             } else 0
@@ -670,8 +675,7 @@ class BrowseFragment : Fragment(), ListHost {
                 DirSnapshotCache.put(
                     dir.absolutePath,
                     showHidden,
-                    mode,
-                    asc,
+                    sortState,
                     DirSnapshotCache.Snapshot(stage1Items, stage1Sizes, stage1Counts, hiddenCount)
                 )
             }
@@ -703,8 +707,7 @@ class BrowseFragment : Fragment(), ListHost {
                     dir = dir,
                     rawChildren = rawChildren,
                     showHidden = showHidden,
-                    mode = mode,
-                    asc = asc,
+                    state = sortState,
                     lockedRoots = lockedRootsSnap,
                     preSortedNonSize = stage1Items,
                     precomputedHiddenCount = hiddenCount,
@@ -729,38 +732,22 @@ class BrowseFragment : Fragment(), ListHost {
     private fun sortItems(
         items: List<FileItem>,
         sizes: Map<String, Long>,
-        mode: SortMode,
-        ascending: Boolean
-    ): List<FileItem> = DirSnapshotCache.sortItems(items, sizes, mode, ascending)
+        state: SortState
+    ): List<FileItem> =
+        DirSnapshotCache.sortItems(items, sizes, state)
 
-    private fun currentSortPair(): Pair<String, Boolean> {
-        val cat = categoryFilter ?: albumOrigin
-        val prefs = (activity as? MainActivity)?.prefs
-            ?: return if (cat != null) ("DATE" to false) else ("NAME" to true)
-        return if (cat != null) {
-            prefs.sortForCategory(cat.name)
-        } else {
-            prefs.sortFor(currentDir)
-        }
-    }
+    /** The app-wide sort setting; folders, categories and albums all share it. */
+    private fun sortState(): SortState =
+        (activity as? MainActivity)?.prefs?.sort ?: SortState.DEFAULT
 
     private fun saveCurrentSort(mode: SortMode, ascending: Boolean) {
         val prefs = (activity as? MainActivity)?.prefs ?: return
-        val cat = categoryFilter ?: albumOrigin
-        if (cat != null) {
-            prefs.setSortForCategory(cat.name, mode.name, ascending)
-        } else {
-            prefs.setSortFor(currentDir, mode.name, ascending)
-        }
+        prefs.sort = SortState(mode, ascending)
     }
 
-    private fun sortMode(): SortMode = try {
-        SortMode.valueOf(currentSortPair().first)
-    } catch (e: Exception) {
-        SortMode.NAME
-    }
+    private fun sortMode(): SortMode = sortState().mode
 
-    private fun sortAscending(): Boolean = currentSortPair().second
+    private fun sortAscending(): Boolean = sortState().ascending
 
     /**
      * Synchronously updates folder tabs, current/split/album paths, folder stats/covers,
@@ -823,7 +810,7 @@ class BrowseFragment : Fragment(), ListHost {
                 }
                 adapter.folderSizes = nextSizes
                 adapter.folderCounts = nextCounts
-                allItems = sortItems(remapped, nextSizes, sortMode(), sortAscending())
+                allItems = sortItems(remapped, nextSizes, sortState())
 
                 val savedAnim = recyclerFiles.itemAnimator
                 recyclerFiles.itemAnimator = null
@@ -890,7 +877,12 @@ class BrowseFragment : Fragment(), ListHost {
         adapter.viewMode = viewMode
         val lockedSet = act?.prefs?.lockedFolders()?.toSet().orEmpty()
         adapter.lockedPaths = lockedSet
-        val showDateHeaders = (categoryFilter != null || albumOrigin != null) && sortMode() == SortMode.DATE
+        // Date bands only make sense where many unrelated files sit in one flat list — that is
+        // the Categories view. Inside a normal folder or an album the items are already
+        // grouped by their container, so banding just adds noise.
+        val showDateHeaders = categoryFilter != null &&
+            sortMode() == SortMode.DATE &&
+            act?.prefs?.groupByDate != false
         adapter.groupByDateSections = showDateHeaders
         if (showDateHeaders) {
             adapter.dateLabels = FileUtils.DateLabels(
@@ -905,7 +897,10 @@ class BrowseFragment : Fragment(), ListHost {
         val selSnapshot = selectedPaths.toSet()
         adapter.selectionMode = selSnapshot.isNotEmpty()
         adapter.selectedPaths = selSnapshot
-        if (categoryFilter == Category.JUST_ARRIVED && filtered.isNotEmpty()) {
+        // The section header already states the day ("Yesterday", "Earlier this week"), so a
+        // relative row date would only repeat it — and can contradict it, because this label
+        // counts elapsed hours while the header uses calendar days.
+        if (categoryFilter == Category.JUST_ARRIVED && filtered.isNotEmpty() && !showDateHeaders) {
             val nowMs = System.currentTimeMillis()
             val trails = HashMap<String, String>(filtered.size * 2)
             for (f in filtered) {
@@ -1059,22 +1054,11 @@ class BrowseFragment : Fragment(), ListHost {
                     coverPath = newestFile?.path.orEmpty()
                 )
             }
-        val mode = sortMode()
-        val asc = sortAscending()
-        val ordered: Comparator<AlbumAdapter.Album> = when (mode) {
-            SortMode.NAME -> {
-                val base = compareBy<AlbumAdapter.Album, String>(FileUtils.NATURAL_NAME_ORDER) { it.name }
-                if (asc) base else base.reversed()
-            }
-            SortMode.DATE -> {
-                val base = compareBy<AlbumAdapter.Album> { it.lastModified }
-                (if (asc) base else base.reversed()).thenBy(FileUtils.NATURAL_NAME_ORDER) { it.name }
-            }
-            SortMode.SIZE -> {
-                val base = compareBy<AlbumAdapter.Album> { it.bytes }
-                (if (asc) base else base.reversed()).thenBy(FileUtils.NATURAL_NAME_ORDER) { it.name }
-            }
-        }
+        val ordered = SortOrder.comparator<AlbumAdapter.Album>(
+            state = sortState(),
+            keyOf = { SortKey(it.name, it.bytes, it.lastModified) },
+            isFolder = { true }
+        )
         return rawAlbums.sortedWith(ordered)
     }
 
@@ -1644,10 +1628,9 @@ class BrowseFragment : Fragment(), ListHost {
         // Fast path 2: warm snapshot in DirSnapshotCache or Storage Root -> paint in 0ms without blank flash!
         val showHiddenNow = act?.prefs?.showHidden ?: false
         val rootPath = FileUtils.internalRoot().absolutePath
-        val curMode = sortMode()
-        val curAsc = sortAscending()
-        val snap = DirSnapshotCache.get(currentDir.absolutePath, showHiddenNow, curMode, curAsc)
-            ?: if (currentDir.absolutePath == rootPath) DirSnapshotCache.getWarmRoot(showHiddenNow, curMode, curAsc) else null
+        val curState = sortState()
+        val snap = DirSnapshotCache.get(currentDir.absolutePath, showHiddenNow, curState)
+            ?: if (currentDir.absolutePath == rootPath) DirSnapshotCache.getWarmRoot(showHiddenNow, curState) else null
         if (snap != null) {
             recyclerFiles.itemAnimator?.endAnimations()
             applyLayoutManager()

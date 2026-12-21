@@ -31,15 +31,15 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.button.MaterialButtonToggleGroup
-import com.google.android.material.chip.ChipGroup
 import com.supafile.app.MainActivity
 import com.supafile.app.R
 import com.supafile.app.engine.FileOps
 import com.supafile.app.model.FileItem
 import com.supafile.app.model.FileUtils
 import com.supafile.app.model.SortMode
+import com.supafile.app.model.SortKey
+import com.supafile.app.model.SortOrder
+import com.supafile.app.model.SortState
 import com.supafile.app.util.AppExecutors
 import com.supafile.app.util.Notify
 import com.supafile.app.util.ThemeHelper
@@ -88,8 +88,6 @@ class AppsFragment : Fragment(), ListHost {
     private var visibleApps: List<AppEntry> = emptyList()
     private var selectedPkgs: MutableSet<String> = LinkedHashSet()
     private var lastRangeAnchorPkg: String? = null
-    private var sortMode: SortMode = SortMode.SIZE
-    private var sortAscending: Boolean = false
     private var query: String = ""
     private var loadGeneration: Int = 0
     private var packageReceiverRegistered: Boolean = false
@@ -171,54 +169,13 @@ class AppsFragment : Fragment(), ListHost {
         return false
     }
 
-    fun openSortMenu(@Suppress("UNUSED_PARAMETER") anchor: View) {
-        val act = activity ?: return
-        if (act.isFinishing || act.isDestroyed) return
-        val sheet = BottomSheetDialog(act)
-        val panel = layoutInflater.inflate(R.layout.sheet_sort, null)
-        sheet.setContentView(panel)
-        SheetChrome.clearNavigationBar(panel)
-
-        panel.findViewById<View>(R.id.chip_sort_date).visibility = View.GONE
-        val modes = panel.findViewById<ChipGroup>(R.id.chips_sort_mode)
-        modes.check(
-            when (sortMode) {
-                SortMode.NAME -> R.id.chip_sort_name
-                else -> R.id.chip_sort_size
-            }
-        )
-
-        val dirGroup = panel.findViewById<MaterialButtonToggleGroup>(R.id.group_sort_direction)
-        dirGroup.check(if (sortAscending) R.id.btn_sort_asc else R.id.btn_sort_desc)
-
-        fun persistSort() {
-            act.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putString("apps_sort_mode", sortMode.name)
-                .putBoolean("apps_sort_asc", sortAscending)
-                .apply()
-        }
-
-        modes.setOnCheckedStateChangeListener { _, checked ->
-            val next = when (checked.firstOrNull()) {
-                R.id.chip_sort_name -> SortMode.NAME
-                R.id.chip_sort_size -> SortMode.SIZE
-                else -> return@setOnCheckedStateChangeListener
-            }
-            sortMode = next
-            persistSort()
-            applyFilterAndSort()
-        }
-
-        dirGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
-            sortAscending = checkedId == R.id.btn_sort_asc
-            persistSort()
-            applyFilterAndSort()
-        }
-
-        sheet.show()
-    }
+    /**
+     * Installed apps are a fixed, launcher-like list, not a file browser, so they always come
+     * back in plain alphabetical order. Sort chips would imply a choice that doesn't change how
+     * anyone finds an app, and inheriting the file-browser sort would leave this screen in
+     * whatever order was last picked for folders.
+     */
+    fun openSortMenu(@Suppress("UNUSED_PARAMETER") anchor: View) = Unit
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -233,16 +190,6 @@ class AppsFragment : Fragment(), ListHost {
         val colorOnPrimary = ThemeHelper.resolveColor(ctx, "colorOnPrimary")
         val colorOnSurface = ThemeHelper.resolveColor(ctx, "colorOnSurface")
         val colorMuted = ThemeHelper.resolveColor(ctx, "colorOnSurfaceVariant")
-
-        val uiSp = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val savedSort = runCatching {
-            SortMode.valueOf(uiSp.getString("apps_sort_mode", SortMode.SIZE.name).orEmpty())
-        }.getOrDefault(SortMode.SIZE)
-        sortMode = if (savedSort == SortMode.DATE) SortMode.SIZE else savedSort
-        sortAscending = if (savedSort == SortMode.DATE) false else uiSp.getBoolean("apps_sort_asc", false)
-        if (savedSort == SortMode.DATE) {
-            uiSp.edit().putString("apps_sort_mode", sortMode.name).putBoolean("apps_sort_asc", sortAscending).apply()
-        }
 
         adapter = AppsAdapter(
             colorPrimary = colorPrimary,
@@ -322,15 +269,11 @@ class AppsFragment : Fragment(), ListHost {
                     app.packageName.lowercase(Locale.ROOT).contains(q)
             }
         }
-        val comparator = Comparator<AppEntry> { a, b ->
-            val cmp = when (sortMode) {
-                SortMode.NAME ->
-                    a.label.lowercase(Locale.ROOT).compareTo(b.label.lowercase(Locale.ROOT))
-                SortMode.DATE, SortMode.SIZE -> a.apkBytes.compareTo(b.apkBytes)
-            }
-            if (cmp != 0) (if (sortAscending) cmp else -cmp)
-            else a.label.lowercase(Locale.ROOT).compareTo(b.label.lowercase(Locale.ROOT))
-        }
+        val comparator = SortOrder.comparator<AppEntry>(
+            state = SortState(SortMode.NAME, ascending = true),
+            keyOf = { SortKey(it.label, it.apkBytes, it.lastUpdated) },
+            isFolder = { false }
+        )
         visibleApps = filtered.sortedWith(comparator)
         val validPkgs = visibleApps.mapTo(HashSet(visibleApps.size)) { it.packageName }
         val prevSelCount = selectedPkgs.size
@@ -783,7 +726,6 @@ class AppsFragment : Fragment(), ListHost {
 
     companion object {
         const val APP_URI_PREFIX = "app://"
-        private const val PREFS_NAME = "supafile_apps_ui"
         private const val SNAPSHOT_FILE = "installed_user_apps_v4.tsv"
 
         @Volatile

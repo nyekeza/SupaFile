@@ -2,6 +2,7 @@ package com.supafile.app.util
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.supafile.app.model.SortState
 
 /** SharedPreferences wrapper: settings, pinned folders, trash, and analyzer state. */
 class AppPrefs(context: Context) {
@@ -70,69 +71,39 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_LIGHTWEIGHT_INDEX_V2, false)
         set(v) = prefs.edit().putBoolean(KEY_LIGHTWEIGHT_INDEX_V2, v).apply()
 
-    /** Per-folder sort override; falls back to global default when unset or [dir] is null. */
-    fun sortFor(dir: java.io.File?): Pair<String, Boolean> {
-        if (dir == null) return Pair(sortMode, sortAsc)
-        val stored = prefs.getStringSet(KEY_SORT_DIRS, emptySet()) ?: emptySet()
-        val path = dir.absolutePath
-        stored.firstOrNull { it.startsWith(path + "|") }?.let { entry ->
-            val parts = entry.split('|')
-            if (parts.size == 3) return Pair(parts[1], parts[2] == "1")
-        }
-        return Pair(sortMode, sortAsc)
+    /**
+     * The one sort setting for the whole app.
+     *
+     * Browsing folders, categories, albums, Trash, the Vault and Apps all read and write this
+     * value, so a change made in any sort sheet applies everywhere. The old per-folder and
+     * per-category overrides are ignored: they made the same sheet mean different things
+     * depending on where it was opened.
+     */
+    var sort: SortState
+        get() = SortState.parse(
+            mode = prefs.getString(KEY_SORT, null),
+            ascending = prefs.getBoolean(KEY_SORT_ASC, true)
+        )
+        set(v) = prefs.edit()
+            .putString(KEY_SORT, v.mode.name)
+            .putBoolean(KEY_SORT_ASC, v.ascending)
+            .apply()
+
+    /**
+     * Whether lists are banded with `Today` / `Yesterday` / `<Month>` headings.
+     *
+     * Separate from the sort mode on purpose: order and visual grouping are different
+     * decisions. Grouping only takes effect while sorting by date, because the bands are
+     * derived from consecutive timestamps — under name order they would repeat and scatter.
+     */
+    var groupByDate: Boolean
+        get() = prefs.getBoolean(KEY_GROUP_BY_DATE, true)
+        set(v) = prefs.edit().putBoolean(KEY_GROUP_BY_DATE, v).apply()
+
+    /** Drops the pre-1.4 per-folder/per-category sort map so it cannot be resurrected. */
+    fun clearLegacySortMemory() {
+        if (prefs.contains(KEY_SORT_DIRS)) prefs.edit().remove(KEY_SORT_DIRS).apply()
     }
-
-    fun hasExplicitSortFor(dir: java.io.File?): Boolean {
-        if (dir == null) return false
-        val prefix = dir.absolutePath + "|"
-        return (prefs.getStringSet(KEY_SORT_DIRS, emptySet()) ?: emptySet())
-            .any { it.startsWith(prefix) }
-    }
-
-    fun setSortFor(dir: java.io.File?, mode: String, ascending: Boolean) {
-        if (dir == null) {
-            sortMode = mode
-            sortAsc = ascending
-            return
-        }
-        val path = dir.absolutePath
-        val kept = (prefs.getStringSet(KEY_SORT_DIRS, emptySet()) ?: emptySet())
-            .filterNot { it.startsWith(path + "|") }
-            .toMutableList()
-        kept.add("$path|$mode|${if (ascending) 1 else 0}")
-        // Bounded: a deep tour of storage must not grow this without limit.
-        val trimmed = kept.takeLast(MAX_SORT_MEMORY).toSet()
-        prefs.edit().putStringSet(KEY_SORT_DIRS, trimmed).apply()
-    }
-
-    /** Sort remembered per Category (Images, Videos, Documents, Downloads, etc.); defaults to Newest first. */
-    fun sortForCategory(categoryName: String): Pair<String, Boolean> {
-        val key = "cat_v2:$categoryName"
-        val stored = prefs.getStringSet(KEY_SORT_DIRS, emptySet()) ?: emptySet()
-        stored.firstOrNull { it.startsWith("$key|") }?.let { entry ->
-            val parts = entry.split('|')
-            if (parts.size == 3) return Pair(parts[1], parts[2] == "1")
-        }
-        return Pair("DATE", false)
-    }
-
-    fun setSortForCategory(categoryName: String, mode: String, ascending: Boolean) {
-        val key = "cat_v2:$categoryName"
-        val kept = (prefs.getStringSet(KEY_SORT_DIRS, emptySet()) ?: emptySet())
-            .filterNot { it.startsWith("$key|") || it.startsWith("cat:$categoryName|") }
-            .toMutableList()
-        kept.add("$key|$mode|${if (ascending) 1 else 0}")
-        val trimmed = kept.takeLast(MAX_SORT_MEMORY).toSet()
-        prefs.edit().putStringSet(KEY_SORT_DIRS, trimmed).apply()
-    }
-
-    var sortMode: String
-        get() = prefs.getString(KEY_SORT, "NAME") ?: "NAME"
-        set(v) = prefs.edit().putString(KEY_SORT, v).apply()
-
-    var sortAsc: Boolean
-        get() = prefs.getBoolean(KEY_SORT_ASC, true)
-        set(v) = prefs.edit().putBoolean(KEY_SORT_ASC, v).apply()
 
     // ---- Trash ---------------------------------------------------------------
     /** "trashPath\toriginalPath\tdeletedAt\tbytes" lines, written by FileOps. */
@@ -328,8 +299,8 @@ class AppPrefs(context: Context) {
         private const val KEY_LIGHTWEIGHT_INDEX_V2 = "lightweight_index_v2"
         private const val KEY_SORT = "sort_mode"
         private const val KEY_SORT_DIRS = "sort_by_folder"
-        private const val MAX_SORT_MEMORY = 120
         private const val KEY_SORT_ASC = "sort_asc"
+        private const val KEY_GROUP_BY_DATE = "group_by_date"
         private const val KEY_TRASH_MANIFEST = "trash_manifest"
         private const val KEY_PINNED_FOLDERS = "pinned_folders_v1"
         private const val KEY_LOCKED_FOLDERS = "locked_folders_v1"

@@ -11,6 +11,7 @@ import com.google.android.material.slider.Slider
 import com.supafile.app.MainActivity
 import com.supafile.app.R
 import com.supafile.app.model.SortMode
+import com.supafile.app.model.SortState
 import com.supafile.app.model.ViewMode
 import com.supafile.app.util.ThemeHelper
 import kotlin.math.roundToInt
@@ -45,6 +46,34 @@ object ViewOptionsSheet {
         )
     }
 
+    fun showSortMenuForTrash(activity: MainActivity, trash: TrashFragment) {
+        val prefs = activity.prefs
+        val state = prefs.sort
+        showSortSheetInternal(
+            activity = activity,
+            initialSortMode = state.mode,
+            initialSortAscending = state.ascending,
+            onSortChanged = { nextMode, nextAsc ->
+                prefs.sort = SortState(nextMode, nextAsc)
+                trash.applySortFromSheet()
+            },
+            onOpenViewOptions = { showForTrash(activity, trash) }
+        )
+    }
+
+    /** Trash has no albums or hidden-file switch, and no date grouping, so those rows stay hidden. */
+    fun showForTrash(activity: MainActivity, trash: TrashFragment) {
+        showViewOptionsInternal(
+            activity = activity,
+            initialMode = trash.currentViewMode(),
+            showAlbumsSwitch = false,
+            showHiddenSwitch = false,
+            onViewChanged = { trash.applySortFromSheet() },
+            onHiddenChanged = null,
+            showGroupDatesSwitch = false
+        )
+    }
+
     fun show(activity: MainActivity, browse: BrowseFragment) {
         showViewOptionsInternal(
             activity = activity,
@@ -56,7 +85,9 @@ object ViewOptionsSheet {
                 BrowseFragment.invalidateDirSnapshots()
                 browse.refresh(silent = false)
                 activity.refreshHomeIfCached()
-            }
+            },
+            // Grouping only affects Categories, so the switch is hidden everywhere else.
+            showGroupDatesSwitch = browse.isShowingCategory()
         )
     }
 
@@ -67,7 +98,8 @@ object ViewOptionsSheet {
             showAlbumsSwitch = false,
             showHiddenSwitch = false,
             onViewChanged = { vault.applyViewSettings() },
-            onHiddenChanged = null
+            onHiddenChanged = null,
+            showGroupDatesSwitch = false
         )
     }
 
@@ -136,7 +168,8 @@ object ViewOptionsSheet {
         showAlbumsSwitch: Boolean,
         showHiddenSwitch: Boolean,
         onViewChanged: () -> Unit,
-        onHiddenChanged: (() -> Unit)?
+        onHiddenChanged: (() -> Unit)?,
+        showGroupDatesSwitch: Boolean = true
     ) {
         if (activity.isFinishing || activity.isDestroyed) return
         val sheet = BottomSheetDialog(activity)
@@ -152,6 +185,7 @@ object ViewOptionsSheet {
         val sliderSize = view.findViewById<Slider>(R.id.slider_item_size)
         val textSizeValue = view.findViewById<TextView>(R.id.text_item_size_value)
         val switchSizes = view.findViewById<MaterialSwitch>(R.id.switch_sizes)
+        val switchGroupDates = view.findViewById<MaterialSwitch>(R.id.switch_group_dates)
         val switchAlbums = view.findViewById<MaterialSwitch>(R.id.switch_albums)
         val switchHidden = view.findViewById<MaterialSwitch>(R.id.switch_hidden)
 
@@ -272,6 +306,17 @@ object ViewOptionsSheet {
             prefs.showSizes = checked
             onViewChanged()
             activity.refreshHomeIfCached()
+        }
+
+        switchGroupDates.isChecked = prefs.groupByDate
+        if (showGroupDatesSwitch) {
+            switchGroupDates.visibility = View.VISIBLE
+            switchGroupDates.setOnCheckedChangeListener { _, checked ->
+                prefs.groupByDate = checked
+                onViewChanged()
+            }
+        } else {
+            switchGroupDates.visibility = View.GONE
         }
 
         sheet.show()
