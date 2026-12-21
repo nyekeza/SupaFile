@@ -4,10 +4,12 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.graphics.RectF
+import android.util.Log
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.supafile.app.util.AppExecutors
 import java.util.concurrent.TimeUnit
@@ -29,8 +31,17 @@ import kotlin.math.roundToInt
  */
 object PdfOcrEngine {
 
+    private const val TAG = "PdfOcrEngine"
+
     /** Hard ceiling for a single page, so a wedged recognizer can never stall an index run. */
-    private const val OCR_TIMEOUT_SECONDS = 15L
+    private const val OCR_TIMEOUT_SECONDS = 20L
+
+    /**
+     * The bundled model loads its TFLite graph from `assets/` on first use. That one-off cost is
+     * several seconds on a budget device, so the first success gets a longer budget than steady
+     * state; otherwise the initial page of every session times out and is saved with no text.
+     */
+    private const val OCR_FIRST_RUN_TIMEOUT_SECONDS = 90L
 
     /** Normalized `[0..1]` top-down text run on a page image. */
     data class PdfTextRun(
@@ -56,15 +67,57 @@ object PdfOcrEngine {
     private val warmUpRequested = AtomicBoolean(false)
 
     /**
-     * Validates that the bundled recognizer can be constructed. Cheap and offline — kept so
-     * call sites stay unchanged, but there is no module to download any more.
+     * One shared recognizer for the process.
+     *
+     * Creating and closing a client per page is what the Play Services version did, because the
+     * module had to be provisioned first. With the bundled model each `getClient` allocates a new
+     * TFLite pipeline that loads ~11 MB of models from `assets/`, so doing it per page made the
+     * first page of every session tear the model down mid-inference. ML Kit clients are designed
+     * to be reused, so this keeps one alive and serializes access to it.
+     */
+    private val recognizerLock = Any()
+    private var sharedRecognizer: TextRecognizer? = null
+
+    /** True once a recognition has completed, so later calls use the steady-state timeout. */
+    private val modelLoaded = AtomicBoolean(false)
+
+    private fun recognizer(): TextRecognizer =
+        synchronized(recognizerLock) {
+            sharedRecognizer ?: TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                .also { sharedRecognizer = it }
+        }
+
+    /**
+     * Loads the bundled model before the first page needs it.
+     *
+     * This previously only constructed and closed a client, which validated nothing: the model is
+     * loaded lazily on the first `process` call, so the cost landed inside the first page's OCR
+     * timeout instead. Running a tiny recognition here moves that cost to an explicit warm-up.
      */
     fun warmUp(context: Context) {
         if (!warmUpRequested.compareAndSet(false, true)) return
         AppExecutors.io {
             runCatching {
-                TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).close()
-            }.onFailure { warmUpRequested.set(false) }
+                val probe = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+                try {
+                    probe.eraseColor(android.graphics.Color.WHITE)
+                    // Hold the same lock recognition uses: the shared client must never be
+                    // driven by two threads at once.
+                    synchronized(recognizerLock) {
+                        Tasks.await(
+                            recognizer().process(InputImage.fromBitmap(probe, 0)),
+                            OCR_FIRST_RUN_TIMEOUT_SECONDS,
+                            TimeUnit.SECONDS
+                        )
+                    }
+                    modelLoaded.set(true)
+                } finally {
+                    probe.recycle()
+                }
+            }.onFailure {
+                Log.w(TAG, "OCR warm-up failed", it)
+                warmUpRequested.set(false)
+            }
         }
     }
 
@@ -97,21 +150,25 @@ object PdfOcrEngine {
                 bitmap
             }
 
-            val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-            val visionText = try {
-                Tasks.await(
-                    recognizer.process(InputImage.fromBitmap(target, 0)),
-                    OCR_TIMEOUT_SECONDS,
-                    TimeUnit.SECONDS
-                )
-            } catch (_: Throwable) {
-                return OcrResult.Unavailable
-            } finally {
-                runCatching { recognizer.close() }
+            val timeout = if (modelLoaded.get()) {
+                OCR_TIMEOUT_SECONDS
+            } else {
+                OCR_FIRST_RUN_TIMEOUT_SECONDS
             }
-            if (cancelled.get() || visionText == null) return OcrResult.Unavailable
+            val visionText = synchronized(recognizerLock) {
+                runCatching {
+                    Tasks.await(
+                        recognizer().process(InputImage.fromBitmap(target, 0)),
+                        timeout,
+                        TimeUnit.SECONDS
+                    )
+                }.onFailure { Log.w(TAG, "OCR failed after ${timeout}s", it) }.getOrNull()
+            } ?: return OcrResult.Unavailable
+            modelLoaded.set(true)
+            if (cancelled.get()) return OcrResult.Unavailable
             OcrResult.Read(extractRunsFromVisionText(visionText, target.width, target.height))
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            Log.w(TAG, "OCR threw", t)
             OcrResult.Unavailable
         } finally {
             scaled?.recycle()
