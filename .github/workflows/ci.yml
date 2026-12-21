@@ -1,7 +1,18 @@
-# Builds the app and runs unit tests on every push.
-# Android lint and the release build run on pull requests, the weekly schedule
-# and manual dispatch only, in parallel jobs, because lint analysis is the
-# slowest part of the pipeline and a push to master is already a merged PR.
+# The day-to-day pipeline.
+#
+# The rule is that a pull request answers one question as fast as possible —
+# "does this compile and do the tests pass" — and everything else runs after the
+# merge, where it is not in anyone's way.
+#
+# Pull request : build + dependency-review            (~2 min)
+# Merge to master: build, lint, release, codeql, dependency graph (parallel)
+# Weekly       : lint + codeql (catches tooling and advisory drift)
+# Tag          : release.yml builds, signs and publishes
+#
+# A broken release build therefore lands on master rather than on a pull
+# request. That is deliberate and safe: master is never shipped, and release.yml
+# runs testDebugUnitTest, lintRelease and assembleRelease again before it
+# publishes anything, so nothing broken can reach a release.
 name: Android CI
 
 on:
@@ -20,8 +31,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The required status check on master. Kept to the fast checks so a push to
-  # master is not blocked behind lint analysis.
+  # The only required status check on master. Compiles every source set and runs
+  # the unit tests, so a compile error or a failing test stops a pull request in
+  # about two minutes instead of twenty.
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -49,17 +61,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # Lint analysis. Runs on pull requests, the weekly schedule and manual
-  # dispatch, never on a plain push to master.
-  #
-  # Split out from the release build deliberately: lint is by far the slowest
-  # task here (~19 min against ~1.5 min for a debug build), and sharing a job
-  # with it meant every other failure waited behind it. As separate parallel
-  # jobs, a broken shrinker is reported in minutes.
+  # Android lint. The single slowest task in the pipeline at roughly 20-30
+  # minutes, and it finds style and API misuse rather than breakage, so it runs
+  # after the merge instead of making every pull request wait for it.
   lint:
-    if: github.event_name != 'push'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
@@ -84,12 +92,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # Release build, which is the only thing that exercises R8 minification and
-  # resource shrinking. Both can break code that compiles and passes its tests
-  # in debug, so this stays in CI — but it runs beside lint rather than after
-  # it, so those failures show up early.
+  # The release build, which is the only thing that exercises R8 minification
+  # and resource shrinking. Both can break code that compiles and passes its
+  # tests in debug, so this has to happen somewhere; it happens here, after the
+  # merge, and again in release.yml before anything is published.
   release:
-    if: github.event_name != 'push'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

@@ -27,8 +27,10 @@ a development machine:
   supplies `storeFile`, `storePassword`, `keyAlias` and `keyPassword`; never commit
   that file.
 
-Push a branch and let `Android CI` verify both. Do not reintroduce a
-`lint.checkReleaseBuilds = false` override to make a local build pass.
+Push a branch and let `Android CI` verify both. Lint and the release build run
+after the merge, so they report on `master` rather than on the pull request. Do
+not reintroduce a `lint.checkReleaseBuilds = false` override to make a local
+build pass.
 
 ## Project layout
 
@@ -77,31 +79,84 @@ SupaFile/
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` has three jobs:
+The rule is that a pull request answers one question as fast as possible — does
+this compile and do the tests pass — and everything else runs after the merge,
+where nobody is waiting on it.
 
-- `build` — the required status check. Runs on every push to `master` and every pull request, and does only `:app:assembleDebug` and `:app:testDebugUnitTest`. It is kept to the fast checks so a push is not blocked behind lint analysis.
-- `lint` — Android lint. Runs on pull requests, the weekly schedule and manual dispatch, but not on a plain push to `master`, because a push there is already a merged pull request that passed.
-- `release` — `:app:assembleRelease`. Runs on the same triggers as `lint`, in parallel with it, so R8 and resource-shrinking breakage surfaces on a pull request rather than on a tag, and shows up in about three minutes instead of waiting out lint.
+On a pull request:
 
-Test and lint reports are uploaded as workflow artifacts. Lint analysis is the slowest part of the pipeline at roughly 19 minutes, so it sits in its own job rather than sharing one with the release build — a shared job meant any failure behind it waited the full lint run.
+- `build` — the required status check. `:app:assembleDebug` and
+  `:app:testDebugUnitTest`, about two minutes.
+- `dependency-review` — fails the pull request if the diff adds a dependency
+  with a high or critical advisory. Only meaningful when dependency files change.
 
-The Gradle dependency graph is submitted on every push by `.github/workflows/dependency-submission.yml`; without it Dependabot cannot raise alerts for vulnerable transitive dependencies. `.github/dependabot.yml` opens weekly grouped pull requests for Gradle dependencies, Gradle plugins and the pinned workflow actions.
+On a push to `master`, these run in parallel:
 
-`.github/workflows/dependency-review.yml` runs on every pull request and fails it when the diff adds a dependency with a high or critical advisory. This is the pre-merge counterpart to Dependabot alerts, which report what is already on the branch.
+- `build` — the same compile and unit tests as on a pull request.
+- `lint` — Android lint, roughly 20–30 minutes. Uploads the HTML report as the
+  `lint-reports` artifact with `if: always()`.
+- `release` — `:app:assembleRelease`, which is the only job that exercises R8
+  minification and resource shrinking.
+- `CodeQL` — static analysis of the Kotlin sources (`build-mode: manual`, because
+  autobuild does not work reliably for Android Gradle projects). Findings appear
+  under **Security → Code scanning**.
+- `Dependency Submission` — submits the Gradle dependency graph, without which
+  Dependabot cannot raise alerts for vulnerable transitive dependencies.
 
-`.github/workflows/codeql.yml` runs CodeQL static analysis on the Kotlin sources on every push, every pull request and weekly. Kotlin is a compiled language to CodeQL, so the workflow builds `:app:assembleDebug` with `build-mode: manual` rather than relying on autobuild, which does not work reliably for Android Gradle projects. Findings appear under **Security → Code scanning**.
+Lint and CodeQL also run on the weekly schedule, which catches drift in the
+tooling and in published advisories without needing a commit.
 
-`master` is protected: the `build` check must pass, force pushes and branch deletions are blocked, and conversations must be resolved before merging. Squash merging is the only enabled strategy and branches are deleted on merge.
+A broken release build or a lint finding therefore lands on `master` rather than
+blocking a pull request. Nothing is lost by that: `master` is never shipped, and
+`.github/workflows/release.yml` runs the unit tests, `lintRelease` and
+`assembleRelease` again on the tagged commit before it publishes.
+
+`.github/dependabot.yml` opens weekly grouped pull requests for Gradle
+dependencies, Gradle plugins and the pinned workflow actions.
+
+`master` is protected: the `build` check must pass, force pushes and branch
+deletions are blocked, and conversations must be resolved before merging. Squash
+merging is the only enabled strategy and branches are deleted on merge.
 
 ## Releasing
 
-1. Add repository secrets under **Settings → Secrets and variables → Actions**. The names must match exactly, because the workflow reads them under these names:
-   - `KEYSTORE_BASE64` — base64-encoded signing keystore (`base64 -w 0 release.keystore` on Linux). The decoded file must be PKCS12 or JKS.
-   - `KEYSTORE_PASSWORD` — keystore password.
-   - `KEYSTORE_ALIAS` — signing key alias. (Not `KEY_ALIAS`: the workflow reads `secrets.KEYSTORE_ALIAS` and only names the variable `KEY_ALIAS` inside the step.)
-   - `KEY_PASSWORD` — key password.
-2. Update `versionCode` and `versionName` in `app/build.gradle.kts`; increment `versionCode` for each update.
-3. Push a tag matching `versionName`, or run **Signed Android release** manually for an APK artifact.
+A release is one command, run from a clean `master` that already contains
+everything being shipped:
+
+```sh
+tools/release.sh 1.4.2 "Sorting is faster on large folders."
+```
+
+The script:
+
+1. Bumps `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Moves anything under `[Unreleased]` in `CHANGELOG.md` into a new dated
+   section for the version.
+3. Writes `docs/release-notes/v1.4.2.md` from a template, seeded with the summary
+   you passed. The workflow publishes this file verbatim, so fill in the TODO
+   markers before the run publishes, or afterwards with
+   `gh release edit v1.4.2 --notes-file docs/release-notes/v1.4.2.md`.
+4. Commits, tags `v1.4.2`, and pushes both. The tag push is what starts the
+   release workflow.
+
+It refuses to proceed if the working tree is dirty, the current branch is not
+`master`, local `master` and `origin/master` differ, the tag already exists, or
+the version is not newer than the current one. That is deliberately strict: a
+release that skips a step is worse than one that asks you to fix the tree first.
+
+### Signing secrets
+
+Set these once. The names must match exactly, because the workflow reads them
+under these names:
+
+- `KEYSTORE_BASE64` — base64-encoded signing keystore (`base64 -w 0 release.keystore` on Linux). The decoded file must be PKCS12 or JKS.
+- `KEYSTORE_PASSWORD` — keystore password.
+- `KEYSTORE_ALIAS` — signing key alias. (Not `KEY_ALIAS`: the workflow reads `secrets.KEYSTORE_ALIAS` and only names the variable `KEY_ALIAS` inside the step.)
+- `KEY_PASSWORD` — key password.
+
+### By hand
+
+The script only automates the sequence; each step can still be done manually. Bump `versionCode` and `versionName` in `app/build.gradle.kts`, add the `CHANGELOG.md` section and `docs/release-notes/v<version>.md`, then push an annotated tag matching `versionName`. Running **Signed Android release** from the Actions tab produces an APK artifact without publishing a release.
 
 The tag must match `versionName`: `versionName = "1.1"` accepts the tag `v1.1` or `v1.1.0`, and any other tag fails the run before the build starts. Without that check a stray tag would label an APK with a version it does not contain.
 

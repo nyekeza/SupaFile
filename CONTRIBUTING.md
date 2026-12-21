@@ -39,15 +39,10 @@ of them is not merged.
 Android Lint is deliberately **not** in that list. `:app:lintDebug` does not
 finish in a reasonable time on a phone or tablet — it stalls in the analysis
 tasks and produces no report — so lint runs in CI only. The `Android CI`
-workflow runs `:app:lintDebug` in the `lint` job, which runs on pull requests,
-the weekly schedule and manual dispatch, and uploads the HTML report as the
-`lint-reports` artifact with `if: always()`, so the report is there even when
-the run fails. Read findings from the workflow run rather than waiting on a
-local lint task.
-
-`lint` and `release` do not run on a plain push to `master`, because a push
-there is already a merged pull request that passed them. The required `build`
-check covers the push path with the debug build and the unit tests.
+workflow runs `:app:lintDebug` in the `lint` job after the change merges, and
+uploads the HTML report as the `lint-reports` artifact with `if: always()`, so
+the report is there even when the run fails. Read findings from the workflow run
+rather than waiting on a local lint task.
 
 `assembleRelease` is not run locally either. It belongs to CI for two reasons:
 R8 minification and resource shrinking can break code that builds and tests fine
@@ -57,21 +52,32 @@ never commit that file.
 
 ## What gates a merge
 
-Lint takes roughly 19 minutes; a debug build and unit test run take under two. So
-they are separate parallel jobs and the merge gate is the fast pair:
+One check: **`build`**. It compiles the app and runs the unit tests in about two
+minutes, and a compile error or a failing test stops a pull request there.
 
-- **`build`** — required on `master`. Compiles the app and runs the unit tests.
-  A compile error or a failing test stops a pull request here, in about two
-  minutes.
-- **`Analyze Kotlin`** — CodeQL, around four minutes.
-- **`lint`** and **`release`** — run on every pull request in parallel with the
-  above, and are expected to be green before a release is tagged. They are not
-  part of the merge gate, because a merge does not ship a build.
+`dependency-review` also runs on a pull request, but it only has something to
+say when the diff touches a dependency, and it finishes in seconds.
 
-Do not reintroduce a single combined "verify" job. When lint shared a job with
-the release build, every failure behind it waited out the full lint run, and a
-broken shrinker — the one thing `build` cannot see — took twenty minutes to
-report instead of three.
+Everything else runs after the merge, on `master`, where it is not in the way of
+anyone waiting on a pull request:
+
+- `lint` — Android lint, roughly 20–30 minutes.
+- `release` — `:app:assembleRelease`, around four minutes. This is the only job
+  that exercises R8 and resource shrinking, which can break code that builds and
+  passes its tests in debug.
+- `CodeQL` — static analysis of the Kotlin sources.
+- `Dependency Submission` — the dependency graph for Dependabot alerts.
+
+A broken release build therefore lands on `master` instead of blocking a pull
+request. That is safe because `master` is never shipped: the release workflow
+runs the unit tests, `lintRelease` and `assembleRelease` again before it
+publishes anything, so a shrinker failure stops a release rather than reaching
+users.
+
+Do not reintroduce a single combined "verify" job, and do not move lint or the
+release build back onto pull requests. Lint is the slowest task in the pipeline,
+and running it per pull request made every revision of a draft wait half an
+hour for a check that gates nothing.
 
 ## Lint on release builds
 
@@ -115,17 +121,27 @@ request.
 
 ## Releases
 
-Releases are cut by the maintainer. The steps are in the
-[Releasing](docs/DEVELOPING.md#releasing) section of `docs/DEVELOPING.md`. In short:
+Releases are cut by the maintainer with one command, run from a clean `master`
+that already contains everything being shipped:
 
-1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`.
-2. Add `docs/release-notes/<version>.md` and a `CHANGELOG.md` entry.
-3. Push an annotated tag `v<versionName>` matching `versionName` exactly; the
-   release workflow fails the build if the tag and `versionName` disagree.
+```sh
+tools/release.sh 1.4.2 "Sorting is faster on large folders."
+```
+
+The script bumps `versionCode` and `versionName`, moves anything under
+`[Unreleased]` in `CHANGELOG.md` into a new dated section, scaffolds
+`docs/release-notes/v1.4.2.md`, commits, and pushes the commit and the tag. The
+tag push is what starts the release workflow, so nothing is published until it
+lands. Fill in the generated notes before the run publishes, or afterwards with
+`gh release edit v1.4.2 --notes-file docs/release-notes/v1.4.2.md`.
+
+It refuses to run if the tree is dirty, the branch is not `master`, local
+`master` differs from `origin/master`, the tag already exists, or the version
+does not move forward.
 
 The workflow signs the APK, verifies the signature, attests build provenance,
-and publishes the release. Publishing requires approval on the `release`
-environment.
+and publishes the release. A tag must match `versionName` exactly; the release
+workflow fails before building if they disagree.
 
 ## Reporting bugs
 
