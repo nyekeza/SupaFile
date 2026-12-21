@@ -6,6 +6,18 @@ All notable changes to SupaFile are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Sort is now a per-screen concern instead of one app-wide setting. Browse (and
+  an album opened from Categories) keeps the sort you pick there, and Categories
+  keeps its own, opening newest-first with date bands. Changing one no longer
+  reorders the other.
+- Trash and Vault no longer offer a sort control. Trash is always newest-first
+  and the Vault is always name order, so their sort button now opens View
+  Options directly instead of a sheet whose choices would undo a fixed decision.
+- The gallery opened from a category follows the Categories sort rather than the
+  Browse sort.
+
 ## [1.4.0] - 2026-12-21
 
 ### Fixed

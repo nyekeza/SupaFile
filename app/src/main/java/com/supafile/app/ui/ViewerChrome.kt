@@ -485,7 +485,8 @@ class ViewerChrome private constructor(
             val includeHidden = prefs.showHidden || targetFile.name.startsWith(".")
             val filtered = FileUtils.listChildren(folder, showHidden = includeHidden)
                 .filter { !it.isDirectory && FileUtils.categoryOf(it) == category }
-            val sortState = prefs.sort
+            // Follows the Categories sort, because the gallery is a category opened in place.
+            val sortState = prefs.categorySort
             val sorted = FileUtils.sortItems(filtered, sortState.mode, sortState.ascending)
             return if (sorted.any { it.path == targetFile.absolutePath } || !targetFile.isFile) {
                 sorted

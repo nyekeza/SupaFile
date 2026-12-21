@@ -1,18 +1,35 @@
 package com.supafile.app.model
 
 /**
- * One sort setting for the whole app.
+ * The sort setting for folder browsing.
  *
- * Every list — folders, categories, albums, Trash, Vault, Apps — reads and writes this single
- * value, so changing the order in any sort sheet changes it everywhere. It used to be five
- * separate stores (a per-folder `StringSet`, a per-category variant of it, and two private
- * `SharedPreferences` files for Vault and Apps), which let screens silently disagree.
+ * Browse — a folder, or an album opened from Categories — reads and writes this one value and is
+ * the only screen that lets you change it. Trash is fixed at [NEWEST_FIRST] and the Vault at
+ * [DEFAULT]; both still go through the same comparator, so folders-first, natural names and the
+ * tie-breakers behave identically everywhere.
+ *
+ * It used to be five separate stores (a per-folder `StringSet`, a per-category variant of it, and
+ * two private `SharedPreferences` files for Vault and Apps), which let screens silently disagree.
  */
 data class SortState(val mode: SortMode, val ascending: Boolean) {
 
     companion object {
-        /** Name order, ascending — what the app has always opened with. */
+        /**
+         * Name order, ascending — what Browse, the Vault and the cache use as their baseline.
+         *
+         * Categories no longer opens here: see `AppPrefs.CATEGORY_SORT_DEFAULT`. Kept as the
+         * tolerant parse fallback so an unreadable preference degrades to a stable order rather
+         * than throwing.
+         */
         val DEFAULT = SortState(SortMode.NAME, ascending = true)
+
+        /**
+         * Newest first — what Trash always uses.
+         *
+         * Trash is a short list you scan for something deleted by mistake, so recency is the only
+         * useful order and there is no sort control for it.
+         */
+        val NEWEST_FIRST = SortState(SortMode.DATE, ascending = false)
 
         /** Tolerant parse: an unknown or absent mode falls back to [DEFAULT]'s mode. */
         fun parse(mode: String?, ascending: Boolean): SortState {

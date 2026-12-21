@@ -736,13 +736,16 @@ class BrowseFragment : Fragment(), ListHost {
     ): List<FileItem> =
         DirSnapshotCache.sortItems(items, sizes, state)
 
-    /** The app-wide sort setting; folders, categories and albums all share it. */
-    private fun sortState(): SortState =
-        (activity as? MainActivity)?.prefs?.sort ?: SortState.DEFAULT
+    /** The browse sort; Categories keeps its own (see `AppPrefs.categorySort`). Shared by folders and albums. */
+    private fun sortState(): SortState {
+        val prefs = (activity as? MainActivity)?.prefs ?: return SortState.DEFAULT
+        return if (isShowingCategory()) prefs.categorySort else prefs.sort
+    }
 
     private fun saveCurrentSort(mode: SortMode, ascending: Boolean) {
         val prefs = (activity as? MainActivity)?.prefs ?: return
-        prefs.sort = SortState(mode, ascending)
+        val next = SortState(mode, ascending)
+        if (isShowingCategory()) prefs.categorySort = next else prefs.sort = next
     }
 
     private fun sortMode(): SortMode = sortState().mode
