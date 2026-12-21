@@ -6,6 +6,41 @@ All notable changes to SupaFile are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-21
+
+### Fixed
+
+- Scanned PDFs could be indexed with no searchable text. The bundled text
+  recognition model was created and closed per page, so every page reloaded it
+  and the first page of a session timed out. One recognizer is now reused for
+  the process, with a longer budget for the first load and a real warm-up.
+- Home's relative timestamps disagreed with the rest of the app on the one-day
+  case; both now share one formatter.
+
+### Changed
+
+- Sorting is a single app-wide setting instead of per-folder and per-category
+  memory, so a change made in any sort sheet applies to Browse, Categories,
+  Trash and the Vault. The old per-folder values are cleared once on first
+  launch.
+- Folder ordering is applied outside the direction flip, so reversing the sort
+  never sinks folders below files.
+- Sort by Size in Categories ranks folders by their real recursive size.
+- View option changes reach Browse and Trash when they are shown again, instead
+  of only repainting the screen the sheet was opened from.
+- Vault falls back to the same view mode the setting stores, instead of always
+  starting as a grid.
+- Trash gained a sort and view options button in the top bar.
+- Date grouping is its own setting under View Options, offered only in
+  Categories, and no longer depends on the global sort default.
+- In Categories, a Just Arrived row no longer repeats a relative date beneath a
+  section heading that already states the day.
+
+### Removed
+
+- Per-folder and per-category sort memory.
+- The sort button on Installed Apps, which now always lists alphabetically.
+
 ## [1.3.0] - 2026-12-20
 
 ### Changed
