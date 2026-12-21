@@ -39,6 +39,7 @@ import com.supafile.app.engine.VaultManager
 import com.supafile.app.model.Category
 import com.supafile.app.model.FileItem
 import com.supafile.app.model.FileUtils
+import com.supafile.app.model.SortState
 import com.supafile.app.util.AppExecutors
 import com.supafile.app.util.AppPrefs
 import com.supafile.app.util.BiometricAuth
@@ -485,7 +486,8 @@ class ViewerChrome private constructor(
             val includeHidden = prefs.showHidden || targetFile.name.startsWith(".")
             val filtered = FileUtils.listChildren(folder, showHidden = includeHidden)
                 .filter { !it.isDirectory && FileUtils.categoryOf(it) == category }
-            val sortState = prefs.sort
+            // Follows the Categories sort, because the gallery is a category opened in place.
+            val sortState = (activity as? MainActivity)?.prefs?.categorySort ?: SortState.NEWEST_FIRST
             val sorted = FileUtils.sortItems(filtered, sortState.mode, sortState.ascending)
             return if (sorted.any { it.path == targetFile.absolutePath } || !targetFile.isFile) {
                 sorted

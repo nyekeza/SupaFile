@@ -75,8 +75,13 @@ class VaultFragment : Fragment(), ListHost {
 
     private var currentVaultFolder: String = ""
     private var searchQuery: String = ""
-    private var sortMode: SortMode = SortState.DEFAULT.mode
-    private var sortAscending: Boolean = SortState.DEFAULT.ascending
+    /**
+     * The Vault's order is fixed at name ascending — there is no sort control here, so neither
+     * field is ever written after construction. They stay as fields rather than being inlined so
+     * the FastScroller labels and comparators below read one source of truth.
+     */
+    private val sortMode: SortMode = SortState.DEFAULT.mode
+    private val sortAscending: Boolean = SortState.DEFAULT.ascending
     private var viewMode: ViewMode = ViewMode.LIST
 
     private var loadGeneration: Int = 0
@@ -88,9 +93,7 @@ class VaultFragment : Fragment(), ListHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val sharedSort = (activity as? MainActivity)?.prefs?.sort ?: SortState.DEFAULT
-        sortMode = sharedSort.mode
-        sortAscending = sharedSort.ascending
+        // The Vault is always in name order and has no sort control; it never reads the Browse sort.
         currentVaultFolder = savedInstanceState?.getString("vault_folder").orEmpty()
     }
 
@@ -245,7 +248,6 @@ class VaultFragment : Fragment(), ListHost {
     override fun onResume() {
         super.onResume()
         VaultManager.launchingInternalVaultViewer = false
-        syncSortFromPrefs()
         if (firstResume) {
             firstResume = false
             return
@@ -306,27 +308,6 @@ class VaultFragment : Fragment(), ListHost {
     // =========================================================================
 
     fun currentViewMode(): ViewMode = viewMode
-
-    fun currentSortState(): Pair<SortMode, Boolean> = sortMode to sortAscending
-
-    /**
-     * Picks up a sort change made on another screen. The sheet writes the app-wide setting, but
-     * the value is only read here on resume, so returning from Browse to Vault applies it.
-     */
-    private fun syncSortFromPrefs() {
-        val shared = (activity as? MainActivity)?.prefs?.sort ?: return
-        if (shared.mode == sortMode && shared.ascending == sortAscending) return
-        sortMode = shared.mode
-        sortAscending = shared.ascending
-        if (viewReady) renderVisibleItems()
-    }
-
-    fun applySortFromSheet(mode: SortMode, ascending: Boolean) {
-        sortMode = mode
-        sortAscending = ascending
-        (activity as? MainActivity)?.prefs?.sort = SortState(mode, ascending)
-        renderVisibleItems()
-    }
 
     fun openPlusSheet() {
         val act = activity as? MainActivity ?: return

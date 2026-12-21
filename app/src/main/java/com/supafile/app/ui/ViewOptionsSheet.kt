@@ -11,7 +11,6 @@ import com.google.android.material.slider.Slider
 import com.supafile.app.MainActivity
 import com.supafile.app.R
 import com.supafile.app.model.SortMode
-import com.supafile.app.model.SortState
 import com.supafile.app.model.ViewMode
 import com.supafile.app.util.ThemeHelper
 import kotlin.math.roundToInt
@@ -35,30 +34,18 @@ object ViewOptionsSheet {
         )
     }
 
+    /**
+     * Trash and Vault have no sort control — their sort buttons open straight to View Options.
+     *
+     * Trash is pinned to newest first and the Vault to name order, so a sort sheet here would
+     * only offer choices that undo a deliberate, fixed decision.
+     */
     fun showSortMenuForVault(activity: MainActivity, vault: VaultFragment) {
-        val (sortMode, sortAsc) = vault.currentSortState()
-        showSortSheetInternal(
-            activity = activity,
-            initialSortMode = sortMode,
-            initialSortAscending = sortAsc,
-            onSortChanged = { nextMode, nextAsc -> vault.applySortFromSheet(nextMode, nextAsc) },
-            onOpenViewOptions = { showForVault(activity, vault) }
-        )
+        showForVault(activity, vault)
     }
 
     fun showSortMenuForTrash(activity: MainActivity, trash: TrashFragment) {
-        val prefs = activity.prefs
-        val state = prefs.sort
-        showSortSheetInternal(
-            activity = activity,
-            initialSortMode = state.mode,
-            initialSortAscending = state.ascending,
-            onSortChanged = { nextMode, nextAsc ->
-                prefs.sort = SortState(nextMode, nextAsc)
-                trash.applySortFromSheet()
-            },
-            onOpenViewOptions = { showForTrash(activity, trash) }
-        )
+        showForTrash(activity, trash)
     }
 
     /** Trash has no albums or hidden-file switch, and no date grouping, so those rows stay hidden. */

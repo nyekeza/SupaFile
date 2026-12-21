@@ -2,6 +2,7 @@ package com.supafile.app.util
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.supafile.app.model.SortMode
 import com.supafile.app.model.SortState
 
 /** SharedPreferences wrapper: settings, pinned folders, trash, and analyzer state. */
@@ -72,12 +73,15 @@ class AppPrefs(context: Context) {
         set(v) = prefs.edit().putBoolean(KEY_LIGHTWEIGHT_INDEX_V2, v).apply()
 
     /**
-     * The one sort setting for the whole app.
+     * The sort setting for folder browsing, and the only sort the user can change.
      *
-     * Browsing folders, categories, albums, Trash, the Vault and Apps all read and write this
-     * value, so a change made in any sort sheet applies everywhere. The old per-folder and
-     * per-category overrides are ignored: they made the same sheet mean different things
-     * depending on where it was opened.
+     * Browse and an album opened from Categories read and write this value. Trash is fixed at
+     * `SortState.NEWEST_FIRST` (newest first) and the Vault at `SortState.DEFAULT`, so this
+     * property no longer affects them. The old per-folder and per-category overrides are ignored:
+     * they made the same sheet mean different things depending on where it was opened.
+     *
+     * Browse keeps the name-ascending default it has always had; only Categories opens on
+     * [CATEGORY_SORT_DEFAULT].
      */
     var sort: SortState
         get() = SortState.parse(
@@ -90,11 +94,33 @@ class AppPrefs(context: Context) {
             .apply()
 
     /**
-     * Whether lists are banded with `Today` / `Yesterday` / `<Month>` headings.
+     * The Categories sort, kept separate from [sort].
+     *
+     * Categories aggregates everything and is banded by date, so it opens newest first and stays
+     * there unless the user picks something else in its own sort sheet. An install that never
+     * sorted Categories starts on [CATEGORY_SORT_DEFAULT].
+     */
+    var categorySort: SortState
+        get() = if (!prefs.contains(KEY_CATEGORY_SORT)) {
+            CATEGORY_SORT_DEFAULT
+        } else {
+            SortState.parse(
+                mode = prefs.getString(KEY_CATEGORY_SORT, null),
+                ascending = prefs.getBoolean(KEY_CATEGORY_SORT_ASC, true)
+            )
+        }
+        set(v) = prefs.edit()
+            .putString(KEY_CATEGORY_SORT, v.mode.name)
+            .putBoolean(KEY_CATEGORY_SORT_ASC, v.ascending)
+            .apply()
+
+    /**
+     * Whether a list is banded with `Today` / `Yesterday` / `<Month>` headings.
      *
      * Separate from the sort mode on purpose: order and visual grouping are different
-     * decisions. Grouping only takes effect while sorting by date, because the bands are
-     * derived from consecutive timestamps — under name order they would repeat and scatter.
+     * decisions. The switch is offered only where it applies — the Categories view, which opens
+     * newest first — because the bands are derived from consecutive timestamps and would scatter
+     * under name or size order.
      */
     var groupByDate: Boolean
         get() = prefs.getBoolean(KEY_GROUP_BY_DATE, true)
@@ -283,6 +309,16 @@ class AppPrefs(context: Context) {
             }
         }
         const val TRASH_RETENTION_DAYS = 30
+
+        /**
+         * What Categories opens on before the user has ever sorted it: newest first.
+         *
+         * Distinct from [SortState.DEFAULT] (name order), which Browse, the Vault and the
+         * directory cache still use. Keeping them separate means a default change in one cannot
+         * silently reorder the other.
+         */
+        val CATEGORY_SORT_DEFAULT = SortState(SortMode.DATE, ascending = false)
+
         private const val KEY_THEME = "theme_mode"
         const val KEY_DYNAMIC = "dynamic_color"
         private const val KEY_WELCOME = "welcome_seen"
@@ -300,6 +336,8 @@ class AppPrefs(context: Context) {
         private const val KEY_SORT = "sort_mode"
         private const val KEY_SORT_DIRS = "sort_by_folder"
         private const val KEY_SORT_ASC = "sort_asc"
+        private const val KEY_CATEGORY_SORT = "category_sort_mode"
+        private const val KEY_CATEGORY_SORT_ASC = "category_sort_asc"
         private const val KEY_GROUP_BY_DATE = "group_by_date"
         private const val KEY_TRASH_MANIFEST = "trash_manifest"
         private const val KEY_PINNED_FOLDERS = "pinned_folders_v1"

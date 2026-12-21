@@ -104,13 +104,13 @@ class TrashFragment : Fragment(), ListHost {
     fun hasEntries(): Boolean = entries.isNotEmpty()
     fun isInsideFolder(): Boolean = currentDirectory != null
 
-    /** Sort/View sheet entry point, mirroring `BrowseFragment.openSortMenu`. */
+    /** View Options entry point; Trash has no sort control, so this sheet holds no sort rows. */
     fun openSortMenu(@Suppress("UNUSED_PARAMETER") anchor: View) {
         val act = activity as? MainActivity ?: return
         ViewOptionsSheet.showSortMenuForTrash(act, this)
     }
 
-    /** Re-reads the shared sort and view settings and repaints. */
+    /** Re-reads the shared view settings and repaints. */
     fun applySortFromSheet() = applyFilter()
 
     fun currentViewMode(): ViewMode =
@@ -283,7 +283,8 @@ class TrashFragment : Fragment(), ListHost {
         adapter.trailHints = entries.mapNotNull { entry ->
             ageLabel(entry.deletedAt, days)?.let { entry.item.path to it }
         }.toMap()
-        val sortState = prefs?.sort ?: SortState.DEFAULT
+        // Trash has no sort control: deleted things are always shown newest first.
+        val sortState = SortState.NEWEST_FIRST
         // Date bands belong to the Categories view, where unrelated files share one flat list.
         // Trash is a flat list of deleted entries and its rows already say "deleted N ago".
         adapter.groupByDateSections = false
