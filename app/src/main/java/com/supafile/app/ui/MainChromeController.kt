@@ -310,12 +310,7 @@ internal class MainChromeController(
         })
 
         btnTopSort.setOnClickListener {
-            when (activity.nav.currentScreen) {
-                Screen.APPS -> Unit
-                Screen.VAULT -> (activity.currentFragment() as? VaultFragment)?.openSortMenu()
-                Screen.TRASH -> (activity.currentFragment() as? TrashFragment)?.openSortMenu(btnTopSort)
-                else -> activity.nav.browse()?.openSortMenu(btnTopSort)
-            }
+            activity.nav.browse()?.openSortMenu(btnTopSort)
         }
 
         tabHome.setOnClickListener {
@@ -763,12 +758,9 @@ internal class MainChromeController(
 
         if (!selecting && !showingSearchFlip) {
             btnTopSearch.visibility = if (onVault || onApps) View.VISIBLE else View.GONE
+            // Trash and Vault have fixed orders, so they get no sort button.
             btnTopSort.visibility =
-                if (((onFolderBrowse || onCategoryView) && b != null) || onTrash || vault != null) {
-                    View.VISIBLE
-                } else {
-                    View.GONE
-                }
+                if ((onFolderBrowse || onCategoryView) && b != null) View.VISIBLE else View.GONE
         } else {
             btnTopSearch.visibility = View.GONE
             btnTopSort.visibility = View.GONE

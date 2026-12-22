@@ -6,6 +6,12 @@ All notable changes to SupaFile are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The sort button is gone from Trash and Vault. Those screens keep a fixed order,
+  so the button only had View Options behind it; they now follow the view settings
+  set elsewhere and no longer show a control of their own.
+
 ## [1.4.1] - 2026-12-21
 
 ### Changed
