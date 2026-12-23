@@ -22,9 +22,6 @@ import com.supafile.app.model.ViewMode
 import com.supafile.app.util.AppExecutors
 import com.supafile.app.util.AppPrefs
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
  * Trash drawer page backed by Android-native in-place `.trashed-<expirySec>-<name>` entries
@@ -103,19 +100,6 @@ class TrashFragment : Fragment(), ListHost {
 
     fun hasEntries(): Boolean = entries.isNotEmpty()
     fun isInsideFolder(): Boolean = currentDirectory != null
-
-    /** View Options entry point; Trash has no sort control, so this sheet holds no sort rows. */
-    fun openSortMenu(@Suppress("UNUSED_PARAMETER") anchor: View) {
-        val act = activity as? MainActivity ?: return
-        ViewOptionsSheet.showSortMenuForTrash(act, this)
-    }
-
-    /** Re-reads the shared view settings and repaints. */
-    fun applySortFromSheet() = applyFilter()
-
-    fun currentViewMode(): ViewMode =
-        runCatching { ViewMode.valueOf((activity as? MainActivity)?.prefs?.viewMode ?: "LIST") }
-            .getOrDefault(ViewMode.LIST)
 
     fun stepBack(): Boolean {
         val dir = currentDirectory ?: return false

@@ -35,33 +35,11 @@ object ViewOptionsSheet {
     }
 
     /**
-     * Trash and Vault have no sort control — their sort buttons open straight to View Options.
-     *
-     * Trash is pinned to newest first and the Vault to name order, so a sort sheet here would
-     * only offer choices that undo a deliberate, fixed decision.
+     * Trash and Vault keep a fixed order and have no sort or view-options entry point. Trash is
+     * always newest first, the Vault always name order.
      */
-    fun showSortMenuForVault(activity: MainActivity, vault: VaultFragment) {
-        showForVault(activity, vault)
-    }
 
-    fun showSortMenuForTrash(activity: MainActivity, trash: TrashFragment) {
-        showForTrash(activity, trash)
-    }
-
-    /** Trash has no albums or hidden-file switch, and no date grouping, so those rows stay hidden. */
-    fun showForTrash(activity: MainActivity, trash: TrashFragment) {
-        showViewOptionsInternal(
-            activity = activity,
-            initialMode = trash.currentViewMode(),
-            showAlbumsSwitch = false,
-            showHiddenSwitch = false,
-            onViewChanged = { trash.applySortFromSheet() },
-            onHiddenChanged = null,
-            showGroupDatesSwitch = false
-        )
-    }
-
-    fun show(activity: MainActivity, browse: BrowseFragment) {
+    private fun show(activity: MainActivity, browse: BrowseFragment) {
         showViewOptionsInternal(
             activity = activity,
             initialMode = browse.currentViewMode(),
@@ -75,18 +53,6 @@ object ViewOptionsSheet {
             },
             // Grouping only affects Categories, so the switch is hidden everywhere else.
             showGroupDatesSwitch = browse.isShowingCategory()
-        )
-    }
-
-    fun showForVault(activity: MainActivity, vault: VaultFragment) {
-        showViewOptionsInternal(
-            activity = activity,
-            initialMode = vault.currentViewMode(),
-            showAlbumsSwitch = false,
-            showHiddenSwitch = false,
-            onViewChanged = { vault.applyViewSettings() },
-            onHiddenChanged = null,
-            showGroupDatesSwitch = false
         )
     }
 

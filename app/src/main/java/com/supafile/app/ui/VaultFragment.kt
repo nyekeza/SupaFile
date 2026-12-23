@@ -304,10 +304,8 @@ class VaultFragment : Fragment(), ListHost {
     }
 
     // =========================================================================
-    // View Mode, Sort, Lock & Direct `+` Add Menu
+    // View Mode, Lock & Direct `+` Add Menu
     // =========================================================================
-
-    fun currentViewMode(): ViewMode = viewMode
 
     fun openPlusSheet() {
         val act = activity as? MainActivity ?: return
@@ -419,12 +417,7 @@ class VaultFragment : Fragment(), ListHost {
         }
     }
 
-    fun openSortMenu() {
-        val act = activity as? MainActivity ?: return
-        ViewOptionsSheet.showSortMenuForVault(act, this)
-    }
-
-    fun applyViewSettings() {
+    private fun applyViewSettings() {
         if (!viewReady) return
         val prevGrid = viewMode == ViewMode.GRID
         val prevCols = adapter.gridColumns

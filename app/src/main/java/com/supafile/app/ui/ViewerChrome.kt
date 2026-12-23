@@ -28,7 +28,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.supafile.app.MainActivity
 import com.supafile.app.R
 import com.supafile.app.engine.DocumentTools
 import com.supafile.app.engine.DropBasket

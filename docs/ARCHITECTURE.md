@@ -125,7 +125,7 @@ A file-by-file reference for the SupaFile source tree. For an overview and insta
 - **`DialogCard.kt`** — Shared Material 3 modal card builder (`confirm`, `notice`, `choose`, `input`, `panel`, `busy`, `custom`).
 - **`SheetMenu.kt`** — Reusable Material 3 bottom-sheet action menu with section headers.
 - **`SheetChrome.kt`** — Builds context-aware file/selection action menus and applies edge-to-edge navigation-bar insets to sheets.
-- **`ViewOptionsSheet.kt`** — Sort mode (`Name`, `Size`, `Date`) and view mode (`List`, `Grid`) bottom sheets.
+- **`ViewOptionsSheet.kt`** — Sort sheet (`Name`, `Size`, `Date`) for Browse and Categories, with a `View options` entry that opens the view sheet (view mode, grid columns, item size, text size, hidden files, album grouping, date grouping). Trash and Vault have no sheet; they keep fixed orders and follow the shared view settings.
 - **`ThumbLoader.kt`** — LIFO-prioritized thumbnail decoder with RAM + disk caching for photos, videos, PDF cover pages, APK icons, and audio art.
 
 ### Utilities (`com.supafile.app.util`)
