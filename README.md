@@ -18,10 +18,10 @@ It replaces the pile of separate apps people install to deal with files: a file 
 
 ## 📱 Screenshots
 
-| | | |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/Supafile_01.jpg" width="240" alt="Browsing files in SupaFile"> | <img src="docs/screenshots/Supafile_02.jpg" width="240" alt="SupaFile categories view"> | <img src="docs/screenshots/Supafile_03.jpg" width="240" alt="Sharing storage with SupaBeam"> |
-| <img src="docs/screenshots/Supafile_04.jpg" width="240" alt="The encrypted SupaVault"> | <img src="docs/screenshots/Supafile_05.jpg" width="240" alt="Reading a document in SupaFile"> | <img src="docs/screenshots/Supafile_06.jpg" width="240" alt="Storage analyzer showing where space went"> |
+|                                                                                           |                                                                                               |                                                                                                          |
+| :---------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/Supafile_01.jpg" width="240" alt="Browsing files in SupaFile"> |    <img src="docs/screenshots/Supafile_02.jpg" width="240" alt="SupaFile categories view">    |       <img src="docs/screenshots/Supafile_03.jpg" width="240" alt="Sharing storage with SupaBeam">       |
+|  <img src="docs/screenshots/Supafile_04.jpg" width="240" alt="The encrypted SupaVault">   | <img src="docs/screenshots/Supafile_05.jpg" width="240" alt="Reading a document in SupaFile"> | <img src="docs/screenshots/Supafile_06.jpg" width="240" alt="Storage analyzer showing where space went"> |
 
 ## ⬇️ Download
 
@@ -36,19 +36,20 @@ SupaFile works on Android 10 and newer.
 
 ### Is the download safe to install?
 
-Every release includes a `SHA256SUMS.txt` file so you can check your download is intact and unmodified. If you want to do that, put it in the same folder as the APK and run:
+Every release includes a `SHA256SUMS.txt` file so you can check your download is
+intact and unmodified. To verify, put it in the same folder as the APK and run:
 
 ```sh
 sha256sum -c SHA256SUMS.txt
 ```
 
-The APK is signed with the project's release key, so updates must come from this repository — a build signed with another key cannot install over it. Each release also carries a signed build-provenance attestation linking the APK digest to the commit and workflow run that produced it:
+The APK is signed with the project's release key, so updates come only from this
+repository — a build signed with another key cannot install over it. Each
+release also carries a machine-readable proof linking the APK to the build that
+produced it, which advanced users can verify with GitHub's attestation tooling.
 
-```sh
-gh attestation verify SupaFile-v<version>-arm64-v8a.apk --repo nyekeza/SupaFile
-```
-
-Only ARM builds are published, which covers every ordinary Android phone. x86 tablets and emulators are not supported.
+Only ARM phones are supported, which covers every ordinary Android phone. x86
+tablets and emulators are not supported.
 
 ## ✨ What it does
 

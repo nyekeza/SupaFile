@@ -1,92 +1,54 @@
 # Contributing to SupaFile
 
-SupaFile is licensed under the GNU General Public License v3.0 (`GPL-3.0-only`).
-Contributions are welcome. By opening a pull request you agree to the
-[CLA](CLA.md).
+Thanks for considering contributing — it means a lot. SupaFile is a small,
+independent project, and every thoughtful pull request makes it better.
+
+SupaFile is licensed under the GNU General Public License v3.0
+(`GPL-3.0-only`). By opening a pull request you agree to the [CLA](CLA.md).
 
 ## Before you start
 
-- Read [SECURITY.md](SECURITY.md) before reporting a vulnerability. Do not open
-  a public issue for a security problem.
+- Read [SECURITY.md](SECURITY.md) before reporting a security problem, and never
+  open a public issue for one.
 - Check the existing issues so you are not duplicating work.
-- Participation is covered by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). For
-  install help and questions rather than bugs, see [SUPPORT.md](SUPPORT.md).
+- Looking for help installing or using the app rather than working on it? See
+  [SUPPORT.md](SUPPORT.md).
+- Be kind. Participation is covered by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-## Development setup
+## Building the app
 
-Requirements:
+You'll need:
 
 - JDK 17.
-- Android SDK with `platforms;android-37.2` and `build-tools;36.0.0`.
-- Android Studio or the Gradle wrapper from the command line.
+- The Android SDK, with `platforms;android-37.2` and `build-tools;36.0.0`.
+- Android Studio, or just the Gradle wrapper from the command line.
+
+To build and install the app on a phone or emulator:
 
 ```sh
 ./gradlew :app:assembleDebug
 ```
 
-Install the debug build on a device or emulator with `minSdk` 29 or newer.
+SupaFile runs on Android 10 and newer.
 
-## Checks to run before opening a pull request
+## Before you open a pull request
 
-Run these two locally; CI runs the same tasks and a pull request that fails any
-of them is not merged.
+Run the build and the unit tests — CI runs the same two checks:
 
 ```sh
 ./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest
 ```
 
-Android Lint is deliberately **not** in that list. `:app:lintDebug` does not
-finish in a reasonable time on a phone or tablet — it stalls in the analysis
-tasks and produces no report — so lint runs in CI only. The `Android CI`
-workflow runs `:app:lintDebug` in the `lint` job after the change merges, and
-uploads the HTML report as the `lint-reports` artifact with `if: always()`, so
-the report is there even when the run fails. Read findings from the workflow run
-rather than waiting on a local lint task.
+Lint and the release build run in CI, not locally: they are slow on a phone or
+tablet, and the release build signs the APK which needs the maintainer's key.
+A pull request that fails the two checks above will not be merged.
 
-`assembleRelease` is not run locally either. It belongs to CI for two reasons:
-R8 minification and resource shrinking can break code that builds and tests fine
-in debug, and the release build runs lint as part of itself (see below). It
-produces an unsigned APK unless `release.properties` supplies signing details;
-never commit that file.
-
-## What gates a merge
-
-One check: **`build`**. It compiles the app and runs the unit tests in about two
-minutes, and a compile error or a failing test stops a pull request there.
-
-`dependency-review` also runs on a pull request, but it only has something to
-say when the diff touches a dependency, and it finishes in seconds.
-
-Everything else runs after the merge, on `master`, where it is not in the way of
-anyone waiting on a pull request:
-
-- `lint` — Android lint, roughly 20–30 minutes.
-- `release` — `:app:assembleRelease`, around four minutes. This is the only job
-  that exercises R8 and resource shrinking, which can break code that builds and
-  passes its tests in debug.
-- `CodeQL` — static analysis of the Kotlin sources.
-- `Dependency Submission` — the dependency graph for Dependabot alerts.
-
-A broken release build therefore lands on `master` instead of blocking a pull
-request. That is safe because `master` is never shipped: the release workflow
-runs the unit tests, `lintRelease` and `assembleRelease` again before it
-publishes anything, so a shrinker failure stops a release rather than reaching
-users.
-
-Do not reintroduce a single combined "verify" job, and do not move lint or the
-release build back onto pull requests. Lint is the slowest task in the pipeline,
-and running it per pull request made every revision of a draft wait half an
-hour for a check that gates nothing.
-
-## Lint on release builds
-
-`app/build.gradle.kts` does not override `lint.checkReleaseBuilds`, so AGP keeps
-its default of `true`: fatal-severity lint issues abort `:app:assembleRelease`.
-That is intentional, and it is the reason the release build runs in CI — where
-lint is allowed to run — instead of on a development machine. Do not reintroduce
-a `checkReleaseBuilds = false` override to make a local build pass; if a fatal
-issue blocks CI, fix it or record it in a `lint-baseline.xml`.
+What happens after that: once your change lands, CI runs lint, the release
+build, and the security checks in the background. If the release build breaks on
+`master` it is caught there rather than on your pull request — the release
+process runs all the checks again before anything is published, so a broken
+build never reaches users.
 
 ## Code style
 
@@ -100,51 +62,42 @@ issue blocks CI, fix it or record it in a `lint-baseline.xml`.
 
 ## Licensing of contributions
 
-Contributions are made under GPL-3.0 and the [CLA](CLA.md). You retain
-copyright in your work. Check the CLA box in the pull request template to
-confirm you agree; the same terms cover later pull requests from you unless you
-say otherwise.
+Contributions are made under GPL-3.0 and the [CLA](CLA.md). You keep the
+copyright in your work; you are just licensing it to the project. Tick the CLA
+box in the pull request template to confirm, and the same terms cover later
+pull requests from you unless you say otherwise.
 
-Do not include code from projects whose license is incompatible with GPL-3.0. If
-you want to include third-party code, mention its source and license in the pull
-request.
+Do not include code from projects whose license is incompatible with GPL-3.0.
+If you want to include third-party code, mention its source and license in the
+pull request.
 
 ## Commits and pull requests
 
 - Write the subject in the imperative mood and keep it under about 72
-  characters. Explain *why* in the body when the reason is not obvious.
+  characters ("Add bulk rename", not "Added stuff"). Explain _why_ in the body
+  when the reason is not obvious.
 - One logical change per pull request.
 - `master` is protected: changes land through a pull request with a passing
-  `Android CI` run. Force pushes and branch deletion are blocked.
-- Squash merge is the default, so the pull request title becomes the commit
+  CI run. Force pushes and branch deletion are blocked.
+- Pull requests are squash-merged, so the pull request title becomes the commit
   subject.
 
 ## Releases
 
-Releases are cut by the maintainer with one command, run from a clean `master`
-that already contains everything being shipped:
+Releases are cut by the maintainer with a single command from a clean `master`:
 
 ```sh
 tools/release.sh 1.4.2 "Sorting is faster on large folders."
 ```
 
-The script bumps `versionCode` and `versionName`, moves anything under
-`[Unreleased]` in `CHANGELOG.md` into a new dated section, scaffolds
-`docs/release-notes/v1.4.2.md`, commits, and pushes the commit and the tag. The
-tag push is what starts the release workflow, so nothing is published until it
-lands. Fill in the generated notes before the run publishes, or afterwards with
-`gh release edit v1.4.2 --notes-file docs/release-notes/v1.4.2.md`.
-
-It refuses to run if the tree is dirty, the branch is not `master`, local
-`master` differs from `origin/master`, the tag already exists, or the version
-does not move forward.
-
-The workflow signs the APK, verifies the signature, attests build provenance,
-and publishes the release. A tag must match `versionName` exactly; the release
-workflow fails before building if they disagree.
+The script updates the version, moves the unreleased changelog entries into a
+new section, scaffolds the release notes, and publishes once everything checks
+out. If you think a release is due, mention it in a pull request or an issue
+rather than cutting one yourself.
 
 ## Reporting bugs
 
 Include the app version from **Settings**, your Android version and device
-model, and the steps that reproduce the problem. A logcat excerpt around the
-failure helps more than a description of it.
+model, and the steps that reproduce the problem. A log or crash excerpt helps
+more than a description — if the app crashed, a report is saved to
+`SupaFile/crashes/SupaFile-Crash-Report.txt` on your phone.

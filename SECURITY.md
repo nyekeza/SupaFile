@@ -5,10 +5,10 @@
 Security fixes are applied to the latest release only. Older builds are not
 maintained.
 
-| Version | Supported |
-|---------|-----------|
-| 1.1.x   | Yes       |
-| 1.0.x   | No        |
+| Version         | Supported |
+| --------------- | --------- |
+| 1.4.x           | Yes       |
+| 1.3.x and older | No        |
 
 ## Reporting a vulnerability
 

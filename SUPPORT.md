@@ -5,7 +5,7 @@
 Download the latest APK from the [releases page](https://github.com/nyekeza/SupaFile/releases/latest).
 Build and installation steps are in [Developing SupaFile](docs/DEVELOPING.md).
 
-SupaFile requires Android 10 (API 29) or newer.
+SupaFile requires Android 10 or newer.
 
 ## Asking a question or reporting a bug
 
@@ -15,7 +15,9 @@ templates ask for the details that make a report actionable. For a bug, include:
 - The SupaFile version from **Settings**.
 - Your Android version and device model.
 - The steps that reproduce the problem.
-- A logcat excerpt around the failure, if you can capture one.
+- A log excerpt around the failure, if you can capture one. If the app crashed, a
+  report is saved to `SupaFile/crashes/SupaFile-Crash-Report.txt` on your phone;
+  paste that in.
 
 ## Reporting a security vulnerability
 
