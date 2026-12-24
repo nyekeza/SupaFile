@@ -5,13 +5,16 @@ A file-by-file reference for the SupaFile source tree. For an overview and insta
 ## File-by-File Reference
 
 ### App Entry (`com.supafile.app`)
+
 - **`SupaFileApp.kt`** — `Application` class; applies persisted night mode before first Activity creation, installs crash reporting, and pre-warms the SQLite index and Home snapshot in the background.
 - **`MainActivity.kt`** — Single-activity host for browsing, Home, Vault, Trash, Analyzer, Apps, and Settings; also handles incoming Share Sheet (`SupaBeam` / `Lock in SupaVault`) intents and multi-selection state.
 
 ### Data Models (`com.supafile.app.model`)
+
 - **`FileItem.kt`** — Core immutable representation of a file or directory on disk, plus `Category`, `SortMode`, and `ViewMode` enums.
 - **`FileUtils.kt`** — Pure-Kotlin path, size-formatting, MIME lookup, internal/removable volume discovery, and unique-filename helpers.
 - **`SmartModels.kt`** — Data classes for Storage Analyzer results, SHA-256 `DuplicateGroup`s, leftover app directories, and cleanable temp items.
+- **`SortOrder.kt`** — Model enum for the app-wide sort setting shared by Browse and Categories.
 
 ### Engines (`com.supafile.app.engine`)
 
@@ -22,6 +25,7 @@ A file-by-file reference for the SupaFile source tree. For an overview and insta
 - **`SupaBeamLinkPolicy.kt`** — Classifies local network interfaces for SupaBeam.
 
 #### Indexing, File Operations & Productivity
+
 - **`Repo.kt`** — Central facade over `FileIndex`, coordinating incremental directory indexing, category queries, and cache invalidation.
 - **`FileIndex.kt`** — SQLite WAL database (`supafile_index.db`) managing the `files` metadata table, SHA-256 hash cache, and `doc_fts` full-text search tables.
 - **`Excluder.kt`** — Filters out Android sandbox clutter, hidden cache trees, temp fragments, and biometric-locked folders during scans.
@@ -29,11 +33,15 @@ A file-by-file reference for the SupaFile source tree. For an overview and insta
 - **`FileTaskService.kt`** — `dataSync` foreground service keeping long copy, move, archive, and remote jobs alive with system progress notifications.
 - **`Guards.kt`** — Debounced `FileObserver` directory watcher (`DirWatcher`) so rapid filesystem changes trigger one clean UI refresh.
 - **`ReadingHub.kt`** — Persists page/scroll/playback resume positions ("Continue reading"), Quick Access pins, and the 7-day "Just Arrived" incoming feed.
+- **`RecentSearches.kt`** — Persistent recent-search history backing `OmniSearch`: remembered commits, per-term drop, Clear, and the "Save search history" preference.
+- **`TrashFolderMerge.kt`** — Restores a deleted folder by merging its contents into an existing destination instead of replacing it, never following shortcuts out of either root.
+- **`TrashPathRules.kt`** — Restore destination path rules and traversal guards used when Trash items return to their original folders.
 - **`DropBasket.kt`** — Persistent staging shelf for collecting files across different folders or apps before acting on them together.
 - **`StorageAnalyzerEngine.kt`** — Computes storage breakdowns, largest files, recursive folder sizes, two-stage (size + SHA-256) duplicates, and safe junk cleanup.
 - **`SupaFileDocumentsProvider.kt`** — Android SAF `DocumentsProvider` offering read-only SAF access with path checks and restricted-folder filtering.
 
 #### Document Search, PDF Toolkit & OCR
+
 - **`DocSearch.kt`** — Offline document content search engine coordinating `doc_fts` indexing, instant single-file indexing on save, and snippet generation.
 - **`PdfTextExtractor.kt`** — Zero-dependency PDF stream parser supporting Flate compression, PNG predictors, `/ObjStm`, `/ToUnicode` CMaps, and `BT..ET` operators.
 - **`PdfOcrEngine.kt`** — On-device ML Kit OCR wrapper. The model is bundled into the APK, so recognition needs no Play Services and no first-run download. Produces normalized `[0..1]` text runs and search highlight boxes, and reports `OcrResult.Unavailable` separately from a genuinely empty page so callers that persist results never cache a transient failure.
@@ -42,6 +50,7 @@ A file-by-file reference for the SupaFile source tree. For an overview and insta
 - **`SmartFileNamer.kt`** — Generates human-readable rename suggestions from document headings/text when renaming cryptic files like `DOC-20261206-WA0019.pdf`.
 
 #### SupaVault & Archives
+
 - **`VaultManager.kt`** — Hardware-backed `AES-256-GCM` chunked file encryption (`SV2` format), virtual Vault folders, encrypted thumbnails, and zero-disk `MediaDataSource` streaming.
 - **`VaultBackup.kt`** — Streaming password-based `.supavault` archive exporter and restorer (`PBKDF2-HMAC-SHA256` + `AES-256-GCM`) for moving a Vault to a new phone.
 - **`Archives.kt`** — Unified entry point for listing, password-checking, and extracting `.zip`, `.tar.*`, `.7z`, `.rar`, `.xz`, `.zst`, and `.iso` archives with zip-slip protection.
@@ -50,6 +59,7 @@ A file-by-file reference for the SupaFile source tree. For an overview and insta
 - **`ZipEncrypt.kt`** — Streaming WinZip `AE-2` `AES-256` `.zip` writer (`PBKDF2-HMAC-SHA1`, `AES-256-CTR`, 80-bit `HMAC-SHA1`).
 
 #### SupaBeam Local Transfer & Remote Storage
+
 - **`WifiTransferServer.kt`** — Local HTTP/1.1 keep-alive transfer server and session coordinator supporting one-off Beam, scoped folder, and full-drive sharing postures.
 - **`SupaBeamHotspot.kt`** — Manages Wi-Fi Direct 5 GHz autonomous group owner (`DIRECT-SupaBeam`), `LocalOnlyHotspot` fallback, and peer link bootstrapping.
 - **`SupaBeamRadar.kt`** — Discovers nearby SupaFile devices over Wi-Fi Direct Bonjour (`_supabeam._tcp`) and LAN multicast without internet access.
@@ -68,12 +78,14 @@ A file-by-file reference for the SupaFile source tree. For an overview and insta
 - **`TextPageRanges.kt`** — Computes text preview ranges and page boundaries.
 
 #### Main Shell, Navigation & File Browsing
+
 - **`MainChromeController.kt`** — Manages the top app bar, navigation drawer, floating bottom bar, FAB stack, selection bars, and top notice slot.
 - **`MainNavigationController.kt`** — Switches fragments (`HomeFragment` and `BrowseFragment` stay warm via `show`/`hide`) and handles back-stack transitions.
 - **`MainDialogs.kt`** — Hosts folder creation, single-file rename (with `SmartFileNamer` chips), `.zip` compression, clipboard queue, and rich file Properties dialogs.
 - **`FileActionCoordinator.kt`** — Connects selection/menu actions (copy, move, merge, delete, lock, extract, share) to `FileOps` and `FileTaskService`.
 - **`TaskProgressController.kt`** — Drives the non-blocking in-app task progress card and syncs with `FileTaskService`.
-- **`HomeFragment.kt`** — Home dashboard showing the 8-category grid (led by `Just Arrived`), Continue Reading, Quick Access, Pinned Folders, and storage summary.
+- **`TrayFab.kt`** — The single contextual "pending items" FAB that shows the clipboard, the Drop Basket, or a combined badge depending on what is pending, available on Home and Browse.
+- **`HomeFragment.kt`** — Home dashboard showing the 8-category grid (led by `Just Arrived`), Continue Reading, Quick Access, Recently Opened, Pinned Folders, connected drives, and storage summary.
 - **`BrowseFragment.kt`** — Core folder, category, and virtual-archive browser with multi-select, drag-range selection, and inline filtering.
 - **`BrowseBreadcrumbs.kt`** — Renders the horizontal volume/folder/archive breadcrumb bar with one-tap storage volume switching.
 - **`DirSnapshotCache.kt`** — In-memory cache of parsed directory listings for navigation.
@@ -87,6 +99,7 @@ A file-by-file reference for the SupaFile source tree. For an overview and insta
 - **`SystemPickerController.kt`** — Enforces MIME filtering and packages `content://` result URIs for `FilePickerActivity`.
 
 #### Built-In Viewers & Document Studio
+
 - **`ExternalOpenActivity.kt`** — Isolated-task trampoline for files opened or shared from external apps so pressing Back returns directly to the sender app.
 - **`ViewerChrome.kt`** — Shared top bar, find-in-document search bar, page pill, and 3-dot action sheet used across `ImageViewer`, `PdfActivity`, and `TextActivity`.
 - **`ImageViewer.kt`** — Full-screen swipeable photo/GIF/SVG viewer with EXIF metadata, rotation, Vault support, and sibling-order matching.
@@ -102,6 +115,7 @@ A file-by-file reference for the SupaFile source tree. For an overview and insta
 - **`QuickView.kt`** — Extracts rich Properties metadata (EXIF camera tags, audio/video codecs & bitrates, APK package/SDK info, archive summaries, checksums).
 
 #### Search, Vault, Analyzer, Apps & Trash
+
 - **`OmniSearch.kt`** — Global search sheet combining instant filename matches with `DocSearch` FTS4 inside-document text snippets.
 - **`SearchResults.kt`** — Sectioned adapter rendering filename hits and highlighted content-snippet hits inside `OmniSearch`.
 - **`VaultFragment.kt`** — Biometric-gated UI for `SupaVault` supporting virtual subfolders, encrypted previews, and direct viewer launch.
@@ -111,11 +125,17 @@ A file-by-file reference for the SupaFile source tree. For an overview and insta
 - **`AppsFragment.kt`** — Installed apps browser with split-bundle (`.apks`) sharing and SupaBeam send.
 - **`ApkInstallController.kt`** — 1-tap installer for standalone `.apk` files and split bundles (`.xapk`, `.apks`, `.apkm`), including automatic OBB copy.
 - **`TrashFragment.kt`** — Soft-deleted items screen (30-day `.trashed-*` retention) with restore and permanent delete.
-- **`SettingsFragment.kt`** — Theme mode (System / Light / Pitch-Black Dark), Material You toggle, hidden-files preference, locked folders, and Vault setup.
+- **`TrashDetailsActivity.kt`** — Details view for Trash items without a built-in preview, limited to restore, erase, and properties.
+- **`TrashViewerActions.kt`** — Restore/erase/properties actions surfaced from Trash previews.
+- **`StorageWidgetProvider.kt`** — Home-screen widget showing free space on the device.
+- **`SupaBeamWidgetProvider.kt`** — Home-screen widget that starts a SupaBeam send or receive in one tap.
+- **`SettingsFragment.kt`** — Theme mode (System / Light / Pitch-Black Dark), Material You toggle, hidden-files preference, locked folders, search-history switch, and Vault setup.
 
 #### SupaBeam, Remote, Archives & Shared Dialogs
+
 - **`WifiTransferSheet.kt`** — Single-screen SupaBeam controller managing Wi-Fi/hotspot permissions, QR display, peer radar, and transfer state.
 - **`SupaBeamSheetViews.kt`** — Programmatic view layout for `WifiTransferSheet`.
+- **`SupaBeamUi.kt`** — Shared plumbing so the SupaBeam sheet, radar banner, and remote sheet read pending client authentication the same way.
 - **`SupaBeamRemoteSheet.kt`** — Native device-to-device remote file browser when connecting two SupaFile phones over SupaBeam.
 - **`SupaBeamRadarBanner.kt`** — Compact status pill shown in `MainActivity` when a nearby SupaBeam peer or active session is running.
 - **`RemoteFragment.kt`** — Saved servers list and remote directory browser for WebDAV/WebDAVS and FTP/FTPS shares.
@@ -123,12 +143,14 @@ A file-by-file reference for the SupaFile source tree. For an overview and insta
 - **`DropBasketSheet.kt`** — Bottom sheet for inspecting, reordering, beaming, vaulting, zipping, or converting staged Drop Basket items to PDF.
 - **`BatchRenameDialog.kt`** — Multi-file rename dialog supporting sequential numbering and find/replace with collision-safe two-phase renames.
 - **`DialogCard.kt`** — Shared Material 3 modal card builder (`confirm`, `notice`, `choose`, `input`, `panel`, `busy`, `custom`).
+- **`SafeTextInputLayout.kt`** — Text-input layout wrapper that supplies the layout parameters dialogs need, preventing misaligned or collapsed input rows.
 - **`SheetMenu.kt`** — Reusable Material 3 bottom-sheet action menu with section headers.
 - **`SheetChrome.kt`** — Builds context-aware file/selection action menus and applies edge-to-edge navigation-bar insets to sheets.
 - **`ViewOptionsSheet.kt`** — Sort sheet (`Name`, `Size`, `Date`) for Browse and Categories, with a `View options` entry that opens the view sheet (view mode, grid columns, item size, text size, hidden files, album grouping, date grouping). Trash and Vault have no sheet; they keep fixed orders and follow the shared view settings.
 - **`ThumbLoader.kt`** — LIFO-prioritized thumbnail decoder with RAM + disk caching for photos, videos, PDF cover pages, APK icons, and audio art.
 
 ### Utilities (`com.supafile.app.util`)
+
 - **`AppExecutors.kt`** — Bounded thread pools (`nav`, `viewer`, `io`, `index`) preventing thread-creation spikes on quad-core devices.
 - **`AppPrefs.kt`** — Typed `SharedPreferences` wrapper for UI preferences, pinned folders, sort/view state, and locked paths.
 - **`BiometricAuth.kt`** — Framework `BiometricPrompt` wrapper supporting fingerprint, face, and device PIN/pattern fallback without `androidx.biometric`.
@@ -144,19 +166,23 @@ A file-by-file reference for the SupaFile source tree. For an overview and insta
 ### Resources (`app/src/main/res`)
 
 #### Theme & Values (`values/`, `values-night/`)
+
 - **`colors.xml` & `values-night/colors.xml`** — Royal Indigo + Mint-Emerald default light palette and pitch-black (`#000000`) AMOLED dark palette.
 - **`themes.xml` & `values-night/themes.xml`** — Material 3 day/night app themes, cold-start splash attributes, and `Theme.Supafile.Fullscreen` viewer theme.
 - **`styles.xml`, `dimens.xml`, `strings.xml`** — Shared button/chip/sheet widget styles, spacing & typography tokens, and all user-facing strings.
 
 #### XML Layouts (`layout/`)
-- **Activities**: `activity_main.xml` (drawer + fragment host + selection/bottom chrome), `activity_image_viewer.xml` (shared full-screen shell for `ImageViewer` and `PdfActivity`), `activity_text_viewer.xml` (reader/editor shell), `activity_media.xml` (audio/video player), `activity_welcome.xml` (first-run storage onboarding).
+
+- **Activities**: `activity_main.xml` (drawer + fragment host + selection/bottom chrome), `activity_image_viewer.xml` (shared full-screen shell for `ImageViewer` and `PdfActivity`), `activity_text_viewer.xml` (reader/editor shell), `activity_media.xml` (audio/video player), `activity_welcome.xml` (first-run storage onboarding), `activity_trash_details.xml` (details view for non-previewable Trash items).
 - **Fragments**: `fragment_home.xml` (Home dashboard), `fragment_browse.xml` (breadcrumbs + file list/grid + empty state), `fragment_analyzer.xml` (storage breakdown & cleanup), `fragment_remote.xml` (WebDAV/FTPS browser), `fragment_trash.xml` (Trash list), `fragment_settings.xml` (preferences).
+- **Widgets**: `widget_storage.xml` (free-space card) and `widget_supabeam.xml` (send/receive card).
 - **Included Bars & Chrome**: `drawer_header.xml` & `include_drawer_nav.xml` (side drawer), `include_selection_top.xml` & `include_selection_bottom.xml` (multi-select bars), `include_task_progress.xml` (in-app background job banner), `include_viewer_bar.xml` (viewer top bar + search strip), `chip_notice.xml` (floating top toast pill).
 - **Dialogs**: `dialog_frame.xml` & `dialog_card.xml` (modal card shell), `dialog_name.xml` (rename/new folder), `dialog_batch_rename.xml` (multi-file rename), `dialog_images_to_pdf.xml` (visual Save as PDF preview & horizontal page strip), `dialog_compress.xml` (ZIP & AES-256 password options), `dialog_archive_prompt.xml`, `dialog_archive_password.xml`, & `dialog_extract_conflict.xml` (archive flows), `dialog_clipboard.xml` (staged copy/move queue), `dialog_properties.xml` (file metadata & checksums), `dialog_remote_server.xml` (add/edit WebDAV or FTPS server).
 - **Bottom Sheets**: `sheet_omni.xml` (`OmniSearch`), `sheet_menu.xml` (context actions), `sheet_sort.xml` (sort options), `sheet_view_options.xml` (view mode & grid columns).
 - **List & Grid Rows**: `item_file.xml` & `item_file_grid.xml` (file/folder rows), `item_date_header.xml` (date group header), `item_category.xml` (Home category card), `item_pinned_folder.xml` (Home pinned chip), `item_album.xml` (photo album tile), `item_search_header.xml` & `item_search_row.xml` (`OmniSearch` hits), `item_analyzer_row.xml` & `item_duplicate.xml` (Storage Analyzer & duplicate rows), `item_remote_row.xml` (remote server/file row), `item_menu_row.xml` (sheet menu row), `item_chrome_chip.xml` & `item_chrome_chip_danger.xml` (selection action pills).
 
 #### Icons, Configs & State Lists (`drawable/`, `mipmap-anydpi-v26/`, `xml/`, `menu/`, `color/`)
+
 - **`mipmap-anydpi-v26/ic_launcher.xml` & `ic_launcher_round.xml`** — Adaptive launcher icon definitions backed by `ic_launcher_background.xml`, `ic_launcher_foreground.xml`, and `ic_launcher_monochrome.xml`.
 - **`drawable/`** — `ic_splash_logo.xml` & `ic_supafile_logo.xml` (brand marks), `ic_file_*.xml` (filetype badges), `ic_dir_*.xml` (folder badges), `ic_*.xml` (action/navigation icons), and `bg_*.xml` (rounded cards, pills, and scrims).
 - **`xml/file_paths.xml`** — `FileProvider` path roots for secure external `content://` sharing.
@@ -198,6 +224,8 @@ Paths below are relative to `app/src/main/res/`.
 - `bg_storage_bar.xml` — Drawable background: storage bar.
 - `bg_tab_pill.xml` — Drawable background: tab pill.
 - `bg_welcome_hero.xml` — Drawable background: welcome hero.
+- `bg_widget_card.xml` — Drawable background: widget card.
+- `bg_widget_disc.xml` — Drawable background: widget disc.
 - `ic_add.xml` — Vector icon: add.
 - `ic_analyzer.xml` — Vector icon: analyzer.
 - `ic_apps.xml` — Vector icon: apps.
@@ -266,6 +294,7 @@ Paths below are relative to `app/src/main/res/`.
 - `ic_folder_new.xml` — Vector icon: folder new.
 - `ic_forward.xml` — Vector icon: forward.
 - `ic_grid.xml` — Vector icon: grid.
+- `ic_history.xml` — Vector icon: history.
 - `ic_home.xml` — Vector icon: home.
 - `ic_image.xml` — Vector icon: image.
 - `ic_info.xml` — Vector icon: info.
@@ -276,6 +305,7 @@ Paths below are relative to `app/src/main/res/`.
 - `ic_lock.xml` — Vector icon: lock.
 - `ic_menu.xml` — Vector icon: menu.
 - `ic_more.xml` — Vector icon: more.
+- `ic_notifications.xml` — Vector icon: notifications.
 - `ic_open.xml` — Vector icon: open.
 - `ic_paste.xml` — Vector icon: paste.
 - `ic_pause.xml` — Vector icon: pause.
@@ -298,6 +328,7 @@ Paths below are relative to `app/src/main/res/`.
 - `ic_star.xml` — Vector icon: star.
 - `ic_star_outline.xml` — Vector icon: star outline.
 - `ic_supabeam.xml` — Vector icon: supabeam.
+- `ic_supabeam_white.xml` — Vector icon: supabeam (white).
 - `ic_supafile_logo.xml` — Vector icon: supafile logo.
 - `ic_trash.xml` — Vector icon: trash.
 - `ic_up.xml` — Vector icon: up.
@@ -305,6 +336,7 @@ Paths below are relative to `app/src/main/res/`.
 - `ic_vault_restore.xml` — Vector icon: vault restore.
 - `ic_visibility.xml` — Vector icon: visibility.
 - `ic_visibility_off.xml` — Vector icon: visibility off.
+- `widget_progress.xml` — Drawable: widget progress bar.
 
 #### `layout/`
 
@@ -312,6 +344,7 @@ Paths below are relative to `app/src/main/res/`.
 - `activity_main.xml` — Layout: activity main.
 - `activity_media.xml` — Layout: activity media.
 - `activity_text_viewer.xml` — Layout: activity text viewer.
+- `activity_trash_details.xml` — Layout: activity trash details.
 - `activity_welcome.xml` — Layout: activity welcome.
 - `chip_notice.xml` — Layout: chip notice.
 - `dialog_archive_password.xml` — Layout: dialog archive password.
@@ -356,6 +389,8 @@ Paths below are relative to `app/src/main/res/`.
 - `sheet_omni.xml` — Layout: sheet omni.
 - `sheet_sort.xml` — Layout: sheet sort.
 - `sheet_view_options.xml` — Layout: sheet view options.
+- `widget_storage.xml` — Layout: free-space home widget.
+- `widget_supabeam.xml` — Layout: SupaBeam home widget.
 
 #### `menu/`
 
@@ -373,20 +408,25 @@ Paths below are relative to `app/src/main/res/`.
 - `strings.xml` — Resource values: strings.
 - `styles.xml` — Resource values: styles.
 - `themes.xml` — Resource values: themes.
+- `widgets.xml` — Resource values: widget layout strings.
 
 #### `values-night/`
 
 - `colors.xml` — Resource values: colors.
 - `themes.xml` — Resource values: themes.
+- `widgets.xml` — Resource values: dark-theme widget strings.
 
 #### `xml/`
 
 - `backup_rules.xml` — Android configuration: backup rules.
 - `data_extraction_rules.xml` — Android configuration: data extraction rules.
 - `file_paths.xml` — Android configuration: file paths.
+- `network_security_config.xml` — Permits cleartext traffic to plain-HTTP WebDAV servers on Android 10+.
 - `shortcuts.xml` — Android configuration: shortcuts.
+- `widget_storage_info.xml` & `widget_supabeam_info.xml` — Android configuration: home-screen widget metadata.
 
 ### Unit Tests (`app/src/test/java/com/supafile/app`)
+
 - **`engine/ArchiveFormatTest.kt`** — Tests archive format detection.
 - **`engine/BoundedReadTest.kt`** — Tests bounded input reads.
 - **`engine/SafeFileReplaceTest.kt`** — Exercises staged replacement and failure recovery.
@@ -406,8 +446,10 @@ Paths below are relative to `app/src/main/res/`.
 - **`engine/RemotePathNormalizationTest.kt`** — Tests WebDAV/FTP path normalization and traversal guards.
 - **`engine/Tier3FeaturesTest.kt`** — Tests duplicate grouping, batch rename collision hops, and Drop Basket state transitions.
 - **`model/FileUtilsAndSanitizeTest.kt`** — Tests filename sanitization, extension parsing, and size formatting.
+- **`model/SortOrderTest.kt`** — Tests the app-wide sort order model.
+- **`engine/TrashFolderMergeTest.kt`** — Tests merge-on-restore of deleted folders and the no-symlink-following rules.
+- **`engine/TrashPathRulesTest.kt`** — Tests nested restore destination path rules and traversal guards.
 - **`util/TaskScopeTest.kt`** — Tests background task cancellation and progress propagation.
 - **`util/ThemeAndLauncherIconTest.kt`** — Verifies light/dark theme tokens, launcher XML integrity, and Android adaptive icon safe-zone bounds.
 
 ---
-

@@ -7,9 +7,9 @@ All notable changes to SupaFile are recorded here. The format follows
 
 ### Changed
 
-- Trash and Vault no longer show a sort button — they always keep a fixed order
-  (newest first in Trash, by name in the Vault). The button now opens View
-  Options directly, so there is nothing there that would quietly undo the order.
+- Trash and Vault no longer show a sort button — the top-bar button is gone
+  entirely. They always keep a fixed order (newest first in Trash, by name in
+  the Vault), so there is no control left that could quietly undo it.
 
 ## [1.4.1] - 2026-12-21
 

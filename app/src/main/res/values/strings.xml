@@ -471,7 +471,7 @@
     <string name="picker_single_only">Only one file can be selected</string>
     <string name="picker_empty_filtered">No %1$s files here</string>
 
-    <!-- SupaBeam, SupaVault, Installed Apps, Folder Tabs & Hex Inspector -->
+    <!-- SupaBeam, SupaVault, Installed Apps, Remote & NAS -->
     <string name="nav_wifi_transfer">SupaBeam</string>
     <string name="action_supabeam">SupaBeam</string>
     <string name="nav_vault">SupaVault</string>

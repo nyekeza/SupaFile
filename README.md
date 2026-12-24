@@ -80,7 +80,7 @@ Your phone already holds your files. SupaBeam lets a laptop, tablet or another p
 ### 📄 Read, scan and edit documents
 
 - Read PDFs, including scanned ones thanks to built-in text recognition.
-- Tidy up a photo of a page, straighten it and brighten it into a clean scan, then save it as a PDF.
+- Tidy up a photo of a page, straighten it and brighten it into a clean scan, then save it as a PDF — or as a plain JPG.
 - Sign a PDF, combine several into one, or take single pages out.
 - Open Word, Excel and PowerPoint files, ebooks, Markdown, CSV and code files.
 - Give a badly-named file a sensible name in one tap, taken from its contents.
@@ -89,6 +89,7 @@ Your phone already holds your files. SupaBeam lets a laptop, tablet or another p
 
 - One search box looks at both file names and the words inside your documents.
 - All searching happens on your phone, so it works offline and nothing is uploaded.
+- Search remembers what you looked for: recent searches appear as chips above the type filters, and a toggle in Settings turns the history off.
 
 ### 🧹 Free up space
 
@@ -109,6 +110,7 @@ Your phone already holds your files. SupaBeam lets a laptop, tablet or another p
 
 ### ⚡ Everyday things that just work
 
+- **A Home screen that knows your files** — a "Just Arrived" stream of everything new (WhatsApp, downloads, SupaBeam), Quick Access to starred files, Recently Opened cards, and folders you pin to the top.
 - **Rename a hundred files at once** — number them in order, or find and replace text, safely.
 - **Attach files from any app** — SupaFile appears in the standard Android file picker.
 - **See what a file really is** — camera details, audio and video quality, app version, archive contents and checksums, all in one place.
@@ -117,6 +119,7 @@ Your phone already holds your files. SupaBeam lets a laptop, tablet or another p
 - **Drop Basket** — collect files from different folders, then share, lock or zip them all at once.
 - **Media player** with speed control, folder playlists and background playback.
 - **Fits into Android** — send files to SupaFile, or lock them into SupaVault, from other apps.
+- **Home-screen widgets** — a storage card showing free space, and a SupaBeam card that starts a send or receive in one tap. Launcher long-press shortcuts jump straight to SupaBeam or Duplicate Finder.
 
 ## ⚠️ Good to know
 
