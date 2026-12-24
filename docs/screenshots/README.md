@@ -4,21 +4,22 @@ App captures used by the repository README and the GitHub social preview.
 
 ## Files
 
-Named as captured — `Supafile_01.jpg` through `Supafile_06.jpg`, in the order
-they were taken. The filenames carry no claim about which screen each one
-shows.
+Named by the screen they show — `Home.jpg`, `Browse.jpg`, `Search.jpg`,
+`Justarrived.jpg`, `Sidepanel.jpg`, `Supabeam.jpg` and `SupaAnalyzer.jpg`.
 
-| File | Size |
-|------|------|
-| `Supafile_01.jpg` | 166,566 B |
-| `Supafile_02.jpg` | 402,660 B |
-| `Supafile_03.jpg` | 234,554 B |
-| `Supafile_04.jpg` | 439,497 B |
-| `Supafile_05.jpg` | 675,979 B |
-| `Supafile_06.jpg` | 403,813 B |
+| File               | Size      |
+| ------------------ | --------- |
+| `Home.jpg`         | 257,739 B |
+| `Browse.jpg`       | 485,774 B |
+| `Search.jpg`       | 501,582 B |
+| `Justarrived.jpg`  | 433,786 B |
+| `Sidepanel.jpg`    | 177,719 B |
+| `Supabeam.jpg`     | 291,516 B |
+| `SupaAnalyzer.jpg` | 199,014 B |
 
 The README embeds these paths directly. To replace a capture, overwrite the
-file under the same name — no README edit is needed.
+file under the same name — no README edit is needed. To add a screen, add a
+row to the table above and to the README table.
 
 ## Capture settings
 
@@ -30,6 +31,6 @@ file under the same name — no README edit is needed.
 
 ## Adding a screen
 
-Add the capture as the next number and add a row to the table above, then embed
-it in the README table. The table is the source of order, so no renumbering of
-existing files is needed.
+Add the capture named after the screen it shows, add a row to the table above,
+then embed it in the README table. The table is the source of order, so no
+renumbering of existing files is needed.

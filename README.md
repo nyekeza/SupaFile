@@ -18,10 +18,11 @@ It replaces the pile of separate apps people install to deal with files: a file 
 
 ## 📱 Screenshots
 
-|                                                                                           |                                                                                               |                                                                                                          |
-| :---------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/Supafile_01.jpg" width="240" alt="Browsing files in SupaFile"> |    <img src="docs/screenshots/Supafile_02.jpg" width="240" alt="SupaFile categories view">    |       <img src="docs/screenshots/Supafile_03.jpg" width="240" alt="Sharing storage with SupaBeam">       |
-|  <img src="docs/screenshots/Supafile_04.jpg" width="240" alt="The encrypted SupaVault">   | <img src="docs/screenshots/Supafile_05.jpg" width="240" alt="Reading a document in SupaFile"> | <img src="docs/screenshots/Supafile_06.jpg" width="240" alt="Storage analyzer showing where space went"> |
+|                                                                                                           |                                                                                      |                                                                                           |
+| :-------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------: |
+|               <img src="docs/screenshots/Home.jpg" width="240" alt="SupaFile home screen">                | <img src="docs/screenshots/Browse.jpg" width="240" alt="Browsing files in SupaFile"> |   <img src="docs/screenshots/Search.jpg" width="240" alt="Searching files in SupaFile">   |
+|             <img src="docs/screenshots/Justarrived.jpg" width="240" alt="Just-arrived files">             |   <img src="docs/screenshots/Sidepanel.jpg" width="240" alt="SupaFile side panel">   | <img src="docs/screenshots/Supabeam.jpg" width="240" alt="Sharing storage with SupaBeam"> |
+| <img src="docs/screenshots/SupaAnalyzer.jpg" width="240" alt="Storage analyzer showing where space went"> |                                                                                      |                                                                                           |
 
 ## ⬇️ Download
 
