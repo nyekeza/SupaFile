@@ -195,8 +195,6 @@ object WifiTransferSheet {
         val pulseHandler = Handler(Looper.getMainLooper())
         val v = SupaBeamSheetViews(activity)
 
-        var userQrStepOverride: Int? = null
-        var overridePeerBaseline = -1
         var awaitingHotspotPermission = false
         var awaitingWifiPurpose = WIFI_PURPOSE_NONE
         var awaitingWifiPanelShown = false
@@ -211,8 +209,8 @@ object WifiTransferSheet {
         var peerProbeRunning = false
 
         var lastRenderedQrPayload: String? = null
-        var lastEffectiveStep = 1
         var lastOtgSig = ""
+        var lastJoinHaptic = false
         var lastAnnouncedAuthId: String? = null
         val internalRootDir = FileUtils.internalRoot()
         // Storage volumes rarely change; refresh on show & media broadcasts, not every poll.
@@ -273,8 +271,6 @@ object WifiTransferSheet {
 
         fun engageDirectHotspotNow() {
             stopManualNearbyScan(timedOut = false)
-            userQrStepOverride = null
-            overridePeerBaseline = -1
             ensurePollRunningFn?.invoke()
             WifiTransferServer.startLocalHotspot(activity) { ok, err ->
                 if (ok) {
@@ -344,8 +340,6 @@ object WifiTransferSheet {
             if (WifiTransferServer.hotspotStarting) return
             stopManualNearbyScan(timedOut = false)
             if (WifiTransferServer.isSystemHotspotActive(activity)) {
-                userQrStepOverride = null
-                overridePeerBaseline = -1
                 if (WifiTransferServer.start(activity)) scheduleQuickRefresh()
                 renderStateFn?.invoke()
                 return
@@ -415,8 +409,6 @@ object WifiTransferSheet {
         v.powerSwitch.setOnCheckedChangeListener { _, checked ->
             if (syncingPowerSwitch) return@setOnCheckedChangeListener
             if (checked) {
-                userQrStepOverride = null
-                overridePeerBaseline = -1
                 if (WifiTransferServer.posture == WifiTransferServer.Posture.FOLDER &&
                     WifiTransferServer.folderScopeDir?.isDirectory != true
                 ) {
@@ -427,28 +419,10 @@ object WifiTransferSheet {
                 awaitingHotspotPermission = false
                 awaitingWifiPurpose = WIFI_PURPOSE_NONE
                 awaitingWifiPanelShown = false
-                userQrStepOverride = null
-                overridePeerBaseline = -1
                 v.progressBox.visibility = View.GONE
                 WifiTransferServer.stop()
                 renderStateFn?.invoke()
             }
-        }
-
-        v.stepActionBtn.setOnClickListener {
-            if (WifiTransferServer.localHotspotCredentials == null) return@setOnClickListener
-            val peersNow = WifiTransferServer.hotspotPeerCount() + WifiTransferServer.activeClientCount()
-            if (lastEffectiveStep == 1) {
-                userQrStepOverride = 2
-                overridePeerBaseline = -1
-            } else if (peersNow > 0) {
-                userQrStepOverride = 1
-                overridePeerBaseline = peersNow
-            } else {
-                userQrStepOverride = null
-                overridePeerBaseline = -1
-            }
-            renderStateFn?.invoke()
         }
 
         var syncingScopeChips = false
@@ -764,114 +738,84 @@ object WifiTransferSheet {
                 val url = WifiTransferServer.serverUrl()
                 val clients = WifiTransferServer.activeClientCount()
                 val apPeers = WifiTransferServer.hotspotPeerCount()
+                val totalPeers = clients + apPeers
 
                 fun renderQr(payload: String?) {
                     if (payload == null) {
-                        v.singleQrImage.visibility = View.GONE
+                        v.qrImage.visibility = View.GONE
                         lastRenderedQrPayload = null
                         return
                     }
-                    v.singleQrImage.visibility = View.VISIBLE
+                    v.qrImage.visibility = View.VISIBLE
                     if (payload != lastRenderedQrPayload) {
-                        QrBitmap.generate(payload, v.dp(156f))?.let {
-                            v.singleQrImage.setImageBitmap(it)
+                        QrBitmap.generate(payload, v.dp(300f))?.let {
+                            v.qrImage.setImageBitmap(it)
                             lastRenderedQrPayload = payload
                         }
                     }
                 }
 
+                fun bindStatusPill(text: String, connected: Boolean) {
+                    v.statusPillText.text = text
+                    v.statusPillText.setTextColor(if (connected) v.colorPrimary else v.colorMuted)
+                    v.setStatusDotColor(if (connected) v.colorPrimary else v.colorMuted)
+                }
+
                 if (creds != null) {
+                    // DIRECT-SupaBeam hotspot: join via Wi-Fi QR or manual SSID/password.
                     val (ssid, pass) = creds
-                    v.apSsidText.text = ssid
-                    v.apPassText.text = when {
+                    v.manualSsidLabel.text = activity.getString(R.string.beam_manual_ssid_label)
+                    v.manualSsidValue.text = ssid
+                    v.manualPassLabel.text = activity.getString(R.string.beam_manual_pass_label)
+                    v.manualPassValue.text = when {
                         pass.isNullOrBlank() -> activity.getString(R.string.beam_no_password)
                         pass.length == 8 && pass.all { it.isDigit() } ->
                             activity.getString(R.string.beam_hotspot_key, pass.substring(0, 4), pass.substring(4))
                         else -> pass
                     }
+                    v.manualPassBox.visibility = View.VISIBLE
+                    v.manualCaptionText.text = activity.getString(R.string.beam_manual_hint)
+                    v.qrCaptionText.text = activity.getString(R.string.beam_scan_to_join)
+                    renderQr(WifiTransferServer.hotspotWifiQrPayload())
 
-                    val totalPeers = clients + apPeers
-                    if (userQrStepOverride == 1 && overridePeerBaseline >= 0 && totalPeers > overridePeerBaseline) {
-                        userQrStepOverride = null
-                        overridePeerBaseline = -1
-                    }
-                    val peerJoinedHotspot = totalPeers > 0
-                    val effectiveStep = when {
-                        url == null -> 1
-                        userQrStepOverride != null -> userQrStepOverride!!
-                        peerJoinedHotspot -> 2
-                        else -> 1
-                    }
-
-                    if (lastEffectiveStep == 1 && effectiveStep == 2 && userQrStepOverride == null && peerJoinedHotspot) {
-                        runCatching { v.singleQrImage.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
-                    }
-                    lastEffectiveStep = effectiveStep
-
-                    if (effectiveStep == 1) {
-                        v.stepTitleText.text = activity.getString(R.string.beam_step1_title)
-                        v.stepActionBtn.text = activity.getString(R.string.beam_next)
-                        v.stepActionBtn.visibility = if (url != null) View.VISIBLE else View.GONE
-                        v.apSection.visibility = View.VISIBLE
-                        v.urlText.visibility = View.GONE
-                        v.stepHintText.visibility = View.VISIBLE
-                        v.stepHintText.text = activity.getString(R.string.beam_step1_hint)
-                        v.connFooterText.visibility = View.GONE
-                    } else {
-                        v.stepTitleText.text = activity.getString(R.string.beam_step2_title)
-                        v.stepActionBtn.text = activity.getString(R.string.beam_wifi_qr)
-                        v.stepActionBtn.visibility = View.VISIBLE
-                        v.apSection.visibility = View.GONE
-                        v.urlText.visibility = View.VISIBLE
-                        v.stepHintText.visibility = View.VISIBLE
-                        v.stepHintText.text = activity.getString(R.string.beam_http_security_hint)
-                        if (peerJoinedHotspot && userQrStepOverride == null) {
-                            v.connFooterText.visibility = View.VISIBLE
-                            v.connFooterText.setTextColor(v.colorPrimary)
-                            v.connFooterText.text = activity.getString(if (clients > 0) R.string.beam_connected else R.string.beam_wifi_connected_scan)
-                        } else {
-                            v.connFooterText.visibility = View.GONE
+                    val joined = totalPeers > 0
+                    if (joined) {
+                        if (!lastJoinHaptic) {
+                            lastJoinHaptic = true
+                            runCatching { v.qrImage.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
                         }
+                        bindStatusPill(
+                            activity.getString(if (clients > 0) R.string.beam_connected_n else R.string.beam_connected, clients),
+                            connected = true
+                        )
+                    } else {
+                        lastJoinHaptic = false
+                        bindStatusPill(activity.getString(R.string.beam_waiting_join), connected = false)
                     }
-
-                    renderQr(if (effectiveStep == 1) WifiTransferServer.hotspotWifiQrPayload() else url)
-                    v.urlText.text = url ?: activity.getString(R.string.beam_assigning_address)
                 } else {
-                    userQrStepOverride = null
-                    overridePeerBaseline = -1
-                    lastEffectiveStep = 1
-                    v.stepTitleText.text = if (url != null) activity.getString(R.string.beam_access_files) else activity.getString(R.string.beam_waiting_for_link)
-                    v.stepActionBtn.visibility = View.GONE
-                    v.apSection.visibility = View.GONE
-                    v.urlText.visibility = View.VISIBLE
+                    // No own hotspot: the other device joins the user's network and opens the address.
+                    v.manualSsidLabel.text = activity.getString(R.string.beam_manual_address_label)
+                    v.manualSsidValue.text = url ?: activity.getString(R.string.beam_assigning_address)
+                    v.manualPassBox.visibility = View.GONE
+                    v.manualCaptionText.text = activity.getString(R.string.beam_http_security_hint)
+                    v.qrCaptionText.text = activity.getString(R.string.beam_scan_to_open)
                     renderQr(url)
 
                     if (url != null) {
-                        v.urlText.text = url
-                        v.stepHintText.visibility = View.VISIBLE
-                        v.stepHintText.text = activity.getString(R.string.beam_http_security_hint)
                         val usingMobileHotspot = WifiTransferServer.isSystemHotspotActive(activity)
-                        v.connFooterText.visibility = View.VISIBLE
                         if (usingMobileHotspot) {
                             if (clients > 0) {
-                                v.connFooterText.setTextColor(v.colorPrimary)
-                                v.connFooterText.text = activity.getString(R.string.beam_using_mobile_hotspot_connected, clients)
+                                bindStatusPill(activity.getString(R.string.beam_using_mobile_hotspot_connected, clients), true)
                             } else {
-                                v.connFooterText.setTextColor(v.colorMuted)
-                                v.connFooterText.text = activity.getString(R.string.beam_using_mobile_hotspot_wait)
+                                bindStatusPill(activity.getString(R.string.beam_using_mobile_hotspot_wait), false)
                             }
                         } else if (clients > 0) {
-                            v.connFooterText.setTextColor(v.colorPrimary)
-                            v.connFooterText.text = activity.getString(R.string.beam_connected_n, clients)
+                            bindStatusPill(activity.getString(R.string.beam_connected_n, clients), true)
                         } else {
-                            v.connFooterText.setTextColor(v.colorMuted)
-                            v.connFooterText.text = activity.getString(R.string.beam_connect_same_wifi)
+                            bindStatusPill(activity.getString(R.string.beam_connect_same_wifi), false)
                         }
                     } else {
-                        v.urlText.text = activity.getString(R.string.beam_assigning_address)
-                        v.stepHintText.visibility = View.VISIBLE
-                        v.stepHintText.text = activity.getString(R.string.beam_waiting_for_link_hint)
-                        v.connFooterText.visibility = View.GONE
+                        bindStatusPill(activity.getString(R.string.beam_assigning_address), false)
                     }
                 }
             } finally {

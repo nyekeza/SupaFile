@@ -484,6 +484,16 @@
     <string name="beam_http_security_hint">Scan QR or enter the address. Transfers are not encrypted; use a trusted network.</string>
     <string name="wifi_action_stop">Stop SupaBeam</string>
 
+    <string name="beam_tab_qr_code">QR Code</string>
+    <string name="beam_tab_manual">Manual</string>
+    <string name="beam_scan_to_join">Scan to Join</string>
+    <string name="beam_scan_to_open">Scan to Open</string>
+    <string name="beam_manual_ssid_label">Network Name (SSID)</string>
+    <string name="beam_manual_pass_label">Password / Key</string>
+    <string name="beam_manual_hint">Open Wi-Fi settings on your other device and enter these details</string>
+    <string name="beam_manual_address_label">Address</string>
+    <string name="beam_waiting_join">Waiting for device to join…</string>
+
     <string name="vault_auth_title">Unlock SupaVault</string>
     <string name="vault_auth_subtitle">Use device biometrics or screen lock to open SupaVault</string>
     <string name="vault_no_device_lock_msg">Set up a device screen lock or fingerprint in Android Settings first</string>

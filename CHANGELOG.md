@@ -5,8 +5,16 @@ All notable changes to SupaFile are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-26
+
 ### Changed
 
+- The SupaBeam share sheet got a redesigned connection card: a segmented
+  QR Code / Manual switcher, a large centered QR code with a "Scan to Join"
+  caption, monospace SSID and password boxes for manual entry, and a status
+  pill that follows the other device joining. When SupaBeam is running on an
+  existing network instead of its own hotspot, the card shows the address and
+  uses "Scan to Open".
 - Trash and Vault no longer show a sort button — the top-bar button is gone
   entirely. They always keep a fixed order (newest first in Trash, by name in
   the Vault), so there is no control left that could quietly undo it.
