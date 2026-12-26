@@ -137,7 +137,7 @@ internal class SupaBeamSheetViews(
     val connectionCard = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
         visibility = View.GONE
-        setPadding(dp(15f), dp(14f), dp(15f), dp(13f))
+        setPadding(dp(15f), dp(14f), dp(15f), dp(18f))
         background = roundedBg(colorCard, dp(20f))
         layoutParams = fullWidthLp(topDp = 10f)
     }
@@ -154,51 +154,129 @@ internal class SupaBeamSheetViews(
         visibility = View.GONE
     }
 
-    val stepHeaderRow = LinearLayout(activity).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        layoutParams = fullWidthLp(bottomDp = 11f)
-    }
-    val stepTitleText = label(13.5f, colorOnSurface, bold = true).apply {
+    // --- Segmented pill toggle (QR Code / Manual) ---
+    val tabQrBtn = TextView(activity).apply {
+        text = activity.getString(R.string.beam_tab_qr_code)
+        gravity = Gravity.CENTER
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+        isClickable = true
+        isFocusable = true
+        minimumHeight = dp(36f)
         layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
     }
-    val stepActionBtn = label(12f, colorMuted, bold = true, lines = 0).apply {
-        visibility = View.GONE
-        setPadding(dp(10f), dp(12f), dp(2f), dp(12f))
-        minimumHeight = dp(48f)
-        gravity = Gravity.CENTER_VERTICAL
+    val tabManualBtn = TextView(activity).apply {
+        text = activity.getString(R.string.beam_tab_manual)
+        gravity = Gravity.CENTER
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+        isClickable = true
         isFocusable = true
+        minimumHeight = dp(36f)
+        layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+    }
+    val tabTrack = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER
+        background = roundedBg(colorSurface, dp(99f))
+        layoutParams = fullWidthLp(bottomDp = 14f)
+        addView(tabQrBtn)
+        addView(tabManualBtn)
     }
 
-    val singleQrImage = ImageView(activity).apply {
+    // --- QR Code tab: centered large rounded-square QR + caption ---
+    val qrImage = ImageView(activity).apply {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         contentDescription = activity.getString(R.string.beam_qr_content_desc)
-        layoutParams = LinearLayout.LayoutParams(dp(106f), dp(106f)).apply { marginEnd = dp(14f) }
-        background = roundedBg(Color.WHITE, dp(14f))
-        setPadding(dp(7f), dp(7f), dp(7f), dp(7f))
+        layoutParams = LinearLayout.LayoutParams(dp(196f), dp(196f)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        background = roundedBg(Color.WHITE, dp(26f))
+        setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
+    }
+    val qrCaptionText = label(12f, colorMuted).apply {
+        text = activity.getString(R.string.beam_scan_to_join)
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(0, dp(9f), 0, 0)
+    }
+    val qrPane = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(qrImage)
+        addView(qrCaptionText)
     }
 
-    val apSection = LinearLayout(activity).apply {
+    // --- Manual tab: outlined SSID / password boxes, monospace values ---
+    val manualSsidLabel = label(10.5f, colorMuted, bold = true).apply {
+        text = activity.getString(R.string.beam_manual_ssid_label)
+    }
+    val manualSsidValue = label(14.5f, colorOnSurface).apply {
+        typeface = Typeface.MONOSPACE
+        setPadding(0, dp(3f), 0, 0)
+    }
+    val manualSsidBox = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(13f), dp(10f), dp(13f), dp(10f))
+        background = outlinedBg(colorSurface, ColorUtils.setAlphaComponent(colorMuted, 90), dp(1f).coerceAtLeast(1), dp(14f))
+        addView(manualSsidLabel)
+        addView(manualSsidValue)
+    }
+    val manualPassLabel = label(10.5f, colorMuted, bold = true).apply {
+        text = activity.getString(R.string.beam_manual_pass_label)
+    }
+    val manualPassValue = label(14.5f, colorOnSurface).apply {
+        typeface = Typeface.MONOSPACE
+        setPadding(0, dp(3f), 0, 0)
+    }
+    val manualPassBox = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(13f), dp(10f), dp(13f), dp(10f))
+        background = outlinedBg(colorSurface, ColorUtils.setAlphaComponent(colorMuted, 90), dp(1f).coerceAtLeast(1), dp(14f))
+        layoutParams = fullWidthLp(topDp = 10f)
+        addView(manualPassLabel)
+        addView(manualPassValue)
+    }
+    val manualCaptionText = label(11.5f, colorMuted, lines = 2).apply {
+        text = activity.getString(R.string.beam_manual_hint)
+        setPadding(0, dp(10f), 0, 0)
+    }
+    val manualPane = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
         visibility = View.GONE
-    }
-    val apSsidText = label(15f, colorOnSurface, bold = true).apply {
-        setPadding(0, 0, 0, dp(3f))
-    }
-    val apPassText = label(12.8f, colorMuted).apply {
-        typeface = Typeface.MONOSPACE
+        addView(manualSsidBox)
+        addView(manualPassBox)
+        addView(manualCaptionText)
     }
 
-    val urlText = label(14f, colorPrimary, ellipsizeAt = TextUtils.TruncateAt.MIDDLE).apply {
-        setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
-        setPadding(0, dp(2f), 0, 0)
+    // --- Bottom status pill: dot + "Waiting for device to join…" ---
+    val statusDot = View(activity).apply {
+        background = roundedBg(colorMuted, dp(99f))
+        layoutParams = LinearLayout.LayoutParams(dp(8f), dp(8f))
     }
-    val stepHintText = label(11.5f, colorMuted, lines = 2).apply {
-        setPadding(0, dp(5f), 0, 0)
+    val statusPillText = label(12f, colorMuted).apply {
+        text = activity.getString(R.string.beam_waiting_join)
+        setPadding(dp(8f), 0, 0, 0)
     }
-    val connFooterText = label(11.5f, colorMuted, lines = 2).apply {
-        visibility = View.GONE
-        setPadding(0, dp(10f), 0, 0)
+    val statusPill = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER
+        setPadding(dp(14f), dp(9f), dp(14f), dp(9f))
+        background = roundedBg(colorSurface, dp(99f))
+        layoutParams = fullWidthLp(topDp = 14f, bottomDp = 2f)
+        addView(statusDot)
+        addView(statusPillText)
+    }
+
+    fun selectTab(qr: Boolean) {
+        tabQrBtn.background = if (qr) roundedBg(colorPrimary, dp(99f)) else null
+        tabManualBtn.background = if (qr) null else roundedBg(colorPrimary, dp(99f))
+        tabQrBtn.setTextColor(if (qr) colorOnPrimary else colorMuted)
+        tabManualBtn.setTextColor(if (qr) colorMuted else colorOnPrimary)
+        tabQrBtn.setTypeface(null, if (qr) Typeface.BOLD else Typeface.NORMAL)
+        tabManualBtn.setTypeface(null, if (qr) Typeface.NORMAL else Typeface.BOLD)
+        qrPane.visibility = if (qr) View.VISIBLE else View.GONE
+        manualPane.visibility = if (qr) View.GONE else View.VISIBLE
+    }
+
+    fun setStatusDotColor(color: Int) {
+        statusDot.background = roundedBg(color, dp(99f))
     }
 
     val progressBox = LinearLayout(activity).apply {
@@ -341,26 +419,13 @@ internal class SupaBeamSheetViews(
         })
         connectionCard.addView(startingGroup)
 
-        stepHeaderRow.addView(stepTitleText)
-        stepHeaderRow.addView(stepActionBtn)
-        activeConnWrap.addView(stepHeaderRow)
-
-        apSection.addView(apSsidText)
-        apSection.addView(apPassText)
-
-        activeConnWrap.addView(LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            addView(singleQrImage)
-            addView(LinearLayout(activity).apply {
-                orientation = LinearLayout.VERTICAL
-                layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
-                addView(apSection)
-                addView(urlText)
-                addView(stepHintText)
-            })
-        })
-        activeConnWrap.addView(connFooterText)
+        selectTab(qr = true)
+        tabQrBtn.setOnClickListener { selectTab(true) }
+        tabManualBtn.setOnClickListener { selectTab(false) }
+        activeConnWrap.addView(tabTrack)
+        activeConnWrap.addView(qrPane)
+        activeConnWrap.addView(manualPane)
+        activeConnWrap.addView(statusPill)
 
         progressBox.addView(LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
