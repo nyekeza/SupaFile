@@ -762,23 +762,35 @@ object WifiTransferSheet {
                 }
 
                 if (creds != null) {
-                    // DIRECT-SupaBeam hotspot: join via Wi-Fi QR or manual SSID/password.
+                    // DIRECT-SupaBeam hotspot: guest joins Wi-Fi, then lands on the portal URL.
                     val (ssid, pass) = creds
-                    v.manualSsidLabel.text = activity.getString(R.string.beam_manual_ssid_label)
-                    v.manualSsidValue.text = ssid
-                    v.manualPassLabel.text = activity.getString(R.string.beam_manual_pass_label)
-                    v.manualPassValue.text = when {
-                        pass.isNullOrBlank() -> activity.getString(R.string.beam_no_password)
-                        pass.length == 8 && pass.all { it.isDigit() } ->
-                            activity.getString(R.string.beam_hotspot_key, pass.substring(0, 4), pass.substring(4))
-                        else -> pass
-                    }
-                    v.manualPassBox.visibility = View.VISIBLE
-                    v.manualCaptionText.text = activity.getString(R.string.beam_manual_hint)
-                    v.qrCaptionText.text = activity.getString(R.string.beam_scan_to_join)
-                    renderQr(WifiTransferServer.hotspotWifiQrPayload())
-
                     val joined = totalPeers > 0
+
+                    if (joined) {
+                        // Friction-free: once the device joined, flip to the URL QR so it scans straight in.
+                        val displayUrl = WifiTransferServer.serverDisplayUrl() ?: url
+                        v.manualSsidLabel.text = activity.getString(R.string.beam_manual_address_label)
+                        v.manualSsidValue.text = displayUrl ?: activity.getString(R.string.beam_assigning_address)
+                        v.manualPassBox.visibility = View.GONE
+                        v.manualCaptionText.text = activity.getString(R.string.beam_http_security_hint)
+                        v.qrCaptionText.text = activity.getString(R.string.beam_scan_to_open)
+                        renderQr(url)
+                    } else {
+                        v.manualSsidLabel.text = activity.getString(R.string.beam_manual_ssid_label)
+                        v.manualSsidValue.text = ssid
+                        v.manualPassLabel.text = activity.getString(R.string.beam_manual_pass_label)
+                        v.manualPassValue.text = when {
+                            pass.isNullOrBlank() -> activity.getString(R.string.beam_no_password)
+                            pass.length == 8 && pass.all { it.isDigit() } ->
+                                activity.getString(R.string.beam_hotspot_key, pass.substring(0, 4), pass.substring(4))
+                            else -> pass
+                        }
+                        v.manualPassBox.visibility = View.VISIBLE
+                        v.manualCaptionText.text = activity.getString(R.string.beam_manual_hint)
+                        v.qrCaptionText.text = activity.getString(R.string.beam_scan_to_join)
+                        renderQr(WifiTransferServer.hotspotWifiQrPayload())
+                    }
+
                     if (joined) {
                         if (!lastJoinHaptic) {
                             lastJoinHaptic = true
@@ -795,7 +807,9 @@ object WifiTransferSheet {
                 } else {
                     // No own hotspot: the other device joins the user's network and opens the address.
                     v.manualSsidLabel.text = activity.getString(R.string.beam_manual_address_label)
-                    v.manualSsidValue.text = url ?: activity.getString(R.string.beam_assigning_address)
+                    // Show the easy-to-type mDNS hostname; the QR still carries the raw IP so scanning never depends on .local resolution.
+                    val displayUrl = WifiTransferServer.serverDisplayUrl() ?: url
+                    v.manualSsidValue.text = displayUrl ?: activity.getString(R.string.beam_assigning_address)
                     v.manualPassBox.visibility = View.GONE
                     v.manualCaptionText.text = activity.getString(R.string.beam_http_security_hint)
                     v.qrCaptionText.text = activity.getString(R.string.beam_scan_to_open)

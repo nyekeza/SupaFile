@@ -41,6 +41,9 @@ object SupaBeamMdns {
     private val running = AtomicBoolean(false)
     @Volatile private var socket: MulticastSocket? = null
 
+    /** True while the mDNS responder is up; the hostname is only worth showing then. */
+    fun isActive(): Boolean = running.get()
+
     fun start(onHotspotPeerSeen: (String) -> Unit) {
         if (!running.compareAndSet(false, true)) return
         Thread({

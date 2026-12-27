@@ -329,6 +329,57 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <LinearLayout
+            android:id="@+id/welcome_goals"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.08"
+                android:text="@string/welcome_goal_title"
+                android:textAllCaps="true"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="@dimen/text_meta" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_goal_analyzer"
+                style="@style/Widget.Supafile.WelcomeGoalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/welcome_goal_analyzer" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_goal_beam"
+                style="@style/Widget.Supafile.WelcomeGoalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/welcome_goal_beam" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_goal_browse"
+                style="@style/Widget.Supafile.WelcomeGoalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/welcome_goal_browse" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/text_welcome_goal_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/welcome_goal_browse_sub"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="@dimen/text_body_sm" />
+
         <Space
             android:layout_width="match_parent"
             android:layout_height="24dp"

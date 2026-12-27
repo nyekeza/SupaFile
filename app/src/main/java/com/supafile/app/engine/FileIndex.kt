@@ -385,7 +385,7 @@ class FileIndex(context: Context) : SQLiteOpenHelper(context.applicationContext,
         if (pairs.isEmpty()) return
         try {
             val db = writableDatabase
-            ensureDocFtsTables(db)
+            DocFtsIndex.ensureDocFtsTables(db)
             db.beginTransaction()
             try {
                 // Phase 1: move old roots & subtrees to collision-free temporary prefixes
@@ -517,40 +517,8 @@ class FileIndex(context: Context) : SQLiteOpenHelper(context.applicationContext,
         invalidateFolderSummaryCache()
     }
 
-    /** One extracted document ready for FTS4 persistence. */
-    data class DocFtsEntry(
-        val path: String,
-        val size: Long,
-        val mtime: Long,
-        val body: String
-    )
-
-    /** One sub-millisecond FTS4 content hit with native C snippet. */
-    data class DocFtsRow(
-        val item: FileItem,
-        val snippet: String
-    )
-
-    @Volatile private var docFtsReady = false
-
-    private fun ensureDocFtsTables(db: SQLiteDatabase) {
-        if (docFtsReady) return
-        synchronized(this) {
-            if (docFtsReady) return
-            db.execSQL(
-                "CREATE TABLE IF NOT EXISTS doc_meta(" +
-                    "id INTEGER PRIMARY KEY AUTOINCREMENT," +
-                    "path TEXT NOT NULL UNIQUE," +
-                    "size INTEGER NOT NULL," +
-                    "mtime INTEGER NOT NULL)"
-            )
-            db.execSQL(
-                "CREATE VIRTUAL TABLE IF NOT EXISTS doc_fts USING fts4(" +
-                    "body, tokenize=unicode61)"
-            )
-            docFtsReady = true
-        }
-    }
+    typealias DocFtsEntry = DocFtsIndex.DocFtsEntry
+    typealias DocFtsRow = DocFtsIndex.DocFtsRow
 
     fun remove(path: String) {
         try {
@@ -560,7 +528,7 @@ class FileIndex(context: Context) : SQLiteOpenHelper(context.applicationContext,
             val db = writableDatabase
             db.delete(TABLE, "path=? OR (path >= ? AND path < ?)", arrayOf(clean, lower, upper))
             runCatching {
-                ensureDocFtsTables(db)
+                DocFtsIndex.ensureDocFtsTables(db)
                 db.execSQL(
                     "DELETE FROM doc_fts WHERE docid IN (" +
                         "SELECT id FROM doc_meta WHERE path=? OR (path >= ? AND path < ?))",
@@ -580,7 +548,7 @@ class FileIndex(context: Context) : SQLiteOpenHelper(context.applicationContext,
         if (paths.isEmpty()) return
         try {
             val db = writableDatabase
-            ensureDocFtsTables(db)
+            DocFtsIndex.ensureDocFtsTables(db)
             db.beginTransaction()
             try {
                 val st = db.compileStatement("DELETE FROM $TABLE WHERE path=? OR (path >= ? AND path < ?)")
@@ -632,7 +600,7 @@ class FileIndex(context: Context) : SQLiteOpenHelper(context.applicationContext,
                 db.execSQL("DROP TABLE IF EXISTS dup_hash_cache")
                 db.execSQL("DROP TABLE IF EXISTS doc_fts")
                 db.execSQL("DROP TABLE IF EXISTS doc_meta")
-                docFtsReady = false
+                DocFtsIndex.resetDocFtsReady()
                 db.setTransactionSuccessful()
             } finally {
                 db.endTransaction()
@@ -654,7 +622,7 @@ class FileIndex(context: Context) : SQLiteOpenHelper(context.applicationContext,
                 )
             }
             runCatching {
-                ensureDocFtsTables(db)
+                DocFtsIndex.ensureDocFtsTables(db)
                 db.execSQL("INSERT INTO doc_fts(doc_fts) VALUES('optimize')")
             }
             db.execSQL("VACUUM")
@@ -1157,150 +1125,21 @@ class FileIndex(context: Context) : SQLiteOpenHelper(context.applicationContext,
         )
     }
 
-    /** Fast `< 2 ms` snapshot of `path -> [size, mtime]` already recorded in `doc_meta`. */
-    fun docMetaSnapshot(): Map<String, LongArray> {
-        val out = HashMap<String, LongArray>(256)
-        try {
-            val db = writableDatabase
-            ensureDocFtsTables(db)
-            db.rawQuery("SELECT path, size, mtime FROM doc_meta", emptyArray()).use { c ->
-                while (c.moveToNext()) {
-                    val p = c.getString(0) ?: continue
-                    out[p] = longArrayOf(c.getLong(1), c.getLong(2))
-                }
-            }
-        } catch (_: Exception) {
-        }
-        return out
-    }
+    fun docMetaSnapshot(): Map<String, LongArray> =
+        DocFtsIndex.docMetaSnapshot(writableDatabase)
 
-    /** Upserts a small batch of extracted document texts into `doc_meta` + `doc_fts`. */
-    fun putDocFtsBatch(entries: List<DocFtsEntry>) {
-        if (entries.isEmpty()) return
-        try {
-            val db = writableDatabase
-            ensureDocFtsTables(db)
-            db.beginTransaction()
-            try {
-                val stUpdateMeta = db.compileStatement("UPDATE doc_meta SET size=?, mtime=? WHERE id=?")
-                val stInsertMeta = db.compileStatement("INSERT INTO doc_meta(path,size,mtime) VALUES(?,?,?)")
-                val stDeleteFts = db.compileStatement("DELETE FROM doc_fts WHERE docid=?")
-                val stInsertFts = db.compileStatement("INSERT INTO doc_fts(docid,body) VALUES(?,?)")
+    fun putDocFtsBatch(entries: List<DocFtsEntry>) =
+        DocFtsIndex.putDocFtsBatch(writableDatabase, entries)
 
-                for (e in entries) {
-                    var docId = -1L
-                    db.rawQuery("SELECT id FROM doc_meta WHERE path=?", arrayOf(e.path)).use { c ->
-                        if (c.moveToFirst()) docId = c.getLong(0)
-                    }
-                    if (docId >= 0L) {
-                        stDeleteFts.clearBindings()
-                        stDeleteFts.bindLong(1, docId)
-                        stDeleteFts.executeUpdateDelete()
+    fun pruneStaleDocFts(stalePaths: Collection<String>) =
+        DocFtsIndex.pruneStaleDocFts(writableDatabase, stalePaths)
 
-                        stUpdateMeta.clearBindings()
-                        stUpdateMeta.bindLong(1, e.size)
-                        stUpdateMeta.bindLong(2, e.mtime)
-                        stUpdateMeta.bindLong(3, docId)
-                        stUpdateMeta.executeUpdateDelete()
-                    } else {
-                        stInsertMeta.clearBindings()
-                        stInsertMeta.bindString(1, e.path)
-                        stInsertMeta.bindLong(2, e.size)
-                        stInsertMeta.bindLong(3, e.mtime)
-                        docId = stInsertMeta.executeInsert()
-                    }
-                    if (docId >= 0L && e.body.isNotBlank()) {
-                        stInsertFts.clearBindings()
-                        stInsertFts.bindLong(1, docId)
-                        stInsertFts.bindString(2, e.body)
-                        stInsertFts.executeInsert()
-                    }
-                }
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
-            }
-        } catch (_: Exception) {
-        }
-    }
-
-    /** Removes stale `doc_meta` / `doc_fts` entries whose paths vanished or were locked. */
-    fun pruneStaleDocFts(stalePaths: Collection<String>) {
-        if (stalePaths.isEmpty()) return
-        try {
-            val db = writableDatabase
-            ensureDocFtsTables(db)
-            db.beginTransaction()
-            try {
-                val stDelFts = db.compileStatement(
-                    "DELETE FROM doc_fts WHERE docid IN (SELECT id FROM doc_meta WHERE path=?)"
-                )
-                val stDelMeta = db.compileStatement("DELETE FROM doc_meta WHERE path=?")
-                for (p in stalePaths) {
-                    stDelFts.clearBindings()
-                    stDelFts.bindString(1, p)
-                    stDelFts.executeUpdateDelete()
-
-                    stDelMeta.clearBindings()
-                    stDelMeta.bindString(1, p)
-                    stDelMeta.executeUpdateDelete()
-                }
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
-            }
-        } catch (_: Exception) {
-        }
-    }
-
-    /**
-     * Sub-millisecond SQLite FTS4 content query with C-native context snippet extraction.
-     */
     fun searchDocFts(
         ftsMatchQuery: String,
         showHidden: Boolean,
         limit: Int = 60
-    ): List<DocFtsRow> {
-        if (ftsMatchQuery.isBlank()) return emptyList()
-        val out = ArrayList<DocFtsRow>()
-        val hiddenClause = if (showHidden) "" else " AND m.path NOT LIKE '%/.%'"
-        try {
-            val db = writableDatabase
-            ensureDocFtsTables(db)
-            db.rawQuery(
-                "SELECT m.path, m.size, m.mtime, snippet(doc_fts, '', '', '…', 0, 14) " +
-                    "FROM doc_fts " +
-                    "JOIN doc_meta m ON m.id = doc_fts.docid " +
-                    "WHERE doc_fts MATCH ?$hiddenClause " +
-                    "ORDER BY m.mtime DESC LIMIT ?",
-                arrayOf(ftsMatchQuery, limit.toString())
-            ).use { c ->
-                while (c.moveToNext()) {
-                    val path = c.getString(0) ?: continue
-                    val size = c.getLong(1)
-                    val mtime = c.getLong(2)
-                    val rawSnippet = c.getString(3).orEmpty().replace(Regex("\\s+"), " ").trim()
-                    val name = path.substringAfterLast('/')
-                    val item = FileItem(
-                        name = name,
-                        path = path,
-                        isDirectory = false,
-                        size = size,
-                        lastModified = mtime,
-                        extension = FileItem.extensionOf(name)
-                    )
-                    out.add(DocFtsRow(item = item, snippet = rawSnippet))
-                }
-            }
-        } catch (_: Exception) {
-        }
-        return out
-    }
+    ): List<DocFtsRow> = DocFtsIndex.searchDocFts(writableDatabase, ftsMatchQuery, showHidden, limit)
 
-    /**
-     * Folders with no indexed children at all (indexed dirs make this exact,
-     * because every nested level is itself a row).
-     */
     fun emptyFolders(limit: Int): List<FileItem> = listBy(
         "SELECT $COLS FROM $TABLE f WHERE f.is_dir=1 AND NOT EXISTS " +
             "(SELECT 1 FROM $TABLE c WHERE c.parent=f.path) LIMIT ?",

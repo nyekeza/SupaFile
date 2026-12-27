@@ -212,7 +212,7 @@ class SupaBeamService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val url = WifiTransferServer.serverUrl()
+        val url = WifiTransferServer.serverDisplayUrl()
         val postureTag = when (WifiTransferServer.posture) {
             WifiTransferServer.Posture.BEAM -> "Beaming selected"
             WifiTransferServer.Posture.FOLDER -> "External Storage"

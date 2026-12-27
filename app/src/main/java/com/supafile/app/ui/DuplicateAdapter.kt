@@ -304,6 +304,24 @@ class DuplicateAdapter(
         onSelectionChanged?.invoke()
     }
 
+    /**
+     * Selects every copy in [group] except the single most recent one. The newest stays
+     * unselected so Clean keeps it — the quick "Keep newest" action for duplicate sets.
+     */
+    fun selectAllButNewest(group: DuplicateGroup) {
+        var changed = false
+        val files = group.files
+        val newest = files.maxByOrNull { it.lastModified }?.path
+        for (f in files) {
+            if (f.path == newest) continue
+            if (selectedPaths.add(f.path)) changed = true
+        }
+        if (changed) {
+            notifyDataSetChanged()
+            onSelectionChanged?.invoke()
+        }
+    }
+
     /** Returns (exactItemsSelectedCount, exactSelectedBytes). */
     fun selectionStats(): Pair<Int, Long> {
         var count = 0
@@ -412,6 +430,10 @@ class DuplicateAdapter(
         }
         holder.btnToggleCopies.setOnClickListener(toggleExpand)
         holder.headerGroup.setOnClickListener(toggleExpand)
+        holder.btnKeepNewest.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            selectAllButNewest(g)
+        }
         holder.itemView.setOnClickListener(null)
         holder.itemView.isClickable = false
         holder.itemView.setOnLongClickListener(null)
@@ -670,6 +692,7 @@ class DuplicateAdapter(
         val textTitle: TextView = itemView.findViewById(R.id.text_title)
         val textSubtitle: TextView = itemView.findViewById(R.id.text_subtitle)
         val btnToggleCopies: TextView = itemView.findViewById(R.id.btn_toggle_copies)
+        val btnKeepNewest: TextView = itemView.findViewById(R.id.btn_keep_newest)
         val layoutCopies: LinearLayout = itemView.findViewById(R.id.layout_copies)
     }
 

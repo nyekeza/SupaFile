@@ -5,11 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.database.ContentObserver
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.MediaStore
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -101,6 +104,7 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
     private var externalCloseOnBack: Boolean = false
     private var pendingVaultLockOnResume: Boolean = false
     private var volumeReceiverRegistered: Boolean = false
+    private var mediaObserverRegistered: Boolean = false
     private var firstResumeDone: Boolean = false
 
     private val volumeReceiver = object : BroadcastReceiver() {
@@ -112,6 +116,25 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
                     updateDrawerStorage()
                     nav.refreshHomeIfCached()
                 }
+            }
+        }
+    }
+
+    // "Just Arrived" freshness: refresh Home shortly after new files land while the app is
+    // open (downloads, WhatsApp/Telegram media, camera), instead of waiting for app resume.
+    // Debounced so a burst of media events causes at most one refresh.
+    private val mediaArrivalRefresh = Runnable {
+        mediaRefreshScheduled = false
+        if (!isFinishing && !isDestroyed) nav.refreshHomeIfCached()
+    }
+
+    private var mediaRefreshScheduled = false
+    private val mediaObserver: ContentObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean, uri: Uri?) {
+            if (isFinishing || isDestroyed) return
+            if (!mediaRefreshScheduled) {
+                mediaRefreshScheduled = true
+                mainHandler.postDelayed(mediaArrivalRefresh, 400L)
             }
         }
     }
@@ -157,6 +180,7 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
         welcomeLaunchMandatory = false
         if (granted) {
             onStorageAccessReady()
+            routeFirstRunGoal()
         } else if (mandatory) {
             // First-run gate: backing out of mandatory setup exits the app entirely.
             finishAndRemoveTask()
@@ -284,6 +308,7 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
         DropBasket.addListener(basketChangeListener)
         ReadingHub.addListener(readingHubListener)
         registerVolumeReceiver()
+        registerMediaObserver()
 
         hadStorageAccess = PermissionHelper.hasStorageAccess(this)
         val hasExternalHostPayload =
@@ -410,6 +435,7 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
 
     override fun onDestroy() {
         unregisterVolumeReceiver()
+        unregisterMediaObserver()
         Repo.removeBuildListener(indexBuildListener)
         DropBasket.removeListener(basketChangeListener)
         ReadingHub.removeListener(readingHubListener)
@@ -442,6 +468,26 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
         }
     }
 
+    private fun registerMediaObserver() {
+        if (mediaObserverRegistered) return
+        runCatching {
+            contentResolver.registerContentObserver(
+                MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL),
+                true,
+                mediaObserver
+            )
+            mediaObserverRegistered = true
+        }
+    }
+
+    private fun unregisterMediaObserver() {
+        if (!mediaObserverRegistered) return
+        mediaObserverRegistered = false
+        mainHandler.removeCallbacks(mediaArrivalRefresh)
+        mediaRefreshScheduled = false
+        runCatching { contentResolver.unregisterContentObserver(mediaObserver) }
+    }
+
     private fun unregisterVolumeReceiver() {
         if (!volumeReceiverRegistered) return
         volumeReceiverRegistered = false
@@ -453,6 +499,21 @@ open class MainActivity : AppCompatActivity(), NoticeHost {
         Repo.ensureIndexed(applicationContext)
         updateDrawerStorage()
         refreshCurrent()
+    }
+
+    /** First-run guided jump into the destination the user picked on the welcome screen. */
+    private fun routeFirstRunGoal() {
+        if (isFinishing || isDestroyed || isPickerMode) return
+        val goal = prefs.firstRunGoal
+        prefs.firstRunGoal = ""
+        mainHandler.post {
+            if (isFinishing || isDestroyed) return@post
+            when (goal) {
+                "analyzer" -> goToAnalyzer()
+                "beam" -> openWifiTransfer()
+                else -> goToHome() // "browse" or unlocked
+            }
+        }
     }
 
     fun showWelcome(mandatory: Boolean = false) {
