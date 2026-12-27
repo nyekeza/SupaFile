@@ -20,6 +20,11 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_DYNAMIC, false)
         set(v) = prefs.edit().putBoolean(KEY_DYNAMIC, v).apply()
 
+    /** First-run goal chosen on the welcome screen; "" when unset or skipped. */
+    var firstRunGoal: String
+        get() = prefs.getString(KEY_FIRST_RUN_GOAL, "") ?: ""
+        set(v) = prefs.edit().putString(KEY_FIRST_RUN_GOAL, v).apply()
+
     /** The welcome page has been shown and answered at least once. */
     var welcomeSeen: Boolean
         get() = prefs.getBoolean(KEY_WELCOME, false)
@@ -322,6 +327,7 @@ class AppPrefs(context: Context) {
         private const val KEY_THEME = "theme_mode"
         const val KEY_DYNAMIC = "dynamic_color"
         private const val KEY_WELCOME = "welcome_seen"
+        private const val KEY_FIRST_RUN_GOAL = "first_run_goal"
         private const val KEY_HIDDEN = "show_hidden"
         private const val KEY_EXT = "show_ext"
         private const val KEY_CONFIRM = "confirm_delete"

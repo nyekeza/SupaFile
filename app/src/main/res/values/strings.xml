@@ -94,6 +94,7 @@
     <string name="analyzer_clean_count">Clean %1$d</string>
     <string name="analyzer_show_copies">Show %1$d copies</string>
     <string name="analyzer_hide_copies">Hide copies</string>
+    <string name="analyzer_keep_newest">Keep newest</string>
     <string name="analyzer_all_clear_title">All clear</string>
     <string name="analyzer_empty_duplicates">No duplicate files taking up extra space</string>
     <string name="meta_folder_empty">Empty</string>
@@ -493,6 +494,13 @@
     <string name="beam_manual_hint">Open Wi-Fi settings on your other device and enter these details</string>
     <string name="beam_manual_address_label">Address</string>
     <string name="beam_waiting_join">Waiting for device to join…</string>
+    <string name="welcome_goal_title">What would you like to do first?</string>
+    <string name="welcome_goal_analyzer">Free up space</string>
+    <string name="welcome_goal_analyzer_sub">See where storage went and find duplicates</string>
+    <string name="welcome_goal_beam">Send files to another device</string>
+    <string name="welcome_goal_beam_sub">Share with a laptop or phone in the room</string>
+    <string name="welcome_goal_browse">Just browse my files</string>
+    <string name="welcome_goal_browse_sub">Explore folders and open documents</string>
 
     <string name="vault_auth_title">Unlock SupaVault</string>
     <string name="vault_auth_subtitle">Use device biometrics or screen lock to open SupaVault</string>

@@ -31,6 +31,7 @@ class WelcomeActivity : AppCompatActivity() {
     private lateinit var prefs: AppPrefs
     private var syncing: Boolean = false
     private var mandatorySetup: Boolean = false
+    private var chosenGoal: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = AppPrefs(this)
@@ -48,6 +49,35 @@ class WelcomeActivity : AppCompatActivity() {
         val nearby = findViewById<MaterialSwitch>(R.id.switch_nearby)
         val install = findViewById<MaterialSwitch>(R.id.switch_install)
         val continueButton = findViewById<MaterialButton>(R.id.btn_welcome_continue)
+
+        // First-run goal picker: choose what to do after granting storage.
+        val goalAnalyzer = findViewById<MaterialButton>(R.id.btn_goal_analyzer)
+        val goalBeam = findViewById<MaterialButton>(R.id.btn_goal_beam)
+        val goalBrowse = findViewById<MaterialButton>(R.id.btn_goal_browse)
+        val goalHint = findViewById<TextView>(R.id.text_welcome_goal_hint)
+        val goalsById = mapOf(
+            goalAnalyzer to "analyzer",
+            goalBeam to "beam",
+            goalBrowse to "browse"
+        )
+        fun pickGoal(goal: String?) {
+            chosenGoal = goal
+            for ((btn, key) in goalsById) btn.isChecked = key == goal
+            goalHint.text = when (goal) {
+                "analyzer" -> getString(R.string.welcome_goal_analyzer_sub)
+                "beam" -> getString(R.string.welcome_goal_beam_sub)
+                else -> getString(R.string.welcome_goal_browse_sub)
+            }
+        }
+        for ((btn, key) in goalsById) {
+            btn.isCheckable = true
+            btn.setOnClickListener { pickGoal(if (btn.isChecked) key else null) }
+        }
+        if (prefs.firstRunGoal.isNotEmpty()) {
+            val stored = prefs.firstRunGoal
+            pickGoal(stored)
+            goalsById.entries.firstOrNull { it.value == stored }?.key?.isChecked = true
+        }
 
         storage.setOnCheckedChangeListener { _, _ ->
             if (syncing) return@setOnCheckedChangeListener
@@ -98,6 +128,7 @@ class WelcomeActivity : AppCompatActivity() {
         continueButton.setOnClickListener {
             if (!PermissionHelper.hasStorageAccess(this)) return@setOnClickListener
             prefs.welcomeSeen = true
+            prefs.firstRunGoal = chosenGoal ?: ""
             setResult(RESULT_OK)
             finish()
             overridePendingTransition(0, 0)
@@ -157,7 +188,9 @@ class WelcomeActivity : AppCompatActivity() {
     private fun maybeAutoComplete() {
         if (!mandatorySetup) return
         if (!PermissionHelper.hasStorageAccess(this)) return
+        if (chosenGoal == null && prefs.firstRunGoal.isEmpty()) return // fresh first run: let the picker be answered
         prefs.welcomeSeen = true
+        prefs.firstRunGoal = chosenGoal ?: prefs.firstRunGoal
         setResult(RESULT_OK)
         finish()
         overridePendingTransition(0, 0)
@@ -183,15 +216,21 @@ class WelcomeActivity : AppCompatActivity() {
         val title = findViewById<TextView>(R.id.text_welcome_title)
         val body = findViewById<TextView>(R.id.text_welcome_body)
         val caption = findViewById<TextView>(R.id.text_welcome_caption)
+        val goals = findViewById<View>(R.id.welcome_goals)
+        val goalHint = findViewById<View>(R.id.text_welcome_goal_hint)
         if (mandatory) {
             findViewById<View>(R.id.row_notifications).visibility = View.GONE
             findViewById<View>(R.id.row_nearby).visibility = View.GONE
             findViewById<View>(R.id.row_install).visibility = View.GONE
+            goals.visibility = View.VISIBLE
+            goalHint.visibility = View.VISIBLE
         } else {
             title.setText(R.string.settings_permissions_title)
             body.setText(R.string.settings_permissions_caption)
             caption.visibility = View.GONE
             continueButton.visibility = View.GONE
+            goals.visibility = View.GONE
+            goalHint.visibility = View.GONE
         }
     }
 

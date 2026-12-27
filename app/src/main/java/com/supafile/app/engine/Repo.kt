@@ -407,7 +407,10 @@ object Repo {
         val now = android.os.SystemClock.uptimeMillis()
         val key = dir.absolutePath
         val prev = recentDirMirrorAt[key] ?: 0L
-        if (now - prev > 15_000L) {
+        // While a full background rebuild is running, skip the per-directory mirror:
+        // it would only queue behind the build on the single index worker and stall
+        // the UI's scan state. The in-flight rebuild replaces this directory anyway.
+        if (!indexing && now - prev > 15_000L) {
             recentDirMirrorAt[key] = now
             val appCtx = context.applicationContext
             AppExecutors.index {

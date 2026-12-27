@@ -263,6 +263,10 @@ object WifiTransferServer {
     fun hasConnectedLocalLink(): Boolean = hasActiveHotspotInterface() || findLocalEndpoint() != null
     fun isNetworkReady(context: Context): Boolean = isWifiRadioEnabled(context) || hasConnectedLocalLink()
     fun serverUrl(): String? = findLanIpv4()?.let { "http://$it:$boundPort" }
+
+    /** Human-friendly address using the mDNS hostname, so it is easy to type on the other device. */
+    fun serverDisplayUrl(): String? =
+        if (SupaBeamMdns.isActive()) "http://${SupaBeamMdns.HOSTNAME}:$boundPort" else serverUrl()
     fun hotspotWifiQrPayload(): String? = SupaBeamHotspot.hotspotWifiQrPayload()
 
     fun pollHotspotPeers() {

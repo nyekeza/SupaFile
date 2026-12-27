@@ -99,6 +99,21 @@
                 android:textColor="?attr/colorPrimary"
                 android:textSize="@dimen/text_meta"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_keep_newest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_analyzer_pill"
+                android:paddingStart="10dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="5dp"
+                android:text="@string/analyzer_keep_newest"
+                android:textColor="?attr/colorPrimary"
+                android:textSize="@dimen/text_meta"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- Per-file copy rows (expanded by default so each path can be selected individually) -->
